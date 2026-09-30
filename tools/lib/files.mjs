@@ -42,11 +42,40 @@ export function assertSafeOutputDirectory(rootDir, outputDir) {
     output === root ||
     output === volumeRoot ||
     output === home ||
-    output.length <= volumeRoot.length + 2
+    output.length <= volumeRoot.length + 2 ||
+    isWithin(output, root) ||
+    (isWithin(root, output) && !samePath(output, path.join(root, "dist")))
   ) {
     throw new Error(`Refusing to clear unsafe output directory: ${output}`);
   }
   return output;
+}
+
+function comparablePath(value) {
+  const resolved = path.resolve(value);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+function samePath(left, right) {
+  return comparablePath(left) === comparablePath(right);
+}
+
+function isWithin(parent, child) {
+  const relative = path.relative(comparablePath(parent), comparablePath(child));
+  return relative === "" || (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`));
+}
+
+// Resolve existing ancestors too: a not-yet-created child may sit below a junction.
+async function physicalPath(value) {
+  const absolute = path.resolve(value);
+  try {
+    return await fs.realpath(absolute);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    const parent = path.dirname(absolute);
+    if (parent === absolute) throw error;
+    return path.join(await physicalPath(parent), path.basename(absolute));
+  }
 }
 
 async function isRecognizedBuildDirectory(outputDir) {
@@ -64,13 +93,21 @@ async function isRecognizedBuildDirectory(outputDir) {
 
 export async function recreateDirectory(rootDir, outputDir) {
   const safeOutput = assertSafeOutputDirectory(rootDir, outputDir);
-  const defaultOutput = path.join(path.resolve(rootDir), "dist");
+  const physicalRoot = await physicalPath(rootDir);
+  const physicalOutput = await physicalPath(safeOutput);
+  assertSafeOutputDirectory(physicalRoot, physicalOutput);
+  // Do not grant the default-output exception to a redirected dist directory.
+  if (samePath(safeOutput, path.join(rootDir, "dist")) &&
+      !samePath(physicalOutput, path.join(physicalRoot, "dist"))) {
+    throw new Error(`Refusing redirected default build directory: ${safeOutput}`);
+  }
+  const defaultOutput = path.join(physicalRoot, "dist");
   try {
     const stat = await fs.stat(safeOutput);
     if (!stat.isDirectory()) {
       throw new Error(`Refusing to replace a non-directory build target: ${safeOutput}`);
     }
-    if (safeOutput !== defaultOutput && !(await isRecognizedBuildDirectory(safeOutput))) {
+    if (!samePath(physicalOutput, defaultOutput) && !(await isRecognizedBuildDirectory(safeOutput))) {
       throw new Error(
         `Refusing to clear a non-empty directory without an RSPS build manifest: ${safeOutput}`,
       );

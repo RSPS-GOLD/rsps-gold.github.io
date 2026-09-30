@@ -3,6 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script as VmScript } from "node:vm";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { validationGroupStatus, buildFailureMessage } from "./lib/diagnostics.mjs";
 
 import {
   assertAuthoredJavaScriptIsEnabled,
@@ -597,6 +600,10 @@ async function validateWorkflow(report, rootDir) {
 
   const quality = workflowJobBlock(workflow, "quality");
   const deploy = workflowJobBlock(workflow, "deploy");
+  check(report, "build",
+    /^concurrency:\s*\n\s{2}group:\s*pages-\$\{\{\s*github\.ref\s*\}\}\s*\n(?:\s*#.*\n)*\s{2}cancel-in-progress:\s*false\s*$/m.test(workflow),
+    "WORKFLOW_RELEASE_COMPLETES", workflowFile,
+    "Workflow concurrency must serialize releases without cancelling an in-progress production deployment.");
   const qualityOrder = [
     quality.search(/uses:\s*actions\/checkout@/i),
     quality.search(/uses:\s*actions\/setup-node@/i),
@@ -1131,7 +1138,7 @@ async function runBuilds(report, rootDir, temporaryDirectories) {
       }
       check(report, "build", true, "BUILD_FAILED", null, "Build completed.");
     } catch (error) {
-      addIssue(report, "build", "BUILD_FAILED", null, `Build ${index + 1} failed: ${error.message}`);
+      addIssue(report, "build", "BUILD_FAILED", null, `Build ${index + 1} failed: ${buildFailureMessage(error)}`);
     }
   }
 
@@ -1195,7 +1202,9 @@ function validateHeadingAndHookPreservation(report, page, sourceHtml, generatedH
   check(
     report,
     "features",
-    arraysEqual(dataHookSignatures(renderedSourceContract), dataHookSignatures(generatedHtml)),
+    arraysEqual(dataHookSignatures(renderPublishedRates(
+      renderDiscordIdentity(renderedSourceContract, DISCORD), page, SERVERS, formatUsdAmount,
+    )), dataHookSignatures(generatedHtml)),
     "DATA_HOOK_CONTRACT_CHANGED",
     page.output,
     "Generated data-* feature hooks must preserve the source-template contract.",
@@ -2133,7 +2142,8 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
     const rateProbe = renderPublishedRates('<strong data-rate-amount>$9</strong> <span>per 1T</span>',
       { family: "commercial-featured", server: "spawnPk", language },
       { spawnPk: { ...SERVERS.spawnPk, publishedRate: { ...SERVERS.spawnPk.publishedRate, usd: 13 } } }, formatUsdAmount);
-    check(report, "features", rateProbe.includes('>$13</strong>'), "SPAWNPK_RATE_CARD_SYNC", requestPage, "A rate change must update the split rate-card markup from shared data.");
+    const expectedProbeRate = formatUsdAmount(13, { fractionDigits: SERVERS.spawnPk.publishedRate.fractionDigits });
+    check(report, "features", rateProbe.includes('>$' + expectedProbeRate + '</strong>'), "SPAWNPK_RATE_CARD_SYNC", requestPage, "A rate change must update the split rate-card markup from shared data.");
     const requestTemplate = decodeHtmlEntities(requestHtml.match(/<pre\b[^>]*id="spawnpk-order-message"[^>]*>([\s\S]*?)<\/pre>/i)?.[1] || "");
     const inputHandlers = {};
     const field = { value: "10", setAttribute(name, value) { this[name] = value; }, addEventListener(name, fn) { inputHandlers[name] = fn; } };
@@ -3235,6 +3245,14 @@ export async function validateSite({ rootDir = projectRoot } = {}) {
     await validateInventory(report, root);
     await validatePackageMetadata(report, root);
     await validateWorkflow(report, root);
+    try {
+      await promisify(execFile)(process.execPath, ["--test", path.join(root, "tools/tests/hardening.test.mjs")],
+        { cwd: root, timeout: 60_000, maxBuffer: 2_000_000 });
+      check(report, "build", true, "BACKEND_REGRESSION_SUITE", null, "Backend regression tests passed.");
+    } catch (error) {
+      addIssue(report, "build", "BACKEND_REGRESSION_SUITE", null,
+        error.stdout || error.stderr || error.message);
+    }
     validateFocusedMutations(report);
     await validateSafeOutputGuard(report, root, temporaryDirectories);
     const builds = await runBuilds(report, root, temporaryDirectories);
@@ -3264,7 +3282,7 @@ export async function validateSite({ rootDir = projectRoot } = {}) {
 function printReport(report) {
   for (const [key] of GROUPS) {
     const group = report.groups[key];
-    const status = group.issues ? "FAIL" : "PASS";
+    const status = validationGroupStatus(group);
     console.log(`${status} ${group.label}: ${group.checks} checks, ${group.issues} issues`);
     for (const issue of report.issues.filter((entry) => entry.group === key)) {
       console.error(`  [${issue.code}]${issue.file ? ` ${issue.file}:` : ""} ${issue.message}`);

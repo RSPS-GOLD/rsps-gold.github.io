@@ -48,8 +48,8 @@ function replaceStrings(value, replacer) {
 
 export function setTagAttribute(tag, name, value) {
   const escaped = escapeAttribute(value);
-  const pattern = new RegExp(`(\\s${name}\\s*=\\s*)(["'])([\\s\\S]*?)\\2`, "i");
-  if (pattern.test(tag)) return tag.replace(pattern, `$1"${escaped}"`);
+  const pattern = new RegExp(`(\\s${name}\\s*=\\s*)(?:"[^"]*"|'[^']*'|[^\\s"'=<>]+)`, "i");
+  if (pattern.test(tag)) return tag.replace(pattern, (_, prefix) => `${prefix}"${escaped}"`);
   return tag.replace(/\s*\/?>$/, (ending) => ` ${name}="${escaped}"${ending}`);
 }
 
@@ -165,44 +165,61 @@ export function renderReputation(html, page, reputation, textByLanguage) {
 
 export function renderDiscordIdentity(html, discord) {
   const displayName = discord.displayName || discord.username.toUpperCase();
-  let rendered = html.replace(
-    /https:\/\/discord\.com\/users\/\d{15,22}/g,
-    discord.profileUrl,
-  );
-
-  const protectedValues = [];
-  rendered = rendered.replace(
-    /\b(?:src|srcset|data-reputation-profile-url)\s*=\s*(["'])([\s\S]*?)\1/gi,
-    (match) => {
-      const token = `__RSPS_PROTECTED_ASSET_${protectedValues.length}__`;
-      protectedValues.push(match);
-      return token;
-    },
-  );
-
   const aliases = new Set([
     discord.username,
     displayName,
     ...(discord.aliases || []),
     ...(discord.templateUsernames || []),
   ].filter(Boolean));
-  for (const alias of [...aliases].sort((a, b) => b.length - a.length)) {
-    const pattern = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
-    rendered = rendered.replace(pattern, (match) =>
-      match === match.toUpperCase() ? displayName : discord.username,
-    );
+  const aliasPattern = new RegExp(`\\b(?:${[...aliases].sort((a, b) => b.length - a.length).map(escapeRegExp).join("|")})\\b`, "gi");
+  const ownedIds = new Set([discord.userId, ...(discord.previousUserIds || []), ...(discord.templateUserIds || [])]);
+  const profilePattern = /^https:\/\/discord\.com\/users\/\d{15,22}$/;
+  function replaceIdentity(value, escape = String) {
+    // URL tokens are independent identities, even when displayed as plain text.
+    return value.split(/(https?:\/\/[^\s<>"']+)/g).map(part => {
+      if (/^https?:\/\//.test(part)) return profilePattern.test(part) ? discord.profileUrl : part;
+      return part.replace(aliasPattern, match => escape(match === match.toUpperCase() ? displayName : discord.username))
+        .replace(/\b\d{17,20}\b/g, match => ownedIds.has(match) ? discord.userId : match);
+    }).join("");
   }
-  rendered = rendered.replace(/\b\d{17,20}\b/g, (match) =>
-    match === discord.userId ||
-      (discord.previousUserIds || []).includes(match) ||
-      (discord.templateUserIds || []).includes(match)
-      ? discord.userId
-      : match,
-  );
-
-  return rendered.replace(/__RSPS_PROTECTED_ASSET_(\d+)__/g, (match, index) =>
-    protectedValues[Number(index)] ?? match,
-  );
+  const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+  const rawTags = new Set(["script", "style", "template"]);
+  const textAttributes = new Set(["alt", "title", "aria-label", "data-discord-username", "data-discord-user-id"]);
+  const replaceText = value => value.split(/(<!--[\s\S]*?-->)/g)
+    .map(part => part.startsWith("<!--") ? part : replaceIdentity(part, escapeHtmlText)).join("");
+  const stack = [];
+  let rendered = "";
+  let cursor = 0;
+  for (const tag of scanHtmlTags(html)) {
+    const blocked = stack.at(-1)?.blocked || false;
+    const gap = html.slice(cursor, tag.startOffset);
+    rendered += blocked ? gap : replaceText(gap);
+    let outputTag = tag.raw;
+    if (tag.closing) {
+      const index = stack.findLastIndex(entry => entry.name === tag.name);
+      if (index >= 0) stack.length = index;
+    } else {
+      const href = tag.attributes.href || "";
+      const historical = tag.attributes["data-identity"] === "historical" ||
+        (tag.name === "a" && /^https?:\/\//.test(href) && !profilePattern.test(href));
+      const protectedContent = blocked || historical || rawTags.has(tag.name);
+      if (!blocked && !historical) {
+        for (const [name, value] of Object.entries(tag.attributes)) {
+          let replacement = value;
+          if (name === "href" && profilePattern.test(value)) replacement = discord.profileUrl;
+          else if (textAttributes.has(name) || (tag.name === "meta" && name === "content")) {
+            replacement = replaceIdentity(value);
+          }
+          if (replacement !== value) outputTag = setTagAttribute(outputTag, name, replacement);
+        }
+      }
+      if (!tag.selfClosing && !voidTags.has(tag.name)) stack.push({ name: tag.name, blocked: protectedContent });
+    }
+    rendered += outputTag;
+    cursor = tag.endOffset;
+  }
+  const tail = html.slice(cursor);
+  return rendered + (stack.at(-1)?.blocked ? tail : replaceText(tail));
 }
 
 // Home aliases remain accessible, but navigation must support the canonical
@@ -428,8 +445,14 @@ export function renderSupportedServersFaq(html, page, answer) {
   return replaceFaqItem(html, null, answer, (current) => matcher.test(current));
 }
 
-function applyRateToText(value, server, formatUsdAmount, language = "en") {
-  if (!server.publishedRate || !server.currency.units) return value;
+function applyRateToText(value, server, formatUsdAmount, language = "en", source = "HTML") {
+  if (!server.publishedRate) {
+    if (/\bdata-rate-(?:amount|usd)\b|\$\d+(?:\.\d+)?(?:<\/strong>)?\s+(?:per|por)\s+/i.test(value)) {
+      throw new Error(`${source}: ${server.id} has no published rate, but its HTML still advertises a price. Remove the authored price and estimate markers before hiding the rate.`);
+    }
+    return value;
+  }
+  if (!server.currency.units) throw new Error(`${source}: ${server.id} has a published rate without currency units.`);
   value = value.replace(/(<strong\b[^>]*\bdata-rate-amount(?:="[^"]*")?[^>]*>)[\s\S]*?(<\/strong>)/g,
     (_, opening, closing) => setTagAttribute(opening, "data-rate-usd", String(server.publishedRate.usd)) + "$" + formatUsdAmount(server.publishedRate.usd, { fractionDigits: server.publishedRate.fractionDigits }) + closing);
   const currentUnits = server.currency.units;
@@ -480,14 +503,14 @@ export function renderPublishedRates(html, page, servers, formatUsdAmount, serve
             "i",
           ).test(card);
         });
-        return server ? applyRateToText(card, server, formatUsdAmount, page.language) : card;
+        return server ? applyRateToText(card, server, formatUsdAmount, page.language, page.source) : card;
       },
     );
   }
   if (!page.family.startsWith("commercial-") || !page.server || !servers[page.server]) {
     return html;
   }
-  return applyRateToText(html, servers[page.server], formatUsdAmount, page.language);
+  return applyRateToText(html, servers[page.server], formatUsdAmount, page.language, page.source);
 }
 
 function updateHasPart(webPage, faqId) {
@@ -543,7 +566,7 @@ export function synchronizeJsonLd(html, page, { canonical, previousCanonical, di
     replacements.push({
       start: script.contentLocation.start.offset,
       end: script.contentLocation.end.offset,
-      value: `\n${JSON.stringify(value, null, 2)}\n    `,
+      value: `\n${JSON.stringify(value, null, 2).replace(/</g, "\\u003c")}\n    `,
     });
   }
 

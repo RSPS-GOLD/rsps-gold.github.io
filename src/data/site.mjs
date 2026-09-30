@@ -203,6 +203,21 @@ export const SERVERS = deepFreeze({
   },
 });
 
+export function validatePublishedRates(servers = SERVERS) {
+  for (const [key, server] of Object.entries(servers)) {
+    const rate = server.publishedRate;
+    if (rate === null) continue;
+    if (!rate || !Number.isFinite(rate.usd) || rate.usd <= 0 ||
+        !Number.isInteger(rate.fractionDigits) || rate.fractionDigits < 0 ||
+        rate.fractionDigits > 6 || Number(rate.usd.toFixed(rate.fractionDigits)) !== rate.usd ||
+        !server.currency?.units?.short) {
+      throw new Error(`Invalid published rate for ${key}: use a positive finite USD value with precision matching fractionDigits and a currency unit, or null.`);
+    }
+  }
+}
+
+validatePublishedRates();
+
 export const PAYMENT_POLICY = deepFreeze({
   fragments: {
     en: {

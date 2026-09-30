@@ -19,6 +19,12 @@ npm run build
 
 `npm run build` recreates `dist/` from the checked-in source. Never edit `dist/`; it is generated and intentionally ignored by Git.
 
+Validation also runs `tools/tests/hardening.test.mjs` with Node's built-in test runner. These regression checks cover price removal, invalid rates, Discord identity changes, JSON-LD escaping, output-directory protection, and error reporting. Unexecuted validation groups report `SKIPPED`, never `PASS`.
+
+Published rates must be positive finite numbers with precision matching `fractionDigits`. Setting a rate to `null` requires removing its numeric price and estimate markers from the authored page and homepage cards; otherwise the build stops rather than publishing an old price. Discord identity updates preserve external review URLs and their historical labels. Other historical text can be marked with `data-identity="historical"`.
+
+Custom output directories must be outside the source tree and cannot contain it. The only allowed output inside the source tree is `dist/`; junctions and symbolic links cannot bypass these protections. An existing custom output must be empty or carry a recognized build manifest before it can be cleared.
+
 ## Architecture
 
 - Root HTML, CSS, and JavaScript files are the authoring source. The root `CNAME` file is the GitHub Pages domain marker and is validated against the configured origin; the remaining public metadata files are generated.
@@ -36,5 +42,7 @@ See `ARCHITECTURE.md` for the dependency map, recorded baseline, and measured be
 ## Publishing
 
 GitHub Pages must use **GitHub Actions** as its publishing source. Pull requests run the quality gate without deploying. A push to `main` can deploy only after validation and the production build both pass.
+
+Runs for the same branch are serialized so that a newer push does not cancel an active production deployment.
 
 Do not push or deploy without the site owner's explicit authorization.
