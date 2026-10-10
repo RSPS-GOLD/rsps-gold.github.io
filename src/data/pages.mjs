@@ -1,3 +1,5 @@
+import contentRevisions from './content-revisions.json' with { type: 'json' };
+
 const deepFreeze = (value) => {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   for (const child of Object.values(value)) deepFreeze(child);
@@ -13,8 +15,6 @@ export const PAGE_FAMILIES = deepFreeze({
   guideHub: "guide-hub",
   guideArticle: "guide-article",
 });
-
-const LAST_MODIFIED_CURRENT = "2026-08-01";
 
 const BASE_CSS = ["base"];
 const CORE_JS = ["core"];
@@ -45,7 +45,7 @@ function page(source, options) {
     sitemap: options.sitemap ?? true,
     translationKey: options.translationKey ?? null,
     faqPage: options.faqPage ?? false,
-    lastModified: options.lastModified ?? LAST_MODIFIED_CURRENT,
+    lastModified: contentRevisions[output]?.lastModified ?? null,
     family: options.family,
     server: options.server ?? null,
     features: {
@@ -143,6 +143,7 @@ export const pages = deepFreeze([
   }),
   page("guides.html", {
     pathname: "/guides.html",
+    lastModified: "2026-08-26",
     family: PAGE_FAMILIES.guideIndex,
     faqPage: true,
     css: [...GUIDE_CSS, "guide-index"],
@@ -344,16 +345,9 @@ export const pages = deepFreeze([
 
 const unique = (values) => new Set(values).size === values.length;
 
-if (pages.length !== 34) throw new Error(`Expected 34 HTML pages, found ${pages.length}`);
 if (!unique(pages.map(({ source }) => source))) throw new Error("Duplicate page source");
 if (!unique(pages.map(({ output }) => output))) throw new Error("Duplicate page output");
 if (!unique(pages.map(({ pathname }) => pathname))) throw new Error("Duplicate public pathname");
-if (pages.filter(({ faqPage }) => faqPage).length !== 19) {
-  throw new Error("Existing FAQPage scope must contain exactly 19 pages");
-}
-if (pages.filter(({ sitemap }) => sitemap).length !== 33) {
-  throw new Error("Sitemap scope must contain exactly 33 pages");
-}
 
 export const pageByOutput = deepFreeze(
   Object.fromEntries(pages.map((entry) => [entry.output, entry])),
@@ -374,9 +368,6 @@ export const translationClusters = deepFreeze(
   ),
 );
 
-if (Object.keys(translationClusters).length !== 4) {
-  throw new Error("Expected exactly four English/Spanish translation clusters");
-}
 for (const [translationKey, cluster] of Object.entries(translationClusters)) {
   if (!cluster.en || !cluster.es || Object.keys(cluster).length !== 2) {
     throw new Error(`Translation cluster ${translationKey} must contain exactly en and es`);

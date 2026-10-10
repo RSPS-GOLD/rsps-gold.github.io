@@ -46,3 +46,13 @@ GitHub Pages must use **GitHub Actions** as its publishing source. Pull requests
 Runs for the same branch are serialized so that a newer push does not cancel an active production deployment.
 
 Do not push or deploy without the site owner's explicit authorization.
+
+## Content revisions and browser checks
+
+`src/data/content-revisions.json` owns verified modification dates. Historical dates that cannot be established are `null`: the build omits them from sitemap and structured data. Known dates are shared by sitemap, WebPage/Article schema and the visible update line on guide articles.
+
+After a substantive main-content or link change, run `npm run stamp -- page.html` (list both EN/ES outputs when both changed). For typo corrections, run `npm run stamp -- --minor page.html`; this updates the content fingerprint without claiming a new publication date. Review each output separately. The validator rejects stale fingerprints. Layout, class names, attribute order and whitespace do not change the fingerprint. Shared business-data changes still require an editorial decision about affected dates.
+
+Run `npm run build`, then `npm run test:browser`. The first browser run requires `npx playwright install chromium`. Chromium checks parsed CSS selector parity, all page/resource responses and mobile overflow, delayed-script header stability, no-JavaScript navigation, calculator limits and clipboard behavior, and serious/critical accessibility issues on representative pages. Responsive captures are written to ignored `test-results/`. CI runs these checks before uploading the deployment artifact.
+
+The page manifest explicitly defines routes and schema membership; there are no separate hard-coded page-count gates to update when adding a page.

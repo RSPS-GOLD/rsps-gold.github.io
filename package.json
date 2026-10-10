@@ -8,6 +8,12 @@
   },
   "scripts": {
     "build": "node tools/build.mjs",
-    "validate": "node tools/validate.mjs"
+    "validate": "node tools/validate.mjs",
+    "test:browser": "playwright test",
+    "stamp": "node tools/stamp.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "axe-core": "4.14.0"
   }
 }

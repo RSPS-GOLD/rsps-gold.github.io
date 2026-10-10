@@ -21,4 +21,4 @@ Before authorizing a deployment, confirm:
 
 The workflow deploys only the generated `dist/` artifact after its quality job passes. Pull requests never deploy.
 
-Deployment status for this refactor: **not pushed and not deployed**.
+Deployment status for this refactor: **deployed to the live site**.

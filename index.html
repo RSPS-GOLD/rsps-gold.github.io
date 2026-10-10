@@ -1732,12 +1732,12 @@
           </button>
           <div class="language-switcher" id="languageDropdown" data-current-language="en">
             <button class="language-trigger dropdown-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="languageMenu" aria-label="Choose language">
-              <img class="language-trigger__flag" id="currentLangFlag" src="https://flagcdn.com/gb.svg" alt="" width="22" height="22" />
+              <img class="language-trigger__flag" id="currentLangFlag" src="/assets/flags/gb.svg" alt="" width="22" height="22" />
               <span id="currentLangText">English</span><span class="language-trigger__chevron" aria-hidden="true"></span>
             </button>
             <div class="language-menu dropdown-menu" id="languageMenu" role="menu" aria-label="Available languages" aria-hidden="true" hidden>
-              <a class="language-option dropdown-item" role="menuitemradio" aria-checked="true" aria-current="page" lang="en" hreflang="en" data-language-code="en" href="/"><img class="language-option__flag" src="https://flagcdn.com/gb.svg" alt="" width="22" height="22" /><span>English</span><span class="language-option__check" aria-hidden="true">✓</span></a>
-              <a class="language-option dropdown-item" role="menuitemradio" aria-checked="false" lang="es" hreflang="es" data-language-code="es" href="/es/"><img class="language-option__flag" src="https://flagcdn.com/es.svg" alt="" width="22" height="22" /><span>Español</span><span class="language-option__check" aria-hidden="true">✓</span></a>
+              <a class="language-option dropdown-item" role="menuitemradio" aria-checked="true" aria-current="page" lang="en" hreflang="en" data-language-code="en" href="/"><img class="language-option__flag" src="/assets/flags/gb.svg" alt="" width="22" height="22" /><span>English</span><span class="language-option__check" aria-hidden="true">✓</span></a>
+              <a class="language-option dropdown-item" role="menuitemradio" aria-checked="false" lang="es" hreflang="es" data-language-code="es" href="/es/"><img class="language-option__flag" src="/assets/flags/es.svg" alt="" width="22" height="22" /><span>Español</span><span class="language-option__check" aria-hidden="true">✓</span></a>
             </div><noscript><style>#languageDropdown > .language-trigger, #languageDropdown > .language-menu { display: none; }</style><nav class="language-noscript" aria-label="Language selector without JavaScript"><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/es/" hreflang="es" lang="es">Espa&ntilde;ol</a></nav></noscript>
           </div>
         </div>
@@ -1843,26 +1843,15 @@
             </div>
           </div>
 
-          <aside class="order-card" aria-labelledby="order-card-title">
-            <div class="card-heading">
-              <div>
-                <p class="kicker">How to Order</p>
-                <h2 id="order-card-title">How to Buy RSPS Gold</h2>
-              </div>
-              <span class="status">Active flow</span>
-            </div>
-            <ol class="order-steps">
-              <li><span>1</span>Add a6d9 on Discord</li>
-              <li><span>2</span>Tell us your RSPS server</li>
-              <li><span>3</span>Tell us how much gold you want</li>
-              <li><span>4</span>Ask for the current gold rate</li>
-              <li><span>5</span>Complete payment</li>
-              <li><span>6</span>Receive gold through an available transfer method</li>
-            </ol>
-            <p class="note">
-              Transfer methods vary by server and are confirmed before delivery.
-            </p>
-          </aside>
+          <aside class="order-card server-picker" aria-labelledby="order-card-title"><p class="kicker">Find your server</p><h2 id="order-card-title">Choose your RSPS server</h2><nav class="server-picker__grid" aria-label="Servers and starting prices"><a data-server-picker="impact" href="/impact-gold.html"><img class="server-picker__logo" src="/assets/server-picker/impact.webp" width="120" height="80" alt="" decoding="async"><div class="server-picker__copy"><strong>Impact</strong><span>From $1 per 1B</span></div></a>
+<a data-server-picker="roatPkz" href="/roat-pkz-gold.html"><img class="server-picker__logo" src="/assets/server-picker/roatPkz.webp" width="120" height="71" alt="" decoding="async"><div class="server-picker__copy"><strong>Roat PKZ</strong><span>From $3.50 per 1M</span></div></a>
+<a data-server-picker="spawnPk" href="/spawnpk-gold.html"><img class="server-picker__logo" src="/assets/server-picker/spawnPk.webp" width="120" height="65" alt="" decoding="async"><div class="server-picker__copy"><strong>SpawnPK</strong><span>From $9 per 1T</span></div></a>
+<a data-server-picker="alora" href="/alora-gold.html"><img class="server-picker__logo" src="/assets/server-picker/alora.webp" width="120" height="32" alt="" decoding="async"><div class="server-picker__copy"><strong>Alora</strong><span>From $35 per 1B</span></div></a>
+<a data-server-picker="runex" href="/runex-gold.html"><img class="server-picker__logo" src="/assets/server-picker/runex.webp" width="120" height="59" alt="" decoding="async"><div class="server-picker__copy"><strong>RuneX</strong><span>Ask for a quote</span></div></a>
+<a data-server-picker="orion" href="/orion-gold.html"><img class="server-picker__logo" src="/assets/server-picker/orion.webp" width="120" height="56" alt="" decoding="async"><div class="server-picker__copy"><strong>Orion</strong><span>From $25 per 1B</span></div></a>
+<a data-server-picker="ferox" href="/ferox-gold.html"><img class="server-picker__logo" src="/assets/server-picker/ferox.webp" width="120" height="76" alt="" decoding="async"><div class="server-picker__copy"><strong>Ferox</strong><span>From $20 per 1B</span></div></a>
+<a data-server-picker="nearReality" href="/near-reality-gold.html"><img class="server-picker__logo" src="/assets/server-picker/nearReality.webp" width="120" height="45" alt="" decoding="async"><div class="server-picker__copy"><strong>Near-Reality</strong><span>Ask for a quote</span></div></a>
+<a data-server-picker="other" href="/other-rsps-gold.html"><img class="server-picker__logo" src="/assets/server-picker/other.webp" width="120" height="26" alt="" decoding="async"><div class="server-picker__copy"><strong>Other RSPS</strong><span>Ask for a quote</span></div></a></nav><p class="note">Confirm stock and your final quote on Discord before payment.</p><a href="#how-it-works">How buying works →</a></aside>
         </div>
       </section>
 
@@ -2348,32 +2337,28 @@ What is the current rate?</pre>
               <div class="direct-trade-grid">
               <section class="direct-trade-section direct-trade-section--crypto" aria-labelledby="supported-crypto-title">
                 <h4 class="direct-trade-section__heading" id="supported-crypto-title">Supported crypto</h4>
-                <dl class="direct-trade-methods" aria-label="Supported cryptocurrency">
-                  <div class="direct-trade-method">
+                <ul class="direct-trade-methods" aria-label="Supported cryptocurrency">
+                  <li class="direct-trade-method">
                     <span class="crypto-logo">
                       <img src="assets/payment-logos/bitcoin.svg" alt="" width="30" height="30" loading="lazy" decoding="async" />
                     </span>
-                    <div><dt>Bitcoin</dt><dd>BTC</dd></div>
-                  </div>
-                  <div class="direct-trade-method">
+                    <div><strong class="direct-trade-method__name">Bitcoin</strong><small class="direct-trade-method__unit">BTC</small></div>
+                  </li><li class="direct-trade-method">
                     <span class="crypto-logo crypto-logo--ethereum">
                       <img src="assets/payment-logos/ethereum.svg" alt="" width="20" height="30" loading="lazy" decoding="async" />
                     </span>
-                    <div><dt>Ethereum</dt><dd>ETH</dd></div>
-                  </div>
-                  <div class="direct-trade-method">
+                    <div><strong class="direct-trade-method__name">Ethereum</strong><small class="direct-trade-method__unit">ETH</small></div>
+                  </li><li class="direct-trade-method">
                     <span class="crypto-logo">
                       <img src="assets/payment-logos/litecoin.svg" alt="" width="30" height="30" loading="lazy" decoding="async" />
                     </span>
-                    <div><dt>Litecoin</dt><dd>LTC</dd></div>
-                  </div>
-                  <div class="direct-trade-method">
+                    <div><strong class="direct-trade-method__name">Litecoin</strong><small class="direct-trade-method__unit">LTC</small></div>
+                  </li><li class="direct-trade-method">
                     <span class="crypto-logo">
                       <img src="assets/payment-logos/tether.svg" alt="" width="30" height="30" loading="lazy" decoding="async" />
                     </span>
-                    <div><dt>Tether</dt><dd>USDT</dd></div>
-                  </div>
-                </dl>
+                    <div><strong class="direct-trade-method__name">Tether</strong><small class="direct-trade-method__unit">USDT</small></div>
+                  </li></ul>
                 <p class="direct-trade-section__security">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 3 5 6v5c0 4.8 2.9 8.3 7 10 4.1-1.7 7-5.2 7-10V6l-7-3Z" />

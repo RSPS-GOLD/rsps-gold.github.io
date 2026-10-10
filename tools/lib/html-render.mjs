@@ -163,7 +163,7 @@ export function renderReputation(html, page, reputation, textByLanguage) {
   return rendered;
 }
 
-export function renderDiscordIdentity(html, discord) {
+export function createDiscordIdentityReplacer(discord) {
   const displayName = discord.displayName || discord.username.toUpperCase();
   const aliases = new Set([
     discord.username,
@@ -182,6 +182,12 @@ export function renderDiscordIdentity(html, discord) {
         .replace(/\b\d{17,20}\b/g, match => ownedIds.has(match) ? discord.userId : match);
     }).join("");
   }
+  return replaceIdentity;
+}
+
+export function renderDiscordIdentity(html, discord) {
+  const replaceIdentity = createDiscordIdentityReplacer(discord);
+  const profilePattern = /^https:\/\/discord\.com\/users\/\d{15,22}$/;
   const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
   const rawTags = new Set(["script", "style", "template"]);
   const textAttributes = new Set(["alt", "title", "aria-label", "data-discord-username", "data-discord-user-id"]);
@@ -480,19 +486,21 @@ function applyRateToText(value, server, formatUsdAmount, language = "en", source
           .some((candidate) => candidate.toLowerCase() === unit.toLowerCase()),
       );
       if (!unitStyle) return match;
-      const compact = (decimalPart?.length ?? 0) < server.publishedRate.fractionDigits;
+      const compact = false;
       const formattedAmount = formatUsdAmount(server.publishedRate.usd, {
         fractionDigits: server.publishedRate.fractionDigits,
         compact,
       });
       const localizedConnector = language === "es" ? "por" : "per";
-      return `$${formattedAmount}${closingStrong || ""}${beforeConnector}${localizedConnector}${beforeUnit}${currentUnits[unitStyle]}${suffix || ""}`;
+      return `$${formattedAmount}${closingStrong || ""}${beforeConnector}${localizedConnector}${beforeUnit}${currentUnits.short}${suffix || ""}`;
     },
   );
 }
 
 export function renderPublishedRates(html, page, servers, formatUsdAmount, serverPages = {}) {
   if (page.family === "home") {
+    html = html.replace(/<a\b[^>]*data-server-picker=["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi,
+      (tile, id) => servers[id] ? applyRateToText(tile, servers[id], formatUsdAmount, page.language, page.source) : tile);
     return html.replace(
       /<article\b[^>]*class=["'][^"']*\bserver-card\b[^"']*["'][^>]*>[\s\S]*?<\/article>/gi,
       (card) => {
@@ -524,7 +532,8 @@ function updateHasPart(webPage, faqId) {
   webPage.hasPart = [...retained, faqReference];
 }
 
-export function synchronizeJsonLd(html, page, { canonical, previousCanonical, discord }) {
+export function synchronizeJsonLd(html, page, { canonical, previousCanonical, discord, reputation }) {
+  const replaceIdentity = createDiscordIdentityReplacer(discord);
   const scripts = parseJsonLdScripts(html, page.source);
   if (scripts.some((script) => script.error)) {
     const problem = scripts.find((script) => script.error);
@@ -540,10 +549,24 @@ export function synchronizeJsonLd(html, page, { canonical, previousCanonical, di
       if (text === previousCanonical) return canonical;
       if (text.startsWith(`${previousCanonical}#`)) return `${canonical}${text.slice(previousCanonical.length)}`;
       if (/^https:\/\/discord\.com\/users\/\d{15,22}$/.test(text)) return discord.profileUrl;
-      return text;
+      return replaceIdentity(text);
     });
 
     const nodes = flattenNodes(value);
+    for (const node of nodes) if (node.dateModified === null) delete node.dateModified;
+    for (const node of nodes.filter(item => typeIncludes(item,'WebPage') || typeIncludes(item,'Article'))) {
+      if (page.lastModified) node.dateModified = page.lastModified;
+      else delete node.dateModified;
+    }
+    if (reputation) {
+      const organization = nodes.find((node) => typeIncludes(node, "Organization"));
+      if (organization) {
+        organization.sameAs = [...new Set([discord.profileUrl, ...Object.values(reputation).map(item => item.profileUrl)])];
+      }
+      for (const node of nodes.filter((item) => typeIncludes(item, "Service"))) {
+        node.provider = { "@id": organization?.["@id"] || `${new URL(canonical).origin}/#organization` };
+      }
+    }
     const faqNodes = nodes.filter((node) => typeIncludes(node, "FAQPage"));
     if (page.faqPage) {
       if (faqNodes.length !== 1) {
@@ -633,4 +656,35 @@ export function rewriteOptimizedImageSources(html, replacements) {
     }
     return rewritten;
   });
+}
+
+// Materialize navigation before first paint; runtime only binds behavior.
+export function renderStaticNavigation(html, page) {
+  if (page.family === "error") return html;
+  const spanish = page.language === "es";
+  const label = spanish ? "Menú" : "Menu";
+  let rendered = html.replace(/<header\b[^>]*class=["'][^"']*\bsite-header\b[^"']*["'][^>]*>[\s\S]*?<\/header>/i, header => {
+    const nav = header.match(/<nav\b[^>]*class=["'][^"']*\bnav\b[^"']*["'][^>]*>/i)?.[0];
+    if (!nav) return header;
+    const id = parseAttributes(nav).id || "site-navigation-1";
+    header = header.replace(nav, setTagAttribute(nav, "id", id));
+    header = header.replace(/^<header\b[^>]*>/i, tag => setTagAttribute(tag, "class", `${parseAttributes(tag).class} has-mobile-menu`));
+    const toggle = `<button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="${escapeAttribute(id)}" aria-label="${label}: ${spanish ? "abrir navegación" : "open navigation"}"><span class="site-menu-toggle__label">${label}</span><span class="site-menu-toggle__icon" aria-hidden="true"><span></span><span></span><span></span></span></button>`;
+    return header.replace(/(<\/div>\s*<\/header>)$/i, `${toggle}$1`);
+  });
+  rendered = rendered.replace(/<div\b[^>]*class=["']announcement["'][^>]*>/i, tag => setTagAttribute(setTagAttribute(tag, "role", "region"), "aria-label", spanish ? "Información de contacto" : "Contact information"));
+  rendered = rendered.replace(/<button\b[^>]*class=["'][^"']*\blanguage-trigger\b[^"']*["'][^>]*>/gi, tag => setTagAttribute(tag, "aria-label", spanish ? "Español: elegir idioma" : "English: choose language"));
+  rendered = rendered.replace(/<(?:a|button)\b[^>]*class=["'][^"']*\b(?:footer-discord-chip|discord-profile-card__uid-copy|discord-profile-card__copy|discord-profile-action--secondary)\b[^"']*["'][^>]*>/gi,
+    tag => tag.replace(/\saria-label=(?:"[^"]*"|'[^']*')/i,''));
+  const fallback = '<noscript><style>.site-menu-toggle{display:none!important}.site-header.has-mobile-menu .header__inner{display:flex!important;flex-wrap:wrap}.site-header.has-mobile-menu .nav{position:static;display:flex;flex:1 0 100%;order:3;flex-wrap:wrap;max-height:none;overflow:visible}</style></noscript>';
+  return rendered.replace(/<\/head>/i, `${fallback}</head>`);
+}
+
+export function rewriteBrandImages(html) {
+  return html.replace(/<a\b[^>]*class=["'][^"']*\blogo--(?:image|footer-image)\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, anchor => anchor.replace(/<img\b[^>]*>/gi, tag => {
+    tag = setTagAttribute(tag, "src", "/assets/brand/rsps-gold-hub-logo-320.webp");
+    tag = setTagAttribute(tag, "srcset", "/assets/brand/rsps-gold-hub-logo-320.webp 320w, /assets/brand/rsps-gold-hub-logo-640.webp 640w");
+    tag = setTagAttribute(tag, "sizes", "132px");
+    return setTagAttribute(setTagAttribute(tag, "width", "776"), "height", "305");
+  }));
 }

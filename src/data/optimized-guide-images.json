@@ -1,0 +1,260 @@
+{
+  "assets/impact-chambers-of-xeric/impact-cox-bandos-high-setup.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-bandos-high-setup.webp",
+    "width": 750,
+    "height": 458,
+    "variants": [
+      {
+        "path": "assets/impact-chambers-of-xeric/impact-cox-bandos-high-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-bandos-mid-setup.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-bandos-mid-setup.webp",
+    "width": 750,
+    "height": 458,
+    "variants": [
+      {
+        "path": "assets/impact-chambers-of-xeric/impact-cox-bandos-mid-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-budget-void-setup.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-budget-void-setup.webp",
+    "width": 750,
+    "height": 458,
+    "variants": [
+      {
+        "path": "assets/impact-chambers-of-xeric/impact-cox-budget-void-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-duo-positions.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-duo-positions.webp",
+    "width": 702,
+    "height": 356
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-great-olm.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-great-olm.webp",
+    "width": 130,
+    "height": 325
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-oathplate-setup.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-oathplate-setup.webp",
+    "width": 750,
+    "height": 458,
+    "variants": [
+      {
+        "path": "assets/impact-chambers-of-xeric/impact-cox-oathplate-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-role-tile-markers.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-role-tile-markers.webp",
+    "width": 702,
+    "height": 356
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-teleport-menu.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-teleport-menu.webp",
+    "width": 490,
+    "height": 315
+  },
+  "assets/impact-chambers-of-xeric/impact-cox-trio-positions.png": {
+    "path": "assets/impact-chambers-of-xeric/impact-cox-trio-positions.webp",
+    "width": 702,
+    "height": 356
+  },
+  "assets/impact-gemstone-crab/impact-gemstone-crab-encounter.png": {
+    "path": "assets/impact-gemstone-crab/impact-gemstone-crab-encounter.webp",
+    "width": 1024,
+    "height": 576,
+    "variants": [
+      {
+        "path": "assets/impact-gemstone-crab/impact-gemstone-crab-encounter-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-gemstone-crab/impact-gemstone-crab-teleport-menu.png": {
+    "path": "assets/impact-gemstone-crab/impact-gemstone-crab-teleport-menu.webp",
+    "width": 488,
+    "height": 314
+  },
+  "assets/impact-gemstone-crab/impact-gemstone-crab-vote-requirement.png": {
+    "path": "assets/impact-gemstone-crab/impact-gemstone-crab-vote-requirement.webp",
+    "width": 432,
+    "height": 15
+  },
+  "assets/impact-logo.png": {
+    "path": "assets/impact-logo.webp",
+    "width": 297,
+    "height": 200
+  },
+  "assets/impact-rank-set/impact-rank-emperor.png": {
+    "path": "assets/impact-rank-set/impact-rank-emperor.webp",
+    "width": 512,
+    "height": 512
+  },
+  "assets/impact-rank-set/impact-rank-set-icons-only.png": {
+    "path": "assets/impact-rank-set/impact-rank-set-icons-only.webp",
+    "width": 1024,
+    "height": 1024,
+    "variants": [
+      {
+        "path": "assets/impact-rank-set/impact-rank-set-icons-only-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-best-in-slot-setup.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-best-in-slot-setup.webp",
+    "width": 750,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-tob-best-in-slot-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-budget-void-setup.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-budget-void-setup.webp",
+    "width": 750,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-tob-budget-void-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-high-level-setup.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-high-level-setup.webp",
+    "width": 750,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-tob-high-level-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-no-scythe-setup.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-no-scythe-setup.webp",
+    "width": 750,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-tob-no-scythe-setup-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-phase-one-safe-tiles.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-phase-one-safe-tiles.webp",
+    "width": 800,
+    "height": 468,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-tob-phase-one-safe-tiles-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-theatre-of-blood/impact-tob-teleport-menu.png": {
+    "path": "assets/impact-theatre-of-blood/impact-tob-teleport-menu.webp",
+    "width": 488,
+    "height": 315
+  },
+  "assets/impact-theatre-of-blood/impact-verzik-vitur.png": {
+    "path": "assets/impact-theatre-of-blood/impact-verzik-vitur.webp",
+    "width": 1200,
+    "height": 1092,
+    "variants": [
+      {
+        "path": "assets/impact-theatre-of-blood/impact-verzik-vitur-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-budget-void-setup.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-budget-void-setup.webp",
+    "width": 700,
+    "height": 432
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-high-level-setup.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-high-level-setup.webp",
+    "width": 700,
+    "height": 432
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-medium-high-setup.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-medium-high-setup.webp",
+    "width": 700,
+    "height": 432
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-medium-setup.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-medium-setup.webp",
+    "width": 700,
+    "height": 432
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-phase-one-obelisk-tiles.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-phase-one-obelisk-tiles.webp",
+    "width": 800,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-tombs-of-amascut/impact-toa-phase-one-obelisk-tiles-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-phase-two-safe-tiles.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-phase-two-safe-tiles.webp",
+    "width": 800,
+    "height": 450,
+    "variants": [
+      {
+        "path": "assets/impact-tombs-of-amascut/impact-toa-phase-two-safe-tiles-720.webp",
+        "width": 720
+      }
+    ],
+    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-teleport-menu.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-teleport-menu.webp",
+    "width": 488,
+    "height": 314
+  },
+  "assets/impact-tombs-of-amascut/impact-toa-warden.png": {
+    "path": "assets/impact-tombs-of-amascut/impact-toa-warden.webp",
+    "width": 180,
+    "height": 371
+  },
+  "assets/img/heroes/impact-hero-bg.webp": {
+    "path": "assets/img/heroes/impact-hero-bg-1600.webp",
+    "width": 1600,
+    "height": 750
+  },
+  "assets/guide-icons/impact-slayer.png": {
+    "path": "assets/guide-icons/impact-slayer.webp",
+    "width": 512,
+    "height": 512
+  }
+}

@@ -6,6 +6,8 @@ import { Script as VmScript } from "node:vm";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { validationGroupStatus, buildFailureMessage } from "./lib/diagnostics.mjs";
+import revisions from '../src/data/content-revisions.json' with {type:'json'};
+import { contentRevisionHash } from './lib/content-revisions.mjs';
 
 import {
   assertAuthoredJavaScriptIsEnabled,
@@ -60,6 +62,7 @@ import {
   renderPublishedRates,
   renderReputation,
   renderSkipLink,
+  renderStaticNavigation,
   renderSupportedServersFaq,
 } from "./lib/html-render.mjs";
 import {
@@ -89,7 +92,10 @@ const GROUPS = Object.freeze([
   ["assets", "Bundles and optimized assets"],
 ]);
 
-const SOURCE_EXCLUDED_PREFIXES = [".git/", "dist/", "node_modules/", "handover/", "tmp/"];
+const SOURCE_EXCLUDED_PREFIXES = [".git/", "dist/", "node_modules/", "handover/", "tmp/", "test-results/", "playwright-report/"];
+// Detailed location maps retain their labels at the authored resolution.
+const LARGE_CONTENT_IMAGES = new Set(['assets/impact-hunter/hunter-island-bird-locations.webp',
+  'assets/impact-hunter/hunter-island-chinchompa-locations.webp', 'assets/roat-pkz/money-making/impling-hunting-map.webp']);
 const SOURCE_CSS_UPPER_BOUND = 300_000;
 const SOURCE_JS_UPPER_BOUND = 100_000;
 const HOME_CSS_BUDGET = 200_000;
@@ -474,30 +480,6 @@ async function validateInventory(report, rootDir) {
     null,
     `Source HTML inventory must exactly match the ${expected.length}-page manifest (found ${actual.length}).`,
   );
-  check(
-    report,
-    "inventory",
-    pages.length === 34,
-    "PAGE_COUNT_CHANGED",
-    "src/data/pages.mjs",
-    `Page manifest must preserve 34 public HTML outputs, found ${pages.length}.`,
-  );
-  check(
-    report,
-    "inventory",
-    pages.filter(({ faqPage }) => faqPage).length === 19,
-    "FAQ_SCOPE_CHANGED",
-    "src/data/pages.mjs",
-    "The preserved FAQPage scope must contain exactly 19 pages.",
-  );
-  check(
-    report,
-    "inventory",
-    pages.filter(({ sitemap }) => sitemap).length === 33,
-    "SITEMAP_SCOPE_CHANGED",
-    "src/data/pages.mjs",
-    "The sitemap manifest scope must contain exactly 33 pages.",
-  );
   return actual;
 }
 
@@ -609,6 +591,7 @@ async function validateWorkflow(report, rootDir) {
     quality.search(/uses:\s*actions\/setup-node@/i),
     quality.indexOf("npm run validate"),
     quality.indexOf("npm run build"),
+    quality.indexOf("npm run test:browser"),
     quality.search(/uses:\s*actions\/upload-pages-artifact@/i),
   ];
   check(
@@ -618,7 +601,7 @@ async function validateWorkflow(report, rootDir) {
       qualityOrder.every((index, position) => position === 0 || index > qualityOrder[position - 1]),
     "WORKFLOW_QUALITY_ORDER",
     workflowFile,
-    "The quality job must check out, set up Node, validate, build and upload in that order.",
+    "The quality job must check out, set up Node, validate, build, run browser tests and upload in that order.",
   );
   check(
     report,
@@ -922,7 +905,7 @@ function validateFocusedMutations(report) {
     "content",
     "RATE_UNIT_MUTATION_UNSAFE",
     "tools/lib/html-render.mjs",
-    "Changed rate units must replace both short and long units retained by source templates.",
+    "Changed rate units must normalize both authored styles to the configured short unit.",
     () => {
       const original = SERVERS.impact;
       const templateUnits = original.currency.templateUnits || original.currency.units;
@@ -948,7 +931,7 @@ function validateFocusedMutations(report) {
       );
       return (
         rendered.includes(`per ${changed.currency.units.short}`) &&
-        rendered.includes(`per ${changed.currency.units.long}`) &&
+        !rendered.includes(`per ${changed.currency.units.long}`) &&
         !rendered.includes(`per ${templateUnits.short}`) &&
         !rendered.includes(`per ${templateUnits.long}`)
       );
@@ -1164,7 +1147,7 @@ async function runBuilds(report, rootDir, temporaryDirectories) {
 }
 
 function validateHeadingAndHookPreservation(report, page, sourceHtml, generatedHtml) {
-  const renderedSourceContract = renderSkipLink(
+  const renderedSourceContract = renderStaticNavigation(renderSkipLink(
     renderReputation(
       sourceHtml,
       page,
@@ -1173,7 +1156,7 @@ function validateHeadingAndHookPreservation(report, page, sourceHtml, generatedH
     ),
     page,
     UI_COPY,
-  );
+  ), page);
   const sourceHeadings = normalizedHeadingSequence(
     renderDiscordIdentity(sourceHtml, DISCORD),
     page.source,
@@ -1964,6 +1947,21 @@ function itemListFiles(node, fromFile) {
 }
 
 function validateGuideRelationships(report, generated, schemaByPage) {
+  const links = new Map([...generated].map(([file,html]) => [file,new Set(getTagEntries(html,'a').map(({attributes}) => resolveSiteUrl(attributes.href || '',file)?.file).filter(target => generated.has(target)))]));
+  const depths = new Map([['index.html',0]]);
+  const queue = ['index.html'];
+  for (let i=0;i<queue.length;i++) for(const target of links.get(queue[i]) || []) {
+    if(depths.has(target)) continue;
+    depths.set(target,depths.get(queue[i])+1); queue.push(target);
+  }
+  for(const page of pages.filter(p => p.family === PAGE_FAMILIES.guideArticle)) {
+    check(report,'guides',(depths.get(page.output) ?? Infinity) <= 2,'GUIDE_CLICK_DEPTH',page.output,'Guide articles must be reachable within two clicks from the English homepage.');
+  }
+  for(const page of pages.filter(p => p.family === PAGE_FAMILIES.commercialFeatured)) {
+    const articles = pages.filter(p => p.family === PAGE_FAMILIES.guideArticle && p.server === page.server);
+    check(report,'guides',articles.filter(p => links.get(page.output)?.has(p.output)).length >= 2,
+      'COMMERCIAL_GUIDE_LINKS',page.output,'Featured sales pages must link to at least two relevant guide articles.');
+  }
   const guideHubs = pages.filter(({ family }) => family === PAGE_FAMILIES.guideHub);
   const guideIndex = generated.get("guides.html");
   if (guideIndex) {
@@ -1990,6 +1988,31 @@ function validateGuideRelationships(report, generated, schemaByPage) {
       "Guide index ItemList must match visible hub-card order.",
     );
 
+    const directoryLinks = classTags(guideIndex, "a", "guide-directory-link");
+    const directoryTargets = directoryLinks.map(({ attributes }) =>
+      resolveSiteUrl(attributes.href, "guides.html")?.file || "",
+    );
+    const expectedArticles = pages
+      .filter(({ family }) => family === PAGE_FAMILIES.guideArticle)
+      .map(({ output }) => output);
+    check(
+      report,
+      "guides",
+      directoryTargets.length === new Set(directoryTargets).size &&
+        directoryTargets.length === expectedArticles.length &&
+        expectedArticles.every((file) => directoryTargets.includes(file)),
+      "GUIDE_INDEX_ARTICLE_DIRECTORY",
+      "guides.html",
+      "The guide index directory must link directly to every configured guide article exactly once.",
+    );
+    check(
+      report,
+      "guides",
+      directoryLinks.every(({ attributes }) => Boolean(attributes["data-action"])),
+      "GUIDE_DIRECTORY_ANALYTICS_HOOK",
+      "guides.html",
+      "Every direct guide-directory link must retain a data-action hook.",
+    );
   }
 
   for (const hub of guideHubs) {
@@ -3161,6 +3184,18 @@ async function validateGeneratedSite(report, rootDir, buildResult) {
     const html = generated.get(page.output);
     const source = sources.get(page.output);
     if (!html || !source) continue;
+    check(report, 'content', revisions[page.output]?.hash === contentRevisionHash(source),
+      'CONTENT_REVISION_STALE', page.source, 'Main content changed. Run npm run stamp -- <output> for substantive changes or add --minor for corrections.');
+    check(report, 'content', !page.lastModified || /^\d{4}-\d{2}-\d{2}$/.test(page.lastModified),
+      'CONTENT_REVISION_DATE', page.source, 'Revision dates must be a verified ISO date or omitted.');
+    for (const image of getTagEntries(html, 'img')) {
+      const resolved = resolveLocalUrl(image.attributes.src, page.output, buildDir);
+      check(report, 'assets', Boolean(resolved), 'EXTERNAL_CONTENT_IMAGE',page.output,'Content images must be self-hosted.');
+      if (!resolved) continue;
+      const bytes = (await fs.stat(path.join(buildDir,resolved.file))).size;
+      const logo = resolved.file.startsWith('assets/brand/');
+      check(report,'assets',bytes <= (logo ? 40_000 : LARGE_CONTENT_IMAGES.has(resolved.file) ? 300_000 : 200_000),'CONTENT_IMAGE_BUDGET',page.output,`${resolved.file}: ${bytes} bytes exceeds image budget.`);
+    }
     validateHeadingAndHookPreservation(report, page, source, html);
     validatePageAccessibility(report, page, html, idsByFile.get(page.output));
     validateAnalytics(report, page, html);

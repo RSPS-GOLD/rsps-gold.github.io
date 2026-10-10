@@ -17,6 +17,8 @@ import {
   site,
 } from "../src/data/site.mjs";
 import { pages, translationClusters } from "../src/data/pages.mjs";
+import guideImages from "../src/data/optimized-guide-images.json" with { type: "json" };
+import { renderRevisionDate } from './lib/content-revisions.mjs';
 import { parseAttributes, resolveLocalUrl } from "../scripts/lib/html.mjs";
 import { createPageCss, createPageJs } from "./lib/bundles.mjs";
 import {
@@ -29,6 +31,8 @@ import {
   renderPublishedRates,
   renderReputation,
   renderSkipLink,
+  renderStaticNavigation,
+  rewriteBrandImages,
   renderSupportedServersFaq,
   rewriteGlobalScript,
   rewriteGlobalStylesheet,
@@ -48,6 +52,7 @@ import {
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const OPTIMIZED_IMAGES = Object.freeze({
+  ...guideImages,
   "assets/spawnpk-sales/spk-a6cdeb9f88b8.webp": {
     path: "assets/spawnpk-sales/cash-bag-396.webp", width: 396, height: 404,
   },
@@ -98,22 +103,20 @@ const OPTIMIZED_IMAGES = Object.freeze({
     height: 150,
   },
   "assets/alora-logo.png": {
-    path: "assets/alora-logo.webp",
-    width: 1082,
-    height: 281,
+    path: "assets/alora-logo-640.webp",
+    width: 640,
+    height: 166,
     variants: [
       { path: "assets/alora-logo-320.webp", width: 320 },
-      { path: "assets/alora-logo-640.webp", width: 640 },
     ],
     sizes: "(max-width: 600px) 44vw, 280px",
   },
   "assets/orion-logo.png": {
-    path: "assets/orion-logo.webp",
-    width: 800,
-    height: 375,
+    path: "assets/orion-logo-640.webp",
+    width: 640,
+    height: 300,
     variants: [
       { path: "assets/orion-logo-320.webp", width: 320 },
-      { path: "assets/orion-logo-640.webp", width: 640 },
     ],
     sizes: "(max-width: 600px) 44vw, 280px",
   },
@@ -371,8 +374,12 @@ async function sourceDigest(rootDir) {
     "script.js",
     "src/templates/site.webmanifest.json",
     "src/styles/discord-identity.css",
+    "src/styles/home-server-picker.css",
     "src/data/site.mjs",
     "src/data/pages.mjs",
+    "src/data/optimized-guide-images.json",
+    "src/data/content-revisions.json",
+    "tools/lib/content-revisions.mjs",
     "scripts/lib/html.mjs",
     "tools/build.mjs",
     "tools/lib/bundles.mjs",
@@ -439,6 +446,7 @@ export async function buildSite({
     "utf8",
   );
   const globalJs = await fs.readFile(path.join(root, "script.js"), "utf8");
+  const serverPickerCss = await fs.readFile(path.join(root, 'src/styles/home-server-picker.css'), 'utf8');
   const manifestPages = {};
 
   for (const page of pages) {
@@ -448,6 +456,7 @@ export async function buildSite({
     html = renderReputation(html, page, REPUTATION, reputationTextByLanguage);
     html = renderAnalytics(html, ANALYTICS);
     html = renderSkipLink(html, page, UI_COPY);
+    html = renderStaticNavigation(html, page);
     const pageStyles = await extractPageStylesheets(html, page, root);
     html = pageStyles.html;
     const inlineStyles = extractInlineHeadStyles(html);
@@ -484,14 +493,18 @@ export async function buildSite({
       publicPath,
     });
     html = canonicalResult.html;
+    html = renderRevisionDate(html, page);
     const jsonLdResult = synchronizeJsonLd(html, page, {
       canonical: canonicalResult.canonical,
       previousCanonical: canonicalResult.previousCanonical,
       discord: DISCORD,
+      reputation: REPUTATION,
     });
     html = rewriteOptimizedImageSources(jsonLdResult.html, OPTIMIZED_IMAGES);
+    html = rewriteBrandImages(html);
 
     const combinedPageCss = [
+      page.family === 'home' ? serverPickerCss : '',
       pageStyles.css,
       inlineStyles.css,
       html.includes("discord-image-cta") ? discordIdentityCss : "",

@@ -1710,29 +1710,16 @@
       var navigation = header.querySelector(".nav");
       if (!inner || !navigation) return;
 
-      if (!navigation.id) {
-        navigation.id = "site-navigation-" + (index + 1);
-      }
-
-      var menuToggle = document.createElement("button");
-      menuToggle.className = "site-menu-toggle";
-      menuToggle.type = "button";
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-controls", navigation.id);
-      menuToggle.setAttribute("aria-label", isSpanish ? "Abrir navegación" : "Open navigation");
-      menuToggle.innerHTML =
-        '<span class="site-menu-toggle__label">' + (isSpanish ? "Menú" : "Menu") + "</span>" +
-        '<span class="site-menu-toggle__icon" aria-hidden="true"><span></span><span></span><span></span></span>';
-      inner.appendChild(menuToggle);
-      header.classList.add("has-mobile-menu");
+      var menuToggle = header.querySelector(".site-menu-toggle");
+      if (!menuToggle) return;
 
       function setMenuOpen(isOpen, returnFocus) {
         menuToggle.setAttribute("aria-expanded", String(isOpen));
         menuToggle.setAttribute(
           "aria-label",
           isOpen
-            ? (isSpanish ? "Cerrar navegación" : "Close navigation")
-            : (isSpanish ? "Abrir navegación" : "Open navigation"),
+            ? (isSpanish ? "Menú: cerrar navegación" : "Menu: close navigation")
+            : (isSpanish ? "Menú: abrir navegación" : "Menu: open navigation"),
         );
         navigation.classList.toggle("is-open", isOpen);
         header.classList.toggle("is-menu-open", isOpen);

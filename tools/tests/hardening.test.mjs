@@ -8,6 +8,31 @@ import { renderDiscordIdentity, renderPublishedRates, synchronizeJsonLd } from "
 import { validationGroupStatus, buildFailureMessage } from "../lib/diagnostics.mjs";
 import { SERVERS, DISCORD, formatUsdAmount, validatePublishedRates } from "../../src/data/site.mjs";
 import { parseJsonLdScripts, scanHtmlTags } from "../../scripts/lib/html.mjs";
+import { minifyCss } from '../lib/bundles.mjs';
+import { contentRevisionHash } from '../lib/content-revisions.mjs';
+
+test('CSS descendants before pseudo classes and pseudo elements survive minification', () => {
+  for (const selector of ['.a :is(.b)', '.a :hover', '.a ::before', '.a :focus-visible']) {
+    assert.equal(minifyCss(`${selector} { color: red; }`), `${selector}{color:red;}`);
+  }
+});
+
+test('revision hashes ignore layout while detecting changes in meaning and destinations', () => {
+  const a = '<main><h1>Guide</h1><p class="old">Buy <a href="/one">gold</a></p></main>';
+  assert.equal(contentRevisionHash(a),contentRevisionHash(a.replace('class="old"','id="new" class="new"').replace('Buy ','Buy   ')));
+  assert.notEqual(contentRevisionHash(a),contentRevisionHash(a.replace('/one','/two')));
+  assert.notEqual(contentRevisionHash(a),contentRevisionHash(a.replace('Buy ','Sell ')));
+});
+
+test('JSON-LD renames seller descriptions without changing external identities', () => {
+  const url = 'https://www.sythe.org/threads/a6d9-vouches/';
+  const value = {'@context':'https://schema.org','@type':'WebPage',description:'Contact a6d9',sameAs:url};
+  const result = synchronizeJsonLd('<script type="application/ld+json">'+JSON.stringify(value)+'</script>',{source:'fixture.html',faqPage:false},
+    {canonical:'https://example.test/',previousCanonical:'https://example.test/',discord:{...DISCORD,username:'newseller'}}).html;
+  const parsed = parseJsonLdScripts(result)[0].value;
+  assert.equal(parsed.description,'Contact newseller');
+  assert.equal(parsed.sameAs,url);
+});
 
 const oldName = DISCORD.templateUsernames[0];
 const oldId = DISCORD.templateUserIds[0];

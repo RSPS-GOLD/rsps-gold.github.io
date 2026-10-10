@@ -208,14 +208,14 @@
 @media (max-width: 600px) {
   .spawnpk-market .site-header.has-mobile-menu .header__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) 74px 44px;
+    gap: 8px;
     padding-block: 8px;
   }
-  .spawnpk-market .site-menu-toggle { grid-column: 2; grid-row: 1; }
+  .spawnpk-market .site-menu-toggle { grid-column: 3; grid-row: 1; }
   .spawnpk-market .discord-image-cta--header {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-column: 2;
+    grid-row: 1;
     justify-self: end;
   }
 }
@@ -268,10 +268,10 @@
 
 /* Use the space beside the quote for the existing purchase assurances. */
 #spk-preview .spk-hero{padding-bottom:30px}
-#spk-preview .spk-hero-grid{row-gap:24px;grid-template-rows:auto 1fr}
+#spk-preview .spk-hero-grid{row-gap:24px;grid-template-rows:auto auto 1fr}
 #spk-preview .spk-intro{grid-column:1;grid-row:1}
-#spk-preview .spk-hero-grid>.spk-quote{grid-column:2;grid-row:1 / span 2}
-#spk-preview .spk-hero-grid>.spk-assurances{grid-column:1;grid-row:2;align-self:end;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;padding:22px 0 0}
+#spk-preview .spk-hero-grid>.spk-quote{grid-column:2;grid-row:1 / span 3}
+#spk-preview .spk-hero-grid>.spk-assurances{grid-column:1;grid-row:3;align-self:end;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;padding:22px 0 0}
 #spk-preview .spk-assurances strong{font-size:12px}
 #spk-preview .spk-assurances small{font-size:12px;line-height:1.5}
 #spk-preview .spk-logo-panel{height:88px;margin-bottom:14px}

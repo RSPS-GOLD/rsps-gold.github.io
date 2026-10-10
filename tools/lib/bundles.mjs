@@ -101,7 +101,7 @@ export function minifyCss(source) {
       continue;
     }
     if (pendingSpace && output &&
-        !/[{}:;,>~(\n]$/.test(output) && !/[{}:;,>~)]/.test(character)) {
+        !/[{}:;,>~(\n]$/.test(output) && !/[{};,>~)]/.test(character)) {
       output += " ";
     }
     pendingSpace = false;
@@ -207,6 +207,7 @@ function isCommercialFamily(family) {
 
 function rewriteCssAssetUrls(source) {
   return source
+    .replace(/assets\/img\/heroes\/impact-hero-bg\.webp/g, "assets/img/heroes/impact-hero-bg-1600.webp")
     .replace(/url\((['"]?)assets\//g, "url($1/assets/")
     .replace(
       /assets\/rsps-adventure-background\.png/g,
