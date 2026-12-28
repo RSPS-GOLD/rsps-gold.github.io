@@ -7,6 +7,7 @@ const deepFreeze = (value) => {
 export const SITE_ORIGIN = "https://rsps-gold.com";
 export const SITE_NAME = "RSPS Gold Hub";
 export const ACCEPTS_OTHER_SERVERS = true;
+export const ORDER_LIMITS = Object.freeze({ maximum: 2147, decimals: 3 });
 
 // Plausible now issues a site-specific script URL after a site is registered.
 // Keep the integration dormant until that URL is supplied; an invented URL
@@ -24,37 +25,30 @@ export const UI_COPY = deepFreeze({
 export const REPUTATION = deepFreeze({
   eldorado: {
     profileUrl: "https://www.eldorado.gg/users/A6D9_Shop/reviews",
-    positivePercent: "99.6%",
-    reviewCount: "768+",
+    positivePercent: "99.7%",
+    reviewCount: "900+",
   },
   sythe: {
+    // Replies in the public thread, not a count of unique customers.
     profileUrl: "https://www.sythe.org/threads/a6d9-vouches/",
-    vouchCount: "427+",
+    replyCount: "427+",
   },
 });
 
 export function formatReputationText(language = "en", reputation = REPUTATION) {
-  if (language === "es") {
-    return {
-      "eldorado-positive-label": `${reputation.eldorado.positivePercent} positivas`,
-      "eldorado-review-label": `${reputation.eldorado.reviewCount} Reseñas de Eldorado`,
-      "sythe-vouch-label": `${reputation.sythe.vouchCount} referencias de Sythe`,
-      "eldorado-positive-stat": `${reputation.eldorado.positivePercent} positivas`,
-      "eldorado-review-stat": `${reputation.eldorado.reviewCount} reseñas`,
-      "sythe-vouch-stat": `${reputation.sythe.vouchCount} referencias`,
-      "eldorado-all-reviews-link": `Leer las ${reputation.eldorado.reviewCount} reseñas en Eldorado.gg →`,
-      "sythe-all-vouches-link": `Ver ${reputation.sythe.vouchCount} referencias comerciales en Sythe.org →`,
-    };
-  }
+  const es = language === "es";
+  const { positivePercent, reviewCount } = reputation.eldorado;
+  const percent = es ? positivePercent.replace('.', ',').replace('%', '\u00a0%') : positivePercent;
+  const { replyCount } = reputation.sythe;
   return {
-    "eldorado-positive-label": `${reputation.eldorado.positivePercent} positive`,
-    "eldorado-review-label": `${reputation.eldorado.reviewCount} Eldorado reviews`,
-    "sythe-vouch-label": `${reputation.sythe.vouchCount} Sythe vouches`,
-    "eldorado-positive-stat": `${reputation.eldorado.positivePercent} Positive`,
-    "eldorado-review-stat": `${reputation.eldorado.reviewCount} Reviews`,
-    "sythe-vouch-stat": `${reputation.sythe.vouchCount} Vouches`,
-    "eldorado-all-reviews-link": `Read all ${reputation.eldorado.reviewCount} reviews on Eldorado.gg →`,
-    "sythe-all-vouches-link": `View ${reputation.sythe.vouchCount} trade vouches on Sythe.org →`,
+    "eldorado-positive-label": percent + (es ? " positivas" : " positive"),
+    "eldorado-review-label": reviewCount + (es ? " reseñas en Eldorado" : " Eldorado reviews"),
+    "sythe-reply-label": replyCount + (es ? " respuestas en Sythe" : " Sythe replies"),
+    "eldorado-positive-stat": percent,
+    "eldorado-review-stat": reviewCount,
+    "sythe-reply-stat": replyCount,
+    "eldorado-all-reviews-link": es ? "Leer reseñas en Eldorado" : "Read Eldorado reviews",
+    "sythe-thread-link": es ? "Ver referencias en Sythe" : "View Sythe vouch thread",
   };
 }
 
@@ -85,22 +79,54 @@ export const SERVER_ORDER = deepFreeze([
   "other",
 ]);
 
+// Each threshold is inclusive. Its price applies to the entire order.
+const impactTiers = [
+  { from: 5, usd: 2 },
+  { from: 15, usd: 1.35 },
+  { from: 50, usd: 1.20 },
+  { from: 100, usd: 1 },
+];
+const roatTiers = [
+  { from: 5, usd: 3.50 },
+  { from: 50, usd: 3 },
+];
+const spawnTiers = [
+  { from: 5, usd: 9 },
+  { from: 20, usd: 8 },
+  { from: 50, usd: 7.50 },
+  { from: 100, usd: 7 },
+];
+
+// Derive the advertised rate and minimum from the same data as the calculator.
+function volumePricing(tiers) {
+  const usd = tiers.at(-1).usd;
+  return {
+    tiers,
+    minimumUnits: tiers[0].from,
+    publishedRate: { qualifier: "from", usd, fractionDigits: Number.isInteger(usd) ? 0 : 2 },
+  };
+}
+
 export const SERVERS = deepFreeze({
   impact: {
     id: "impact",
+    sellAnchor: "sell",
+    ...volumePricing(impactTiers),
     canonicalName: "Impact",
     aliases: ["Impact RSPS"],
     capability: "listed",
     currency: {
       canonicalName: "Impact gold",
+      platinumTokenValueCoins: 1000,
       aliases: ["gold"],
       units: { short: "1B", long: "Bill" },
       templateUnits: { short: "1B", long: "Bill" },
     },
-    publishedRate: { qualifier: "from", usd: 1, fractionDigits: 0 },
   },
   roatPkz: {
     id: "roatPkz",
+    sellAnchor: "sell",
+    ...volumePricing(roatTiers),
     canonicalName: "Roat PKZ",
     aliases: ["RoatPKZ", "Roat Pkz"],
     capability: "listed",
@@ -110,10 +136,11 @@ export const SERVERS = deepFreeze({
       units: { short: "1M", long: "Mill" },
       templateUnits: { short: "1M", long: "Mill" },
     },
-    publishedRate: { qualifier: "from", usd: 3.5, fractionDigits: 2 },
   },
   spawnPk: {
     id: "spawnPk",
+    sellAnchor: "spk-sell",
+    ...volumePricing(spawnTiers),
     canonicalName: "SpawnPK",
     aliases: ["Spawn PK", "Spawn Server"],
     capability: "listed",
@@ -124,7 +151,6 @@ export const SERVERS = deepFreeze({
       templateUnits: { short: "1T", long: "Trill" },
       cashBagValueCoins: 100_000_000,
     },
-    publishedRate: { qualifier: "from", usd: 9, fractionDigits: 0 },
   },
   alora: {
     id: "alora",
@@ -206,6 +232,16 @@ export const SERVERS = deepFreeze({
 export function validatePublishedRates(servers = SERVERS) {
   for (const [key, server] of Object.entries(servers)) {
     const rate = server.publishedRate;
+    const { tiers } = server;
+    if (tiers !== undefined || ["impact", "roatPkz", "spawnPk"].includes(key)) {
+      if (!Array.isArray(tiers) || !tiers.length || tiers[0]?.from !== server.minimumUnits ||
+          tiers.at(-1)?.usd !== rate?.usd || tiers.some((tier, i) =>
+            !Number.isSafeInteger(tier?.from) || tier.from <= 0 || tier.from > ORDER_LIMITS.maximum ||
+            !Number.isFinite(tier.usd) || tier.usd <= 0 || Number(tier.usd.toFixed(2)) !== tier.usd ||
+            (i > 0 && (tier.from <= tiers[i - 1].from || tier.usd >= tiers[i - 1].usd)))) {
+        throw new Error(`Invalid price tiers for ${key}: check minimum, thresholds, cent precision and published rate.`);
+      }
+    }
     if (rate === null) continue;
     if (!rate || !Number.isFinite(rate.usd) || rate.usd <= 0 ||
         !Number.isInteger(rate.fractionDigits) || rate.fractionDigits < 0 ||
@@ -222,54 +258,47 @@ export const PAYMENT_POLICY = deepFreeze({
   fragments: {
     en: {
       homepage: {
-        eyebrow: "Flexible ways to pay",
-        heading: "Choose the payment option that works for you",
+        eyebrow: "Before you pay",
+        heading: "RSPS gold payment methods",
         intro:
-          "Once your order details are confirmed, choose between Eldorado.gg checkout, supported cryptocurrency, or an eligible OSRS or RS3 gold exchange.",
-        marketplaceCategory: "Eldorado.gg checkout",
-        marketplaceHeading: "Pay by card or digital wallet through Eldorado.gg",
+          "Confirm stock, delivery and the total including fees on Discord before placing an order or sending funds.",
+        marketplaceHeading: "Cards and digital wallets",
         marketplaceSummary:
-          "Prefer a familiar checkout? Once we confirm the server, amount, price, stock and delivery details, you can complete the agreed order through Eldorado.gg.",
-        marketplaceSupporting:
-          "Available options may include Apple Pay, Visa, Mastercard, credit cards, debit cards and other regional payment methods.",
+          "Eldorado.gg processes card and wallet payments for eligible orders. You may see Visa, Mastercard or Apple Pay.",
         marketplaceAvailability: "Payment options vary by location and are shown during checkout.",
-        marketplaceProcessor:
-          "Payments are processed by Eldorado.gg. Review the final amount and payment method before completing checkout.",
-        directCategory: "Direct payment",
-        directHeading: "Pay with crypto or RuneScape gold",
+        directHeading: "Direct crypto payments",
         directSummary:
-          "For eligible direct trades, you can pay with supported cryptocurrency or exchange OSRS or RS3 gold at the agreed rate.",
+          "For eligible trades, ask about Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC) or Tether (USDT).",
         cryptoSafety: "Confirm the currency, network and wallet address with us before sending funds.",
+        goldHeading: "OSRS and RS3 gold exchange",
         runescapeGoldAvailability:
           "Some orders can be completed using OSRS or RS3 gold. Eligibility and the exchange rate depend on the server, amount, stock and current market conditions.",
-        runescapeGoldClarification: "RuneScape gold exchange is not available for every order.",
-        prePaymentHeading: "Confirm your order before paying",
-        prePaymentNotice:
-          "Message us first to confirm the server, amount, price, stock, payment method and delivery plan. Do not place an Eldorado.gg order or send funds until every detail has been agreed.",
       },
       faq: {
         marketplaceQuestion: "Can I pay with Apple Pay, Visa or Mastercard?",
         marketplaceAnswer:
-          "Depending on your location and checkout eligibility, Eldorado.gg checkout may include Apple Pay, Visa, Mastercard, credit cards and debit cards. The final payment methods are shown by Eldorado.gg during checkout.",
+          "These options may appear at Eldorado.gg checkout. Check the methods available for your location and the final total before paying.",
         directQuestion: "Can I pay with cryptocurrency or RuneScape gold?",
         directAnswer:
-          "Eligible direct trades may support Bitcoin, Ethereum, Litecoin or Tether. Some orders may also be completed through an agreed OSRS or RS3 gold exchange, depending on the server, amount, stock and current exchange rate.",
+          "For some orders, yes. Ask which cryptocurrencies we can accept or how much OSRS or RS3 gold you would need for the exchange.",
         processorQuestion: formatPaymentProcessorQuestion(),
         processorAnswer:
-          "No. This website provides information and verified contact details for arranging a trade. Payment is completed only through the method agreed during the conversation, such as Eldorado.gg checkout or an eligible direct-payment option.",
+          "No. We agree on the order through Discord. You then pay through Eldorado.gg or use the direct payment method we agreed on.",
         confirmationQuestion: "What should I confirm before payment?",
         confirmationAnswer:
-          "Confirm the server, currency, quantity, unit rate, complete order total, available stock, payment method, delivery method and verified Discord user ID. Do not proceed while any detail remains unclear.",
+          "Verify the Discord user ID. Confirm the server, currency, amount, stock, unit price, total with fees, payment method and delivery plan. Stop if any details differ.",
       },
       commercialFaq: {
         featuredQuestions: {
-          impact: "Which payment methods may be available for Impact gold?",
-          roatPkz: "Which payment methods may be available for Roat Pkz PKP?",
-          spawnPk: "Which payment methods may be available for SpawnPK gold?",
+          impact: "Which payment methods do you accept?",
+          roatPkz: "Which payment methods can I use for Roat PKZ gold?",
+          spawnPk: "How can I pay for SpawnPK gold?",
         },
         genericQuestion: "Which payment methods may be available?",
-        featuredAnswer:
-          "Payment is agreed after the order details are confirmed. Options may include Eldorado.gg checkout, supported cryptocurrency or an eligible OSRS or RS3 gold exchange, depending on the order and checkout availability.",
+        directOrderAnswer:
+          "Depending on your order, you can pay through Eldorado.gg, use crypto or trade OSRS or RS3 gold. We’ll confirm your options and the total including fees on Discord before you pay.",
+        spawnPkAnswer:
+          "Depending on your order, you can pay by card through Eldorado, use crypto or trade OSRS or RS3 gold. Ask which options are available for your amount and what the total will be after fees.",
         namedOrderAnswerTemplate:
           "Payment options are confirmed after the {serverName} order details are agreed. They may include Eldorado.gg checkout, supported cryptocurrency or an eligible OSRS or RS3 gold exchange, depending on the order and checkout availability.",
         unlistedAnswer:
@@ -278,42 +307,33 @@ export const PAYMENT_POLICY = deepFreeze({
     },
     es: {
       homepage: {
-        eyebrow: "Opciones de pago flexibles",
-        heading: "Métodos de pago para operaciones confirmadas",
+        eyebrow: "Antes de pagar",
+        heading: "Métodos de pago para comprar oro RSPS",
         intro:
-          "Los detalles de la operación se acuerdan antes del pago. Completa el pedido acordado a través de Eldorado.gg, paga directamente con criptomonedas o realiza un intercambio válido con oro de OSRS o RS3.",
-        marketplaceCategory: "Pago mediante marketplace",
-        marketplaceHeading: "Pagar a través de Eldorado.gg",
+          "Confirma por Discord las existencias, la entrega y el total con comisiones antes de hacer un pedido o enviar dinero.",
+        marketplaceHeading: "Tarjetas y billeteras digitales",
         marketplaceSummary:
-          "Después de acordar el servidor, la cantidad, el precio, la disponibilidad y los detalles de entrega, podrás realizar el pedido confirmado a través de Eldorado.gg y utilizar los métodos de pago disponibles durante el proceso de compra.",
-        marketplaceSupporting:
-          "Los métodos disponibles pueden incluir tarjetas, carteras digitales, criptomonedas y opciones de pago regionales, según la ubicación y la disponibilidad durante el proceso de compra.",
-        marketplaceProcessor:
-          "Eldorado.gg muestra las opciones finales durante el proceso de compra y procesa los pagos realizados mediante su plataforma.",
-        directCategory: "Operación directa",
-        directHeading: "Criptomonedas u oro de RuneScape",
+          "Eldorado.gg procesa los pagos con tarjeta o billetera digital en los pedidos que lo permiten. Las opciones pueden incluir Visa, Mastercard y Apple Pay.",
+        marketplaceAvailability: "Los métodos disponibles dependen de tu ubicación y se muestran al pagar.",
+        directHeading: "Pago directo con criptomonedas",
         directSummary:
-          "Para una operación directa acordada, el pago puede realizarse con una criptomoneda compatible o, cuando esté disponible, con oro de OSRS o RS3.",
+          "Según el pedido, puedes pagar con Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC) o Tether (USDT).",
         cryptoSafety:
           "Confirma la criptomoneda, la red y la dirección de la billetera antes de enviar fondos.",
+        goldHeading: "Intercambio de oro de OSRS o RS3",
         runescapeGoldAvailability:
           "Algunas operaciones pueden completarse con oro de OSRS o RS3. La disponibilidad y la tasa de intercambio dependen del servidor, la cantidad, la tarifa actual, las existencias y el tipo de operación.",
-        runescapeGoldClarification:
-          "No todos los pedidos pueden realizarse mediante un intercambio con oro de RuneScape.",
-        prePaymentHeading: "Antes del pago",
-        prePaymentNotice:
-          "Todos los detalles de la operación deben acordarse antes de realizar un pedido en Eldorado.gg, enviar criptomonedas o entregar oro de RuneScape. Utiliza las opciones de contacto disponibles en otras partes de la página para acordar la operación.",
       },
       faq: {
         websitePurchaseQuestion: "¿Puedo comprar directamente en el sitio web?",
         websitePurchaseAnswer:
-          "No. El sitio web explica el proceso y ayuda a los usuarios a encontrar el contacto correcto de Discord. Toda la comunicación, la confirmación de tarifas, los detalles del pago y las instrucciones de entrega se gestionan por Discord.",
+          "No. Acordamos el pedido por Discord. Después puedes pagar en Eldorado.gg o usar el método de pago directo que hayamos acordado.",
         deliveryQuestion: "¿Cómo se entrega el oro?",
         deliveryAnswer:
-          "El método de transferencia disponible para ese servidor se acuerda en Discord antes del pago. La entrega sigue el servidor, la moneda, la cantidad y el plan confirmados.",
+          "Depende del servidor. Antes de pagar, acordamos por Discord cómo y cuándo recibirás el oro.",
         availabilityQuestion: "¿Hay disponibilidad en todo momento?",
         availabilityAnswer:
-          "La disponibilidad depende del servidor y del tamaño del pedido. Se confirma en Discord antes de finalizar los detalles del pago.",
+          "No. Las existencias varían según el servidor y la cantidad. Te confirmamos por Discord cuánto oro hay disponible antes de que pagues.",
       },
       commercialFaq: null,
     },
@@ -339,7 +359,7 @@ export function getServer(serverId) {
   return server;
 }
 
-export function formatUsdAmount(value, { fractionDigits = 0, compact = false } = {}) {
+export function formatUsdAmount(value, { fractionDigits = 0, compact = false, locale = "en" } = {}) {
   if (!Number.isFinite(value) || value < 0) {
     throw new TypeError("USD value must be a finite non-negative number");
   }
@@ -347,7 +367,8 @@ export function formatUsdAmount(value, { fractionDigits = 0, compact = false } =
     throw new RangeError("fractionDigits must be an integer from 0 through 6");
   }
   const fixed = value.toFixed(fractionDigits);
-  return compact && fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
+  const amount = compact && fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
+  return locale === "es" ? amount.replace(".", ",") : amount;
 }
 
 export function formatPublishedRate(
@@ -377,8 +398,13 @@ export function formatPublishedRate(
   const amount = `$${formatUsdAmount(rate.usd, {
     fractionDigits: rate.fractionDigits,
     compact: compactAmount,
+    locale,
   })}`;
   const connector = locale === "es" ? "por" : "per";
+  if (server.tiers && includeQualifier) {
+    const threshold = server.tiers.at(-1).from + server.currency.units.short.slice(1);
+    return `${amount} ${connector} ${unit} (${threshold}+)`;
+  }
   if (!includeQualifier) return `${amount} ${connector} ${unit}`;
 
   const qualifier = locale === "es" ? "desde" : rate.qualifier;
@@ -391,7 +417,8 @@ export function formatPublishedRate(
 export function formatCommercialPaymentFaqAnswer(serverId) {
   const server = getServer(serverId);
   const fragments = PAYMENT_POLICY.fragments.en.commercialFaq;
-  if (fragments.featuredQuestions[serverId]) return fragments.featuredAnswer;
+  if (serverId === "impact" || serverId === "roatPkz") return fragments.directOrderAnswer;
+  if (serverId === "spawnPk") return fragments.spawnPkAnswer;
   if (serverId === "other") return fragments.unlistedAnswer;
   return fragments.namedOrderAnswerTemplate.replace("{serverName}", server.canonicalName);
 }
@@ -429,12 +456,12 @@ export function formatSupportedServersFaqAnswer(
   const list = formatServerList(names, locale);
   if (locale === "es") {
     const other = acceptsOtherServers
-      ? " Los servidores no listados se revisan caso por caso."
+      ? " Para otros servidores, consulta las existencias y los métodos de entrega."
       : "";
-    return `Hay páginas específicas de solicitud de cotización para ${list}.${other}`;
+    return `Tenemos páginas para ${list}.${other}`;
   }
   const other = acceptsOtherServers
-    ? " Other private servers may be considered case by case, depending on current stock and available transfer options."
+    ? " For other servers, ask us to check stock and transfer options."
     : "";
-  return `Dedicated gold pages are available for ${list}.${other}`;
+  return `We have pages for ${list}.${other}`;
 }

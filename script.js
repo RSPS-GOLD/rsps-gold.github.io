@@ -1,100 +1,18 @@
 (function () {
-  var discordUsername = "a6d9";
   var isSpanish = document.documentElement.lang.toLowerCase().indexOf("es") === 0;
-  var exampleMessage = isSpanish
-    ? "Hola, quiero comprar oro de RSPS.\nServidor: Roat PKZ\nCantidad: 100M\n¿Cuál es la tarifa actual?"
-    : "Hi, I want to buy RSPS gold.\nServer: Roat PKZ\nAmount: 100M\nWhat is the current rate?";
-  var copyMessages = isSpanish
-    ? { copied: "Copiado", failed: "No se pudo copiar; copia el texto manualmente" }
-    : { copied: "Copied", failed: "Copy failed - copy the text manually" };
-  var toast = document.getElementById("copy-toast");
-  var toastTimer;
-  var languageMenuCloseTimer;
 
-  function getBrowserStorage(name) {
+  function languageStorage(area, method, ...args) {
     try {
-      return window[name] || null;
-    } catch (error) {
+      // Accessing the storage object itself can also throw.
+      return window[area][method](...args);
+    } catch {
       return null;
     }
-  }
-
-  function readStorage(storage, key) {
-    try {
-      if (!storage) return null;
-      return storage.getItem(key);
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function writeStorage(storage, key, value) {
-    try {
-      if (!storage) return;
-      storage.setItem(key, value);
-    } catch (error) {
-      // Language selection still works when browser storage is unavailable.
-    }
-  }
-
-  function removeStorage(storage, key) {
-    try {
-      if (!storage) return;
-      storage.removeItem(key);
-    } catch (error) {
-      // An invalid stored value can safely be ignored when storage is blocked.
-    }
-  }
-
-  function getLanguageOption(code) {
-    return document.querySelector(
-      '.language-option[data-language-code="' + code + '"]',
-    );
-  }
-
-  function closeLanguageMenu(restoreFocus) {
-    var switcher = document.getElementById("languageDropdown");
-    var trigger = document.querySelector(".language-trigger");
-    var menu = document.getElementById("languageMenu");
-    if (!switcher || !trigger || !menu) return;
-
-    window.clearTimeout(languageMenuCloseTimer);
-    switcher.classList.remove("is-open");
-    var announcement = switcher.closest(".announcement");
-    if (announcement) announcement.classList.remove("has-open-language-menu");
-    trigger.setAttribute("aria-expanded", "false");
-    menu.setAttribute("aria-hidden", "true");
-    languageMenuCloseTimer = window.setTimeout(function () {
-      if (!switcher.classList.contains("is-open")) menu.hidden = true;
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170);
-
-    if (restoreFocus) trigger.focus();
-  }
-
-  function openLanguageMenu(focusSelected) {
-    var switcher = document.getElementById("languageDropdown");
-    var trigger = document.querySelector(".language-trigger");
-    var menu = document.getElementById("languageMenu");
-    if (!switcher || !trigger || !menu) return;
-
-    window.clearTimeout(languageMenuCloseTimer);
-    var announcement = switcher.closest(".announcement");
-    if (announcement) announcement.classList.add("has-open-language-menu");
-    menu.hidden = false;
-    menu.setAttribute("aria-hidden", "false");
-    window.requestAnimationFrame(function () {
-      switcher.classList.add("is-open");
-      trigger.setAttribute("aria-expanded", "true");
-      if (focusSelected) {
-        var selected = menu.querySelector('[aria-current="page"]');
-        if (selected) selected.focus();
-      }
-    });
   }
 
   function storeExplicitLanguage(code) {
     if (code === "en" || code === "es") {
-      writeStorage(getBrowserStorage("localStorage"), "selectedLanguage", code);
+      languageStorage("localStorage", "setItem", "selectedLanguage", code);
     }
   }
 
@@ -110,9 +28,32 @@
     });
   }
 
+  function preserveQuote(link) {
+    var amount = document.getElementById("server-quote-amount") || document.getElementById("spawnpk-amount");
+    if (!amount) return;
+
+    var url = new URL(link.href);
+    var value = amount.dataset.validatedAmount;
+    url.search = "";
+    url.hash = "";
+    if (value && /^\d+(?:\.\d+)?[MB]?$/.test(value)) {
+      url.searchParams.set("amount", value);
+      url.hash = amount.id === "spawnpk-amount" ? "spawnpk-amount" : "server-quote-title";
+    }
+    // Keep the seller's place, but only a purchase amount belongs in the URL.
+    var sale = document.querySelector("[data-contact-sale]");
+    if (sale && !sale.hidden) {
+      url.hash = amount.id === "spawnpk-amount" ? "spk-sell" : "sell";
+    }
+    if (/\/impact-gold\.html$/.test(url.pathname) && new URLSearchParams(location.search).get("ref") === "impact-donator") {
+      url.searchParams.set("ref", "impact-donator");
+    }
+    link.href = url.href;
+  }
+
   function showSpanishSuggestion() {
     if (document.getElementById("languageSuggestion")) return;
-    var spanishOption = getLanguageOption("es");
+    var spanishOption = document.querySelector('.language-option[data-language-code="es"]');
     var spanishUrl = spanishOption && spanishOption.getAttribute("href");
     if (!spanishUrl) return;
 
@@ -135,7 +76,7 @@
     }
 
     function dismissSuggestion() {
-      writeStorage(getBrowserStorage("sessionStorage"), "spanishLanguageSuggestionDismissed", "true");
+      languageStorage("sessionStorage", "setItem", "spanishLanguageSuggestionDismissed", "true");
       document.removeEventListener("keydown", handleSuggestionEscape);
       suggestion.remove();
     }
@@ -143,6 +84,7 @@
     suggestion
       .querySelector(".language-suggestion__accept")
       .addEventListener("click", function () {
+        preserveQuote(this);
         storeExplicitLanguage("es");
         dismissSuggestion();
       });
@@ -156,7 +98,7 @@
       .querySelector(".language-suggestion__close")
       .addEventListener("click", dismissSuggestion);
 
-    document.body.appendChild(suggestion);
+    document.querySelector(".site-header").after(suggestion);
     document.addEventListener("keydown", handleSuggestionEscape);
   }
 
@@ -169,12 +111,37 @@
     var options = Array.from(switcher.querySelectorAll(".language-option"));
     if (!trigger || !menu || !options.length) return;
 
-    var pageLanguage = document.documentElement.lang.toLowerCase().indexOf("es") === 0
-      ? "es"
-      : "en";
-    var storedLanguage = readStorage(getBrowserStorage("localStorage"), "selectedLanguage");
+    var languageMenuCloseTimer;
+
+    function closeLanguageMenu(restoreFocus) {
+      window.clearTimeout(languageMenuCloseTimer);
+      switcher.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      menu.setAttribute("aria-hidden", "true");
+      languageMenuCloseTimer = window.setTimeout(function () {
+        if (!switcher.classList.contains("is-open")) menu.hidden = true;
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170);
+
+      if (restoreFocus) trigger.focus();
+    }
+
+    function openLanguageMenu(focusSelected) {
+      window.clearTimeout(languageMenuCloseTimer);
+      menu.hidden = false;
+      menu.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(function () {
+        switcher.classList.add("is-open");
+        trigger.setAttribute("aria-expanded", "true");
+        if (focusSelected) {
+          var selected = menu.querySelector('[aria-current="page"]');
+          if (selected) selected.focus();
+        }
+      });
+    }
+
+    var storedLanguage = languageStorage("localStorage", "getItem", "selectedLanguage");
     if (storedLanguage && storedLanguage !== "en" && storedLanguage !== "es") {
-      removeStorage(getBrowserStorage("localStorage"), "selectedLanguage");
+      languageStorage("localStorage", "removeItem", "selectedLanguage");
       storedLanguage = null;
     }
 
@@ -197,6 +164,7 @@
 
     options.forEach(function (option) {
       option.addEventListener("click", function () {
+        preserveQuote(option);
         storeExplicitLanguage(option.getAttribute("data-language-code"));
         closeLanguageMenu(false);
       });
@@ -226,6 +194,10 @@
       }
     });
 
+    switcher.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !switcher.contains(event.relatedTarget)) closeLanguageMenu(false);
+    });
+
     document.addEventListener("pointerdown", function (event) {
       if (switcher.classList.contains("is-open") && !switcher.contains(event.target)) {
         closeLanguageMenu(false);
@@ -233,9 +205,9 @@
     });
 
     if (
-      pageLanguage === "en" &&
+      !isSpanish &&
       !storedLanguage &&
-      !readStorage(getBrowserStorage("sessionStorage"), "spanishLanguageSuggestionDismissed") &&
+      !languageStorage("sessionStorage", "getItem", "spanishLanguageSuggestionDismissed") &&
       browserPrefersSpanish()
     ) {
       showSpanishSuggestion();
@@ -463,10 +435,7 @@
         detail: {
           action: action,
           page: window.location.pathname,
-          label: (element && element.textContent
-            ? element.textContent
-            : ""
-          ).trim(),
+          label: (element.getAttribute("data-event-label") || element.textContent || "").trim(),
         },
       }),
     );
@@ -482,152 +451,274 @@
     });
   });
 
-  function showCopied(message) {
-    if (!toast) return;
-    toast.textContent = message || copyMessages.copied;
-    toast.classList.add("is-visible");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      toast.classList.remove("is-visible");
-    }, 1800);
-  }
-
-  function fallbackCopy(text) {
-    var previousFocus = document.activeElement;
-    var textArea = document.createElement("textarea");
-    var copied = false;
-    textArea.value = text;
-    textArea.setAttribute("readonly", "");
-    textArea.style.position = "fixed";
-    textArea.style.top = "0";
-    textArea.style.left = "0";
-    textArea.style.opacity = "0";
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    try {
-      copied = document.execCommand("copy");
-    } catch (error) {
-      copied = false;
-    }
-    document.body.removeChild(textArea);
-    if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
-    return copied;
-  }
-
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard
-        .writeText(text)
-        .then(function () {
-          return true;
-        })
-        .catch(function () {
-          return fallbackCopy(text);
-        });
-    }
-
-    return Promise.resolve(fallbackCopy(text));
-  }
-
-  function getCopyText(button) {
-    var targetId = button.getAttribute("data-copy-target");
-    if (targetId) {
-      var target = document.getElementById(targetId);
-      return target ? target.textContent.trim() : "";
-    }
-
-    return button.getAttribute("data-copy") === "example"
-      ? exampleMessage
-      : discordUsername;
-  }
-
+  // Let the browser manage scrolling, history, modified clicks and reduced motion.
+  // Only repair focus if history traversal left it on the previous section.
+  var fragmentTargets = new Map();
+  var fragmentOrigin;
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    var target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    // Some old fragment URLs point to an empty alias inside the actual section.
+    if (target.matches('.spk-alias[aria-hidden="true"]')) target = target.parentElement;
+    if (target.closest('[aria-hidden="true"]') || target.tabIndex >= 0) return;
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    fragmentTargets.set(link.hash, target);
     link.addEventListener("click", function (event) {
-      var targetId = link.getAttribute("href");
-      if (!targetId || targetId === "#") return;
-      if (targetId.charAt(0) !== "#") return;
-
-      var target = document.querySelector(targetId);
-      if (!target) return;
-
-      event.preventDefault();
-      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-      target.focus({ preventScroll: true });
-      var reducedMotion =
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-      if (history.pushState) {
-        history.pushState(null, "", targetId);
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!location.hash) fragmentOrigin = link;
+      if (link.hash === location.hash && target.id !== link.hash.slice(1)) {
+        // A repeated alias click produces no hashchange.
+        requestAnimationFrame(function () {
+          if (document.activeElement === document.body && location.hash === link.hash) {
+            target.focus({ preventScroll: true });
+          }
+        });
       }
     });
   });
+  window.addEventListener("hashchange", function (event) {
+    var oldHash = new URL(event.oldURL).hash;
+    var previous = oldHash ? fragmentTargets.get(oldHash) : fragmentOrigin;
+    var next = location.hash ? fragmentTargets.get(location.hash) : fragmentOrigin;
+    if (!next || next === document.activeElement) return;
+    var fromAlias = document.activeElement === document.body && location.hash && next.id !== location.hash.slice(1);
+    if (document.activeElement === previous || fromAlias) {
+      next.focus({ preventScroll: true });
+    }
+  });
 
-  document.querySelectorAll(".copy-btn").forEach(function (button) {
-    // Preserve icons, accessible attributes and nested labels during feedback.
-    var labelNodes = [];
-    var labelWalker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
-    var labelNode;
-    while ((labelNode = labelWalker.nextNode())) {
-      if (labelNode.nodeValue.trim() && !labelNode.parentElement.closest('[aria-hidden="true"], svg')) {
-        labelNodes.push({ node: labelNode, value: labelNode.nodeValue });
+  initCopyButtons();
+
+  document.addEventListener("click", function (event) {
+    var element = event.target.closest?.("[data-action], a[href^='https://discord.com/users/']");
+    if (!element || element.classList.contains("copy-btn")) return;
+    reportInteraction(element.getAttribute("data-action") || "discord-profile", element);
+  });
+
+  initCommercialFaq();
+  initAmountPaste();
+
+  function initCopyButtons() {
+    var discordUsername = "a6d9";
+    var copyMessages = isSpanish
+      ? { copied: "Copiado", failed: "No se pudo copiar. Copia el texto manualmente." }
+      : { copied: "Copied", failed: "Copy failed - copy the text manually" };
+    var toast = document.getElementById("copy-toast");
+    var toastTimer;
+    var copySequence = 0;
+    var activeCopy;
+    var lastCopyWasRequest = false;
+    var feedbackTimer;
+    var resetFeedback;
+
+    // A request can change while clipboard access is pending, or after the
+    // button label has reset but the longer Discord prompt is still visible.
+    function clearCopyState() {
+      if (!activeCopy) return;
+      copySequence++;
+      activeCopy.closest(".seller-quote, .gold-quote-actions")?.classList.remove("request-copied");
+      activeCopy = null;
+      if (resetFeedback) resetFeedback();
+      window.clearTimeout(toastTimer);
+      if (toast) {
+        toast.classList.remove("is-visible");
+        toast.textContent = "";
       }
     }
-    var feedbackTimer;
-    var copySequence = 0;
-    button.addEventListener("click", function () {
-      var sequence = ++copySequence;
-      var text = getCopyText(button);
-      var successMessage = button.getAttribute("data-copy-success") || copyMessages.copied;
-      reportInteraction(button.getAttribute("data-action"), button);
 
-      if (!text) {
-        showCopied(copyMessages.failed);
-        return;
+    document.addEventListener("input", function (event) {
+      if (activeCopy && event.target.closest("[data-server-quote], .seller-quote, #spawnpk-amount")) clearCopyState();
+    });
+    window.addEventListener("popstate", clearCopyState);
+    // Seller quantity choices and navigation between trade sections do not fire input.
+    document.addEventListener("click", function (event) {
+      if (!activeCopy || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest('[data-sell-choice] button, a[href^="#"]')) clearCopyState();
+    });
+
+    function showCopied(message, duration) {
+      if (!toast) return;
+      // Leave the next action clear when the button is near the bottom edge.
+      toast.classList.toggle("toast--top", activeCopy.getBoundingClientRect().bottom > window.innerHeight / 2);
+      toast.textContent = message || copyMessages.copied;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        toast.classList.remove("is-visible");
+      }, duration || 1800);
+    }
+
+    function fallbackCopy(text) {
+      var previousFocus = document.activeElement;
+      var textArea = document.createElement("textarea");
+      var copied = false;
+      textArea.value = text;
+      textArea.setAttribute("readonly", "");
+      textArea.style.position = "fixed";
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch (error) {
+        copied = false;
+      }
+      document.body.removeChild(textArea);
+      if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
+      return copied;
+    }
+
+    function copyText(text, sequence) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard
+          .writeText(text)
+          .then(function () {
+            return true;
+          })
+          .catch(function () {
+            return sequence === copySequence && fallbackCopy(text);
+          });
       }
 
-      copyText(text).then(function (copied) {
-        if (sequence !== copySequence) return;
-        showCopied(copied ? successMessage : copyMessages.failed);
-        var copyAction = button.getAttribute("data-action");
-        if (copyAction) reportInteraction(copyAction + (copied ? "-success" : "-failed"), button);
-        if (!copied) return;
+      return Promise.resolve(fallbackCopy(text));
+    }
 
-        if (!labelNodes.length) return; // Icon-only buttons use the status toast.
-        window.clearTimeout(feedbackTimer);
-        labelNodes.forEach(function (entry, index) {
-          entry.node.nodeValue = index === 0 ? entry.value.replace(entry.value.trim(), successMessage) : "";
-        });
-        feedbackTimer = window.setTimeout(function () {
-          labelNodes.forEach(function (entry) { entry.node.nodeValue = entry.value; });
-        }, 1400);
-      });
-    });
-  });
+    function getCopyText(button) {
+      var targetId = button.getAttribute("data-copy-target");
+      if (targetId) {
+        var target = document.getElementById(targetId);
+        return target ? target.textContent.trim() : "";
+      }
 
-  document
-    .querySelectorAll("[data-action]:not(.copy-btn), a[href^='https://discord.com/users/']:not(.copy-btn)")
-    .forEach(function (element) {
-      element.addEventListener("click", function () {
-        reportInteraction(element.getAttribute("data-action") || "discord-profile", element);
-      });
-    });
+      return discordUsername;
+    }
 
-  document.querySelectorAll(".faq-list details").forEach(function (item) {
-    item.addEventListener("toggle", function () {
-      if (!item.open) return;
+    function revealRequest(button) {
+      var target = button.closest("#contact")?.querySelector("[data-final-message]") ||
+        document.getElementById(button.getAttribute("data-copy-target"));
+      if (!target) return;
+      var details = target.closest("details");
+      if (details) details.open = true;
+      if (target.closest("#spawnpk-message-panel[hidden]")) {
+        document.getElementById("spawnpk-preview-toggle")?.click();
+      }
+      var selection = window.getSelection();
+      if (selection) selection.selectAllChildren(target);
+      var bounds = target.getBoundingClientRect();
+      if (bounds.bottom > window.innerHeight || bounds.top < 0) {
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    }
 
-      document.querySelectorAll(".faq-list details").forEach(function (other) {
-        if (other !== item) {
-          other.removeAttribute("open");
+    document.querySelectorAll(".copy-btn").forEach(function (button) {
+      // Preserve icons, accessible attributes and nested labels during feedback.
+      var labelNodes = [];
+      var labelWalker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+      var labelNode;
+      while ((labelNode = labelWalker.nextNode())) {
+        if (labelNode.nodeValue.trim() && !labelNode.parentElement.closest('[aria-hidden="true"], svg')) {
+          labelNodes.push({ node: labelNode, value: labelNode.nodeValue });
         }
+      }
+      var helpId = button.getAttribute("data-copy-fallback");
+      var copyHelp = helpId && document.getElementById(helpId);
+      button.addEventListener("click", function () {
+        clearCopyState();
+        activeCopy = button;
+        var sequence = copySequence;
+        var text = getCopyText(button);
+        var successMessage = button.getAttribute("data-copy-success") || copyMessages.copied;
+        reportInteraction(button.getAttribute("data-action"), button);
+
+        if (!text) {
+          showCopied(copyMessages.failed);
+          return;
+        }
+
+        copyText(text, sequence).then(function (copied) {
+          if (sequence !== copySequence || text !== getCopyText(button)) return;
+          if (copyHelp) {
+            copyHelp.hidden = copied;
+            if (copied) button.removeAttribute("aria-describedby");
+            else button.setAttribute("aria-describedby", copyHelp.id);
+          }
+          var copyAction = button.getAttribute("data-action");
+          var request = copyAction === "copy-server-quote" || copyAction === "copy-spawnpk-order" ||
+            (copyAction === "copy-selling-message" && button.closest(".seller-quote"));
+          if (request) button.closest(".seller-quote, .gold-quote-actions")?.classList.toggle("request-copied", copied);
+          if (request && !copied) revealRequest(button);
+          if (request && copied) {
+            var amount = copyAction === "copy-server-quote" && document.querySelector("[data-stack-amount]");
+            var detail = amount ? amount.textContent + " · " : "";
+            showCopied(isSpanish
+              ? detail + "Copiado. Pégalo en Discord para " + discordUsername + "."
+              : detail + "Copied. Paste in Discord to message " + discordUsername + ".", 3600);
+          } else if (copied && lastCopyWasRequest && copyAction?.startsWith("copy-discord")) {
+            showCopied(successMessage + (isSpanish
+              ? ". Vuelve a copiar tu mensaje para Discord."
+              : ". Copy your message again for Discord."), 3600);
+          } else if (copied || !copyHelp) {
+            showCopied(copied ? successMessage : copyMessages.failed);
+          }
+          if (copyAction) reportInteraction(copyAction + (copied ? "-success" : "-failed"), button);
+          if (!copied) return;
+          lastCopyWasRequest = Boolean(request);
+
+          // Keep the profile buttons still while the status toast announces the result.
+          if (button.hasAttribute("data-profile-copy")) button.classList.add("is-copied");
+          else labelNodes.forEach(function (entry, index) {
+            entry.node.nodeValue = index === 0 ? entry.value.replace(entry.value.trim(), successMessage) : "";
+          });
+          resetFeedback = function restore() {
+            window.clearTimeout(feedbackTimer);
+            button.classList.remove("is-copied");
+            labelNodes.forEach(function (entry) { entry.node.nodeValue = entry.value; });
+            resetFeedback = null;
+          };
+          feedbackTimer = window.setTimeout(resetFeedback, 1400);
+        });
       });
     });
-  });
+  }
+
+  function initCommercialFaq() {
+    document.querySelectorAll(".faq-list details").forEach(function (item) {
+      item.addEventListener("toggle", function () {
+        if (!item.open) return;
+
+        document.querySelectorAll(".faq-list details").forEach(function (other) {
+          if (other !== item) {
+            other.removeAttribute("open");
+          }
+        });
+      });
+    });
+  }
+
+  function initAmountPaste() {
+    // Never join two pasted lines into a single amount in a one-line text input.
+    document.addEventListener("paste", function (event) {
+      var input = event.target;
+      if (input.type !== "text" || !input.matches(
+        "#spawnpk-amount, #price-per-impax, #current-spent-impax, #current-total-donated, " +
+        "[data-calc], [data-roat-calc], [data-quote-amount], [data-sell-amount], #impact-profit-calculator input"
+      )) return;
+      var text = event.clipboardData && event.clipboardData.getData("text");
+      if (!text || !/[\r\n]/.test(text)) return;
+      event.preventDefault();
+      input.setRangeText(text.replace(/[\r\n]+/g, " "), input.selectionStart, input.selectionEnd, "end");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  // Never guess whether 1,234 means 1234 or 1.234.
+  function normalizeDecimal(text) {
+    return /^\d*,\d+(?:[kmbt])?$/i.test(text) && !/,\d{3}[kmbt]?$/i.test(text)
+      ? text.replace(",", ".") : text;
+  }
 
   function initImpactRankCalculator() {
     var form = document.getElementById("impax-rank-calculator");
@@ -719,40 +810,39 @@
       maximumFractionDigits: 0,
     });
     var maxPricePerImpax = 100000000;
-    var billionsFormatter = new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 3,
-    });
+    var gpFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 9 });
+    var quoteLink = commercePanel && commercePanel.querySelector('[data-action="impact-guide-to-gold"]');
 
-    function formatBillionsGp(value) {
-      return billionsFormatter.format(value / 1000000000) + "B GP";
+    function formatGp(value) {
+      if (value >= 1e9) return gpFormatter.format(value / 1e9) + "B GP";
+      if (value >= 1e6) return gpFormatter.format(value / 1e6) + "M GP";
+      return integerFormatter.format(value) + " GP";
     }
 
-    function updateCommercePanel(calculation) {
+    function showQuote(rank, cost) {
       if (!commercePanel || !commerceSummary) return;
-
-      var shouldShow =
-        calculation.rank &&
-        calculation.rank.requirement !== null &&
-        calculation.currentSpent !== null &&
-        Number.isFinite(calculation.currentSpent) &&
-        calculation.remainingImpax > 0 &&
-        calculation.pricePerImpax > 0 &&
-        Number.isFinite(calculation.pricePerImpax) &&
-        calculation.estimatedCost > 0 &&
-        Number.isFinite(calculation.estimatedCost);
-
-      if (!shouldShow) {
-        commercePanel.hidden = true;
-        return;
+      // The guide may abbreviate costs in GP or M. Shop requests always use B.
+      var amount = (cost / 1e9).toFixed(9).replace(/\.?0+$/, "");
+      var label = amount + "B GP";
+      commerceSummary.textContent = "Your current estimate for " + rank.name + " is " + label + ".";
+      if (quoteLink) {
+        var minimumB = Number(commercePanel.dataset.minimumB);
+        var limits = JSON.parse(commercePanel.dataset.orderLimits);
+        // Keep the exact guide cost. Never round it into a different purchase.
+        var belowMinimum = cost < minimumB * 1e9;
+        var aboveMaximum = cost > limits.maximum * 1e9;
+        var exact = cost % (1e9 / 10 ** limits.decimals) === 0;
+        var buttonLabel = quoteLink.querySelector(".rank-commerce-button__label");
+        if (!belowMinimum && !aboveMaximum && exact) {
+          quoteLink.href = "impact-gold.html?amount=" + amount + "&ref=impact-donator#server-quote-title";
+          buttonLabel.textContent = "Get a quote for " + label;
+        } else {
+          quoteLink.href = "impact-gold.html?ref=impact-donator#rates";
+          buttonLabel.textContent = "View Impact prices";
+          if (belowMinimum) buttonLabel.textContent += " (" + minimumB + "B minimum)";
+          if (aboveMaximum) buttonLabel.textContent += " (" + limits.maximum + "B maximum)";
+        }
       }
-
-      commerceSummary.textContent =
-        "Your current estimate for " +
-        calculation.rank.name +
-        " is " +
-        formatBillionsGp(calculation.estimatedCost) +
-        ".";
       commercePanel.hidden = false;
     }
 
@@ -767,74 +857,13 @@
       }
     }
 
-    function parseNonNegative(input, useWholeNumber) {
-      var rawValue = input.value.trim();
-      if (rawValue === "") return null;
-
-      var parsedValue = Number(rawValue);
-      if (!Number.isFinite(parsedValue)) return null;
-
-      var normalizedValue = Math.max(parsedValue, 0);
-      return useWholeNumber ? Math.floor(normalizedValue) : normalizedValue;
-    }
-
     function parseGpPrice(input) {
-      var rawValue = input.value.trim().toLowerCase();
-      if (rawValue === "") return null;
-      if (!/^(?:\d+(?:\.\d*)?|\.\d+)m?$/.test(rawValue)) return null;
-
-      var usesMillions = rawValue.endsWith("m");
-      var numericPart = usesMillions ? rawValue.slice(0, -1) : rawValue;
-      var parsedValue = Number(numericPart);
-      if (!Number.isFinite(parsedValue) || parsedValue < 0) return null;
-
-      var gpValue = usesMillions ? parsedValue * 1000000 : parsedValue;
-      return Math.min(Math.floor(gpValue), maxPricePerImpax);
-    }
-
-    function sanitizeGpPriceInput() {
-      var rawValue = pricePerImpaxInput.value.toLowerCase();
-      if (rawValue.includes("-") || /[a-ln-z]/i.test(rawValue)) {
-        pricePerImpaxInput.value = "";
-        return;
-      }
-
-      var cleanedValue = rawValue
-        .replace(/,/g, "")
-        .replace(/[^0-9.m]/g, "");
-      var usesMillions = cleanedValue.includes("m");
-      cleanedValue = cleanedValue.replace(/m/g, "");
-
-      var decimalIndex = cleanedValue.indexOf(".");
-      if (decimalIndex !== -1) {
-        cleanedValue =
-          cleanedValue.slice(0, decimalIndex + 1) +
-          cleanedValue.slice(decimalIndex + 1).replace(/\./g, "");
-      }
-
-      if (usesMillions) cleanedValue += "m";
-      pricePerImpaxInput.value = cleanedValue;
-
-      var parsedValue = parseGpPrice(pricePerImpaxInput);
-      if (parsedValue === maxPricePerImpax) {
-        var unclampedValue = Number(
-          usesMillions ? cleanedValue.slice(0, -1) : cleanedValue,
-        );
-        var unclampedGp = usesMillions
-          ? unclampedValue * 1000000
-          : unclampedValue;
-        if (Number.isFinite(unclampedGp) && unclampedGp > maxPricePerImpax) {
-          pricePerImpaxInput.value = usesMillions ? "100m" : "100000000";
-        }
-      }
-    }
-
-    function clampNegativeInput(input) {
-      if (input.value === "") return;
-      var parsedValue = Number(input.value);
-      if (Number.isFinite(parsedValue) && parsedValue < 0) {
-        input.value = "0";
-      }
+      var raw = normalizeDecimal(input.value.trim().toLowerCase());
+      var match = raw.match(/^(\d+)(?:\.0+)?$|^(\d*)(?:\.(\d{1,6}))?m$/);
+      if (!match) return null;
+      // Convert the fractional millions as digits to avoid truncating whole GP.
+      var gp = Number(match[1] || (match[2] + (match[3] || "").padEnd(6, "0")));
+      return gp > 0 && gp <= maxPricePerImpax ? gp : null;
     }
 
     function setRankArtwork(rank) {
@@ -853,14 +882,14 @@
     }
 
     function setProgress(rankName, percent, valueText) {
-      var safePercent = Math.min(Math.max(percent, 0), 100);
+      var safePercent = Math.floor(Math.min(Math.max(percent, 0), 100));
       progressLabel.textContent = "Progress toward " + rankName;
-      progressText.textContent = valueText || Math.round(safePercent) + "%";
+      progressText.textContent = valueText || safePercent + "%";
       progressBar.style.setProperty("--rank-progress", safePercent + "%");
-      progressBar.setAttribute("aria-valuenow", String(Math.round(safePercent)));
+      progressBar.setAttribute("aria-valuenow", String(safePercent));
       progressBar.setAttribute(
         "aria-valuetext",
-        valueText || Math.round(safePercent) + " percent",
+        valueText || safePercent + " percent",
       );
     }
 
@@ -871,20 +900,15 @@
     }
 
     function updateCalculator() {
-      clampNegativeInput(currentSpentInput);
-
       var rank = impactRanks[targetRankSelect.value] || impactRanks.baron;
-      var currentSpent = parseNonNegative(currentSpentInput, true);
+      var spentText = currentSpentInput.value.trim();
+      var currentSpent = /^\d+$/.test(spentText) ? Number(spentText) : NaN;
+      var invalidSpent = rank.requirement !== null && spentText !== "" && !Number.isSafeInteger(currentSpent);
       var pricePerImpax = parseGpPrice(pricePerImpaxInput);
-
       setRankArtwork(rank);
-      updateCommercePanel({
-        rank: rank,
-        currentSpent: currentSpent,
-        remainingImpax: null,
-        pricePerImpax: pricePerImpax,
-        estimatedCost: null,
-      });
+      currentSpentInput.setAttribute("aria-invalid", String(invalidSpent));
+      pricePerImpaxInput.setAttribute("aria-invalid", "false");
+      if (commercePanel) commercePanel.hidden = true;
 
       if (rank.requirement === null) {
         requiredOutput.textContent = "Membership bond";
@@ -901,14 +925,14 @@
 
       requiredOutput.textContent = integerFormatter.format(rank.requirement);
 
-      if (currentSpent === null) {
+      if (!Number.isSafeInteger(currentSpent)) {
         currentOutput.textContent = "\u2014";
         remainingOutput.textContent = "\u2014";
         setCostOutput("\u2014");
         setProgress(rank.name, 0);
         setStatus(
-          pricePerImpax === null
-            ? "Enter your current Spent Impax and price per Impax to estimate the upgrade cost."
+          invalidSpent
+            ? "Enter a whole Spent Impax total of zero or more without separators."
             : "Enter your current Spent Impax to calculate the remaining amount.",
           "is-neutral",
         );
@@ -917,7 +941,7 @@
 
       var remainingImpax = Math.max(rank.requirement - currentSpent, 0);
       var progressPercent = Math.min(
-        (currentSpent / rank.requirement) * 100,
+        (currentSpent * 100) / rank.requirement,
         100,
       );
 
@@ -926,7 +950,7 @@
       setProgress(rank.name, progressPercent);
 
       if (remainingImpax === 0) {
-        setCostOutput("0B GP", "0 GP");
+        setCostOutput("0 GP", "0 GP");
         setStatus(
           "You have already reached the " + rank.name + " requirement.",
           "is-complete",
@@ -935,11 +959,12 @@
       }
 
       if (pricePerImpax === null) {
+        pricePerImpaxInput.setAttribute("aria-invalid", "true");
         setCostOutput("\u2014");
         setStatus(
           "You need " +
             integerFormatter.format(remainingImpax) +
-            " more Spent Impax. Enter a price per Impax to estimate the additional cost.",
+            " more Spent Impax. Use a price from 1 GP to 100m, such as 12.5m or 12500000, without thousands separators.",
           "is-neutral",
         );
         return;
@@ -956,15 +981,9 @@
       }
 
       var fullCost = integerFormatter.format(estimatedCost) + " GP";
-      var compactCost = formatBillionsGp(estimatedCost);
+      var compactCost = formatGp(estimatedCost);
       setCostOutput(compactCost, fullCost);
-      updateCommercePanel({
-        rank: rank,
-        currentSpent: currentSpent,
-        remainingImpax: remainingImpax,
-        pricePerImpax: pricePerImpax,
-        estimatedCost: estimatedCost,
-      });
+      showQuote(rank, estimatedCost);
       setStatus(
         "You need " +
           integerFormatter.format(remainingImpax) +
@@ -979,10 +998,7 @@
     }
 
     currentSpentInput.addEventListener("input", updateCalculator);
-    pricePerImpaxInput.addEventListener("input", function () {
-      sanitizeGpPriceInput();
-      updateCalculator();
-    });
+    pricePerImpaxInput.addEventListener("input", updateCalculator);
     targetRankSelect.addEventListener("change", updateCalculator);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -992,6 +1008,7 @@
     });
 
     updateCalculator();
+    form.parentElement.hidden = false;
   }
 
   function initImpactProfitCalculator() {
@@ -1010,12 +1027,7 @@
     var gpHourOutput = document.getElementById("money-gp-hour");
     var summary = document.getElementById("money-profit-summary");
     var moneyInputs = [lootInput, suppliesInput, lossesInput];
-    var multipliers = {
-      k: 1000,
-      m: 1000000,
-      b: 1000000000,
-      t: 1000000000000,
-    };
+    var powers = { k: 3, m: 6, b: 9, t: 12 };
     var fullFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 0,
     });
@@ -1028,17 +1040,14 @@
       var rawValue = input.value.trim().toLowerCase();
       if (rawValue === "") return { value: null, empty: true, valid: true };
 
-      var match = rawValue.match(/^(?:\d+(?:\.\d*)?|\.\d+)([kmbt])?$/);
+      rawValue = normalizeDecimal(rawValue);
+      var match = rawValue.match(/^(?:\d+(?:\.\d+)?|\.\d+)([kmbt])?$/);
       if (!match) return { value: null, empty: false, valid: false };
 
       var suffix = match[1] || "";
-      var numericValue = Number(suffix ? rawValue.slice(0, -1) : rawValue);
-      var value = numericValue * (multipliers[suffix] || 1);
-      var valid =
-        Number.isFinite(numericValue) &&
-        numericValue >= 0 &&
-        Number.isFinite(value) &&
-        value <= Number.MAX_SAFE_INTEGER;
+      // Scale before converting to Number so 1.001M equals exactly 1001000 GP.
+      var value = Number(suffix ? rawValue.slice(0, -1) + "e" + powers[suffix] : rawValue);
+      var valid = Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
 
       return { value: valid ? value : null, empty: false, valid: valid };
     }
@@ -1225,6 +1234,7 @@
     });
 
     updateProfitCalculator();
+    form.parentElement.hidden = false;
   }
 
   function initImpactSlayerTierHelper() {
@@ -1294,15 +1304,15 @@
       updateTierResult();
     });
     levelInput.addEventListener("input", function () {
-      if (levelInput.value.trim() === "") {
-        showDefaultResult();
-      }
+      if (!levelInput.value && !levelInput.validity.badInput) showDefaultResult();
+      else updateTierResult();
     });
     form.addEventListener("reset", function () {
       window.requestAnimationFrame(showDefaultResult);
     });
 
     showDefaultResult();
+    form.parentElement.hidden = false;
   }
 
   function initImpactSlayerDirectory() {
@@ -1376,8 +1386,14 @@
     }
 
     form.hidden = false;
-    form.addEventListener("input", updateDirectory);
-    form.addEventListener("change", updateDirectory);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      updateDirectory();
+    });
+    searchInput.addEventListener("input", updateDirectory);
+    form.addEventListener("change", function (event) {
+      if (event.target !== searchInput) updateDirectory();
+    });
     form.addEventListener("reset", function () {
       window.requestAnimationFrame(updateDirectory);
     });
@@ -1549,6 +1565,7 @@
     });
 
     showDefaultResult();
+    form.hidden = false;
   }
 
   function initImpactThievingPlanner() {
@@ -1702,6 +1719,7 @@
     });
 
     showDefaultResult();
+    form.hidden = false;
   }
 
   function initCompactHeaderMenu() {
@@ -1726,11 +1744,17 @@
         if (!isOpen && returnFocus) menuToggle.focus();
       }
 
-      menuToggle.addEventListener("click", function () {
-        setMenuOpen(
-          menuToggle.getAttribute("aria-expanded") !== "true",
-          false,
-        );
+      menuToggle.addEventListener("click", function (event) {
+        var opening = menuToggle.getAttribute("aria-expanded") !== "true";
+        setMenuOpen(opening, false);
+        // The generated toggle follows the navigation links in DOM order.
+        if (opening && event.detail === 0) navigation.querySelector("a[href]")?.focus();
+      });
+
+      navigation.addEventListener("focusout", function (event) {
+        if (event.relatedTarget && !navigation.contains(event.relatedTarget) && event.relatedTarget !== menuToggle) {
+          setMenuOpen(false, false);
+        }
       });
 
       navigation.querySelectorAll("a").forEach(function (link) {
@@ -1758,8 +1782,8 @@
         }
       });
 
-      window.addEventListener("resize", function () {
-        if (window.innerWidth > 980) setMenuOpen(false, false);
+      window.matchMedia("(max-width: 980px)").addEventListener("change", function (event) {
+        if (!event.matches && menuToggle.getAttribute("aria-expanded") === "true") setMenuOpen(false, false);
       });
     });
   }
@@ -1978,7 +2002,7 @@
     }
 
     result.setAttribute("aria-atomic", "true");
-    var multipliers = { k: 1000, m: 1000000, b: 1000000000 };
+    var powers = { k: 3, m: 6, b: 9 };
     var compactFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 2,
     });
@@ -1993,15 +2017,19 @@
           ? { valid: false, empty: true, value: null }
           : { valid: true, empty: true, value: 0 };
       }
+      rawValue = normalizeDecimal(rawValue);
+      if (input === fields.deaths && !/^\d+$/.test(rawValue)) {
+        return { valid: false, empty: false, value: null };
+      }
       var match = rawValue.match(
         allowSuffix === false
-          ? /^(?:\d+(?:\.\d*)?|\.\d+)$/
-          : /^(?:\d+(?:\.\d*)?|\.\d+)([kmb])?$/,
+          ? /^(?:\d+(?:\.\d+)?|\.\d+)$/
+          : /^(?:\d+(?:\.\d+)?|\.\d+)([kmb])?$/,
       );
       if (!match) return { valid: false, empty: false, value: null };
       var suffix = allowSuffix === false ? "" : match[1] || "";
-      var numeric = Number(suffix ? rawValue.slice(0, -1) : rawValue);
-      var value = numeric * (multipliers[suffix] || 1);
+      // Parse the scaled decimal once to avoid classifying a tie as a loss.
+      var value = Number(suffix ? rawValue.slice(0, -1) + "e" + powers[suffix] : rawValue);
       var valid =
         Number.isFinite(value) &&
         value >= 0 &&
@@ -2047,7 +2075,7 @@
         charges: parseMoney(fields.charges, false, false),
         scrolls: parseMoney(fields.scrolls, false, false),
         fees: parseMoney(fields.fees, false, false),
-        deaths: parseMoney(fields.deaths, false, false),
+        deaths: parseMoney(fields.deaths, false, false, false),
         lossPerDeath: parseMoney(fields.lossPerDeath, false, false),
         other: parseMoney(fields.other, false, false),
       };
@@ -2065,7 +2093,7 @@
         setCalculatorState(
           "negative",
           "CHECK THE VALUES",
-          "Use non-negative numbers. PKP fields accept an optional K, M or B suffix, and session duration must be greater than zero.",
+          "Use non-negative numbers without thousands separators. Enter a whole death count and a positive session duration. PKP fields accept K, M or B.",
         );
         return;
       }
@@ -2143,6 +2171,7 @@
         );
       });
     });
+    calculator.parentElement.hidden = false;
   }
 
   function initRoatDonatorRankFinder() {
@@ -2282,6 +2311,7 @@
         updateFinder();
       });
     }
+    finder.querySelector("[data-guide-tool]").hidden = false;
   }
 
   function initPageEnhancements() {

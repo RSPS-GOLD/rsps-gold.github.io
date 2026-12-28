@@ -1,0 +1,106 @@
+.gold-shop #rates [data-price-example] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 40px;
+  color: var(--shop-gold);
+  gap: 9px;
+  text-underline-offset: 3px;
+}
+.gold-shop #rates [data-price-example]:not([href]) .sr-only { display: none; }
+.gold-shop #rates [data-price-example][href]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateX(-2px) rotate(45deg);
+}
+.gold-shop #rates [data-price-example][href]:hover { text-decoration: underline; color: #ffedc2; }
+.gold-shop #rates td:has([data-price-example]) { padding-block: 0; }
+.gold-shop #rates tr[aria-current] { background: #ffcf7814; box-shadow: inset 0 -2px var(--shop-gold); }
+.gold-shop #rates tr[aria-current] th { color: var(--shop-gold); }
+
+.order-comparison { margin-top: 28px; }
+.order-comparison h3 { font-size: 18px; color: #ffda93; }
+.order-comparison p { margin-top: 8px; max-width: 37ch; font-size: 16px; }
+.order-comparison dl { margin: 16px 0 7px; font-variant-numeric: tabular-nums; }
+.order-comparison dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid #34455e;
+}
+.order-comparison dt { color: var(--gold-light); }
+.order-comparison strong { display: inline-block; min-width: 4ch; color: white; }
+.order-comparison dd { margin: 0 0 0 auto; font-weight: 700; font-size: 18px; }
+.order-comparison small { color: #b6c6df; font-size: 14px; }
+@media (max-width: 980px) {
+  .order-comparison { margin-top: 18px; }
+  .order-comparison p { max-width: none; }
+  .order-comparison dl { margin-top: 6px; display: flex; gap: 20px; }
+  .order-comparison dl > div { flex: 1 1 auto; gap: 6px; }
+  .order-comparison dt, .order-comparison dd { font-size: 15px; }
+  .order-comparison strong { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .order-comparison dl { gap: 12px; }
+  .order-comparison dl > div { flex-direction: column; gap: 2px; }
+  .order-comparison dd { margin: 0; font-size: 18px; }
+}
+
+.gold-contact summary { list-style: none; }
+.gold-contact summary::-webkit-details-marker { display: none; }
+.contact-preview::after, .gold-contact .impact-id-guide summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+[data-contact-quote] details[open] .contact-preview::after, .gold-contact .impact-id-guide details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+
+/* Keep the exact price and its copy action together, including at narrow widths. */
+.contact-order {
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  margin-top: 18px;
+  border: 1px solid #425673;
+  border-radius: 12px;
+  background: #0b1527e6;
+}
+.contact-order summary {
+  display: grid;
+  grid-template-columns: 48px minmax(0,1fr);
+  align-items: center;
+  gap: 3px 12px;
+  cursor: pointer;
+}
+.contact-order .preset-stack { grid-row: span 2; }
+.contact-estimate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 14px; color: #bfcae1; }
+.contact-estimate strong, .contact-estimate b { font-size: 17px; white-space: nowrap; }
+.contact-estimate b { color: var(--shop-gold); }
+.contact-estimate span span { white-space: nowrap; }
+.contact-preview { display: flex; align-items: center; gap: 9px; color: #ceddfb; font-size: 14px; font-weight: 600; }
+.contact-order summary:hover .contact-preview { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.gold-contact .contact-order p { margin: 14px 0 0; font-size: 15px; white-space: pre-line; user-select: all; }
+.contact-order details { flex: 1 1 202px; min-width: 0; }
+.contact-order details[open] { flex-basis: 100%; }
+.contact-order .btn.copy-btn { flex: 1 0 auto; padding-inline: 12px; font-size: 14px; border-color: #677fa3; }
+
+.gold-contact .copy-btn.is-copied { border-color: #78d9c0; color: #9bf5d2; }
+.gold-contact .copy-btn.is-copied::before {
+  mask: none;
+  clip-path: polygon(0 54%, 10% 43%, 36% 69%, 89% 13%, 100% 24%, 36% 91%);
+}
+@media (max-width: 600px) {
+  .contact-order { padding: 12px; }
+  .contact-order .btn.copy-btn { min-height: 44px; padding-block: 9px; }
+}

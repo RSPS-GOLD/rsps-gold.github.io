@@ -1,0 +1,59 @@
+.safe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.selling-links {
+  margin-block: 24px 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: #c6d2e5;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.selling-links a {
+  display: inline-block;
+  color: #ffda88;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.selling-links a:hover { color: #fff1ca; }
+
+.safe-grid article {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0)),
+    rgba(16, 22, 36, 0.78);
+  backdrop-filter: blur(10px);
+  padding: 22px;
+}
+
+.safe-grid p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.related-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.related-links a {
+  display: inline-flex;
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(245, 185, 66, 0.075);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.related-links a:hover {
+  background: rgba(245, 185, 66, 0.16);
+  color: var(--gold-hover);
+}

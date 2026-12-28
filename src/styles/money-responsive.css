@@ -1,0 +1,96 @@
+@media (max-width: 760px) {
+  .money-hero {
+    padding-block: 42px;
+  }
+
+  .money-hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .money-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .money-method-finder,
+  .money-route-grid,
+  .money-calculator__layout,
+  .money-progression,
+  .money-mistakes {
+    grid-template-columns: 1fr;
+  }
+
+  .money-mistakes article:last-child {
+    grid-column: auto;
+  }
+
+  .money-risk-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .money-next-step {
+    grid-template-columns: 1fr;
+  }
+
+  .money-next-step__actions {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .money-guide .announcement {
+    position: relative;
+  }
+
+  .money-guide .announcement__inner {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .money-guide .money-header {
+    top: 0;
+  }
+
+  .money-guide .guide-article > section,
+  .money-guide .guide-article > aside,
+  .money-guide .guide-article > details {
+    scroll-margin-top: 82px;
+  }
+
+  .money-hero h1 {
+    font-size: clamp(2.1rem, 12vw, 3rem);
+  }
+
+  .money-paths,
+  .money-boss-grid,
+  .money-process,
+  .money-measure ul {
+    grid-template-columns: 1fr;
+  }
+
+  .money-answer {
+    grid-template-columns: 1fr;
+  }
+
+  .money-calculator {
+    padding: 18px 15px;
+  }
+
+  .money-calculator__result {
+    padding: 18px 15px;
+  }
+
+  .money-calculator__reset {
+    width: 100%;
+  }
+
+  .money-table-wrap::after {
+    content: "Swipe to compare \2192";
+    position: sticky;
+    left: 0;
+    display: block;
+    width: max-content;
+    padding: 8px 12px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+}

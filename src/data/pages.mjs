@@ -18,6 +18,10 @@ export const PAGE_FAMILIES = deepFreeze({
 
 const BASE_CSS = ["base"];
 const CORE_JS = ["core"];
+const STORE_JS = [...CORE_JS, "copy-buttons", "commercial-faq"];
+const HOME_JS = [...STORE_JS, "language-switcher", "discord-profile-card"];
+const COMMERCIAL_JS = [...STORE_JS, "order-amount"];
+const FEATURED_COMMERCIAL_JS = [...COMMERCIAL_JS, "language-switcher"];
 const COMMERCIAL_CSS = ["base", "commerce", "shared-discord-cta"];
 const FEATURED_COMMERCIAL_CSS = [
   ...COMMERCIAL_CSS,
@@ -78,7 +82,7 @@ export const pages = deepFreeze([
       "discord-profile-card",
       "payment-options",
     ],
-    js: ["core", "language-switcher", "home-reputation", "discord-profile-card"],
+    js: HOME_JS,
   }),
   page("impact-gold.html", {
     pathname: "/impact-gold.html",
@@ -86,7 +90,7 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "impact",
     css: [...FEATURED_COMMERCIAL_CSS, "impact-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
   page("roat-pkz-gold.html", {
     pathname: "/roat-pkz-gold.html",
@@ -94,7 +98,7 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "roatPkz",
     css: [...FEATURED_COMMERCIAL_CSS, "roat-pkz-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
   page("spawnpk-gold.html", {
     pathname: "/spawnpk-gold.html",
@@ -103,43 +107,49 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "spawnPk",
     css: [...FEATURED_COMMERCIAL_CSS, "spawnpk-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
   page("alora-gold.html", {
     pathname: "/alora-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "alora",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("runex-gold.html", {
     pathname: "/runex-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "runex",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("orion-gold.html", {
     pathname: "/orion-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "orion",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("ferox-gold.html", {
     pathname: "/ferox-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "ferox",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("near-reality-gold.html", {
     pathname: "/near-reality-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "nearReality",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("other-rsps-gold.html", {
     pathname: "/other-rsps-gold.html",
     family: PAGE_FAMILIES.commercialStandard,
     server: "other",
     css: STANDARD_COMMERCIAL_CSS,
+    js: COMMERCIAL_JS,
   }),
   page("guides.html", {
     pathname: "/guides.html",
@@ -311,7 +321,7 @@ export const pages = deepFreeze([
       "discord-profile-card",
       "payment-options",
     ],
-    js: ["core", "language-switcher", "home-reputation", "discord-profile-card"],
+    js: HOME_JS,
   }),
   page("es/impact-gold.html", {
     pathname: "/es/impact-gold.html",
@@ -320,7 +330,7 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "impact",
     css: [...FEATURED_COMMERCIAL_CSS, "impact-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
   page("es/roat-pkz-gold.html", {
     pathname: "/es/roat-pkz-gold.html",
@@ -329,7 +339,7 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "roatPkz",
     css: [...FEATURED_COMMERCIAL_CSS, "roat-pkz-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
   page("es/spawnpk-gold.html", {
     pathname: "/es/spawnpk-gold.html",
@@ -339,7 +349,7 @@ export const pages = deepFreeze([
     family: PAGE_FAMILIES.commercialFeatured,
     server: "spawnPk",
     css: [...FEATURED_COMMERCIAL_CSS, "spawnpk-gold"],
-    js: ["core", "language-switcher"],
+    js: FEATURED_COMMERCIAL_JS,
   }),
 ]);
 

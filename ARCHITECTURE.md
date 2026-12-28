@@ -28,7 +28,7 @@ root HTML/CSS/JS ---+           |
                                 +--> optimized image references
 
 tools/validate.mjs --> source checks + two isolated builds + output checks
-GitHub Actions -----> validate -> build -> artifact -> deploy
+GitHub Actions -----> validate -> build -> Chromium -> prepare Cloudflare files -> artifact -> verify checksum -> publish -> verify production
 ```
 
 ## Source-of-truth ownership
@@ -41,14 +41,15 @@ GitHub Actions -----> validate -> build -> artifact -> deploy
 | Payment-policy wording | `src/data/site.mjs` |
 | Public paths and English/Spanish relationships | `src/data/pages.mjs` |
 | FAQPage inclusion scope | `src/data/pages.mjs` |
-| Page CSS/JavaScript features | `src/data/pages.mjs` |
+| Page CSS/JavaScript features | `src/data/pages.mjs`, `tools/lib/bundles.mjs` and `src/styles/` |
+| Sales forms, price cards and seller links | `tools/lib/storefront.mjs` |
 | Visible FAQ-to-schema synchronization | `tools/build.mjs` |
 | Canonical hostname | `src/data/site.mjs`; root `CNAME` is a validated GitHub Pages marker and the deployment CNAME is generated |
 | Robots sitemap URL, sitemap, webmanifest identity | generated from `src/data/site.mjs` |
 
 ## Representative static-load baseline and build result
 
-Figures are uncompressed local bytes for each HTML document and the CSS, JavaScript, and eager local images it references. They are deterministic transfer-size indicators, not field Core Web Vitals.
+These historical figures from the initial migration are uncompressed local bytes for each HTML document and the CSS, JavaScript, and eager local images it references. They are deterministic transfer-size indicators, not field Core Web Vitals.
 
 | Page | Metric | Before | Built |
 |---|---:|---:|---:|
@@ -75,6 +76,6 @@ Figures are uncompressed local bytes for each HTML document and the CSS, JavaScr
 
 Nine optimized local WebP derivatives include a clean Discord CTA background whose central copy is rendered from configuration. The established profile avatar intentionally retains its `a6d9` artwork. Their combined size fell from 8,716,015 to 1,224,572 bytes (85.95% smaller); original asset URLs remain available for compatibility.
 
-The final artifact uses 20 unique CSS files for 34 page records and 15 unique JavaScript files for 33 scripted pages. The custom 404 page uses a dedicated 4,038-byte stylesheet and no JavaScript. Identical bundles share the same content-addressed URL, and the seven page-local stylesheets plus three page-local runtimes are included in those hashed bundles rather than loaded as extra cache-versioned requests.
+The migration artifact used 20 unique CSS files for 34 page records and 15 unique JavaScript files for 33 scripted pages. The custom 404 page uses a dedicated 4,038-byte stylesheet and no JavaScript. Identical bundles share the same content-addressed URL, and the seven page-local stylesheets plus three page-local runtimes are included in those hashed bundles rather than loaded as extra cache-versioned requests.
 
-The build preserves all source H1/H2/H3 text and semantic IDs, every established public path, all 33 sitemap pages, four English/Spanish page pairs, the 19-page FAQPage scope, and existing page-specific functionality.
+The current build preserves all 33 sitemap pages, the custom 404 page, four English/Spanish page pairs and the 19-page FAQPage scope. Read `dist/build-manifest.json` after building for per-page bundle paths, sizes and source digest. The final release check removes this file from the public artifact.

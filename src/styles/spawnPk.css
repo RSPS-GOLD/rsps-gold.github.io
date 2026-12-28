@@ -1,0 +1,61 @@
+.spawnpk-hero {
+  --server-hero-image: url("assets/img/heroes/spawnpk-wilderness.webp");
+  --server-players: url("assets/images/spawnpk-barrage.webp");
+  --player-light: .79;
+  --players-top: 60px;
+  --players-height: clamp(420px, 34vw, 457px);
+}
+/* The duel occupies at most 275 CSS pixels across below the desktop layout. */
+@media (max-resolution: 1.5dppx), (max-width: 980px) and (max-resolution: 2dppx) {
+  .spawnpk-hero { --server-players: url("assets/images/spawnpk-barrage-552.webp"); }
+}
+/* Keep the foot of the sign on the ground at the wall, behind the players.
+   The contact shadow is 92% down the transparent image. */
+.spawnpk-hero .gold-layout::after { z-index: -2; }
+.spk-wilderness-sign {
+  position: absolute;
+  grid-area: 1 / 2 / 2 / 3;
+  justify-self: center;
+  z-index: -1;
+  top: calc(340px - var(--hero-padding));
+  transform: translateY(-92%);
+  width: min(98%, 216px);
+  height: auto;
+  opacity: .75;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 981px) {
+  .spawnpk-hero .gold-layout::after {
+    width: min(90vw, 1320px);
+    background-size: 100% 100%, 100% 100%, 100% 704px;
+    background-position: center, center, calc(50% + 57px) -52px;
+  }
+}
+@media (max-width: 980px) {
+  .spk-wilderness-sign {
+    grid-area: 3 / 1 / 4 / 2;
+    top: 204px;
+    width: 196px;
+  }
+  .spawnpk-hero .gold-layout::after {
+    background-size: 100% 100%, 1070px auto;
+    background-position: center, calc(50% + 44px) -88px;
+  }
+  .spawnpk-hero .gold-layout::before {
+    height: clamp(150px, 43vw, 206px);
+    margin-top: 194px;
+  }
+}
+.spk-hero .gold-intro h1 span { color: var(--shop-gold); }
+.spk-hero .hero__lead a { display: inline-block; }
+.spk-hero :is(.hero__lead, noscript) a { color: var(--shop-gold); text-decoration: underline; text-underline-offset: .18em; }
+.spk-hero :is(.hero__lead, noscript) a:hover { color: #ffedc2; }
+.spk-alias { display: block; position: absolute; top: 0; left: 0; }
+#spk-preview :is(.spk-quote, #spk-bags, #spk-how, #spk-sell, #spk-why-buy, #spk-faq, #spk-source, #spk-safety) {
+  position: relative;
+}
+#spk-preview [hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .spk-hero .gold-intro .gold-links { column-gap: 14px; }
+}

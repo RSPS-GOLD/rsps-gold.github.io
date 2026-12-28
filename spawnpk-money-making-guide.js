@@ -46,6 +46,7 @@
     });
 
     update();
+    form.querySelector("[data-guide-tool]").hidden = false;
   }
 
   function initNetProfitCalculator() {
@@ -87,19 +88,19 @@
     });
 
     function parseInput(input) {
-      var raw = input.value.trim().toLowerCase().replace(/,/g, "");
+      var raw = input.value.trim().toLowerCase();
       if (raw === "") return { valid: true, value: 0, empty: true };
-      var match = raw.match(/^(?:\d+(?:\.\d*)?|\.\d+)([kmb])?$/);
-      if (!match) return { valid: false, value: 0, empty: false };
+      var field = input.dataset.calc;
+      var count = field === "runs" || field === "failures";
+      var suffix = raw.slice(-1);
+      var multiplier = multipliers[suffix] || 1;
+      if (multiplier !== 1 && !count && field !== "hours") raw = raw.slice(0, -1);
 
-      var suffix = match[1] || "";
-      var numberText = suffix ? raw.slice(0, -1) : raw;
-      var value = Number(numberText) * (multipliers[suffix] || 1);
-      var valid = Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
-
-      if (input.dataset.calc === "failures" && valid) {
-        valid = Number.isInteger(value);
-      }
+      // A comma with three trailing digits can be a thousands separator.
+      var valid = count ? /^\d+$/.test(raw) :
+        /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw) && !/,\d{3}$/.test(raw);
+      var value = valid ? Number(raw.replace(",", ".")) * multiplier : NaN;
+      valid = Number.isFinite(value) && value <= Number.MAX_SAFE_INTEGER;
 
       return { valid: valid, value: valid ? value : 0, empty: false };
     }
@@ -161,7 +162,7 @@
       if (invalidInputs.length) {
         clearOutputs();
         error.textContent =
-          "Use non-negative numbers. Coin fields accept K, M or B; failed attempts must be a whole number.";
+          "Use non-negative numbers without thousands separators. Use a decimal point for clarity. Runs and failed attempts must be whole numbers. Only coin fields accept K, M or B.";
         setState("negative", "CHECK THE VALUES", "Correct the highlighted values to calculate a result.");
         return;
       }
@@ -239,6 +240,7 @@
       window.requestAnimationFrame(update);
     });
     update();
+    form.parentElement.hidden = false;
   }
 
   function initMoneyGuide() {

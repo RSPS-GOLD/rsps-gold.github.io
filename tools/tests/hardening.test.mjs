@@ -8,7 +8,24 @@ import { renderDiscordIdentity, renderPublishedRates, synchronizeJsonLd } from "
 import { validationGroupStatus, buildFailureMessage } from "../lib/diagnostics.mjs";
 import { SERVERS, DISCORD, formatUsdAmount, validatePublishedRates } from "../../src/data/site.mjs";
 import { parseJsonLdScripts, scanHtmlTags } from "../../scripts/lib/html.mjs";
-import { minifyCss } from '../lib/bundles.mjs';
+import { minifyCss, minifyJavaScript } from '../lib/bundles.mjs';
+import { runInNewContext } from 'node:vm';
+
+test('JavaScript bundling preserves public names, template whitespace, regexes and automatic semicolons', () => {
+  const input = [
+    'function publicQuote(quantity) {',
+    '  const number = /^([0-9]+)T$/.exec(quantity)',
+    '  if (number) return `Order:\\n  ${number[1]}T`',
+    '  return', '  quantity', '}',
+    'globalThis.result = publicQuote("5T") + "/" + publicQuote("bad")',
+  ].join("\n");
+  const compact = minifyJavaScript(input);
+  const scope = {};
+  runInNewContext(compact, scope);
+  assert.equal(scope.result, "Order:\n  5T/undefined");
+  assert.equal(scope.publicQuote("6T"), "Order:\n  6T");
+  assert.equal(compact, minifyJavaScript(input));
+});
 import { contentRevisionHash } from '../lib/content-revisions.mjs';
 
 test('CSS descendants before pseudo classes and pseudo elements survive minification', () => {
@@ -57,23 +74,49 @@ test("a missing homepage-card rate is rejected without affecting contact-only se
   assert.equal(renderPublishedRates(contact, { ...page, server: "runex" }, SERVERS, formatUsdAmount), contact);
 });
 
-test("published rates reject invalid values before rendering, while supported decimal rates work", () => {
-  const rate = { ...SERVERS.spawnPk.publishedRate, usd: 9, fractionDigits: 0 };
+test("flat published rates reject invalid values before rendering, while supported decimal rates work", () => {
+  const flatPage = { ...page, source: "alora-gold.html", server: "alora" };
+  const withRate = publishedRate => ({ alora: { ...SERVERS.alora, publishedRate } });
+  const rate = { ...SERVERS.alora.publishedRate, usd: 9, fractionDigits: 0 };
   for (const usd of [0, -1, NaN, Infinity, "9", 9.999]) {
-    assert.throws(() => validatePublishedRates(serverWith({ ...rate, usd, fractionDigits: 2 })), /Invalid published rate for spawnPk/);
+    assert.throws(() => validatePublishedRates(withRate({ ...rate, usd, fractionDigits: 2 })), /Invalid published rate for alora/);
   }
   for (const fractionDigits of [-1, 1.5, 7, "2"]) {
-    assert.throws(() => validatePublishedRates(serverWith({ ...rate, fractionDigits })), /Invalid published rate/);
+    assert.throws(() => validatePublishedRates(withRate({ ...rate, fractionDigits })), /Invalid published rate/);
   }
   for (const usd of [3.5, 11.5, 9.99]) {
-    const servers = serverWith({ ...rate, usd, fractionDigits: 2 });
+    const servers = withRate({ ...rate, usd, fractionDigits: 2 });
     assert.doesNotThrow(() => validatePublishedRates(servers));
-    const output = renderPublishedRates('<strong data-rate-amount data-rate-usd="9">$9</strong>', page, servers, formatUsdAmount);
+    const output = renderPublishedRates('<strong data-rate-amount data-rate-usd="9">$9</strong>', flatPage, servers, formatUsdAmount);
     assert(output.includes('data-rate-usd="' + usd + '"'));
     assert(output.includes(">$" + usd.toFixed(2) + "</strong>"));
   }
-  assert.doesNotThrow(() => validatePublishedRates(serverWith(null)));
+  assert.doesNotThrow(() => validatePublishedRates(withRate(null)));
 });
+
+for (const id of ['impact', 'roatPkz', 'spawnPk']) {
+  test(id + " tiers require a consistent minimum, ordered breakpoints and decreasing cent prices", () => {
+    const server = SERVERS[id];
+    const { tiers, publishedRate } = server;
+    const validate = overrides => validatePublishedRates({ [id]: { ...server, ...overrides } });
+    const error = new RegExp(id, 'i');
+    assert.doesNotThrow(() => validate({}));
+    for (const overrides of [
+      { minimumUnits: 4 }, { tiers: [] }, { tiers: undefined }, { publishedRate: null },
+      { publishedRate: { ...publishedRate, usd: tiers[0].usd } },
+    ]) {
+      assert.throws(() => validate(overrides), error);
+    }
+    for (const invalid of [
+      { from: 4 }, { from: 5 }, { from: tiers[1].from + 0.5 }, { from: '15' },
+      ...(tiers.length > 2 ? [{ from: tiers[2].from }] : []),
+      { usd: tiers[0].usd }, { usd: tiers[0].usd + 1 }, { usd: 1.351 }, { usd: '1.35' }, { usd: NaN },
+    ]) {
+      const changed = tiers.map((tier, i) => i === 1 ? { ...tier, ...invalid } : tier);
+      assert.throws(() => validate({ tiers: changed }), error);
+    }
+  });
+}
 
 test("renaming Discord updates only intended attributes and contact text", () => {
   const html = '<div id="' + oldName + '" class="' + oldName + '" data-discord-username=' + oldName +

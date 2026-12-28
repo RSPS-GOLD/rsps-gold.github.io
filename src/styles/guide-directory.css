@@ -1,0 +1,361 @@
+/* Reusable cards for server-specific guide directories */
+.server-guide-hub {
+  --server-guide-accent: #d8a841;
+  --server-guide-accent-bright: #f2ca70;
+  --server-guide-border: #29425f;
+  --server-guide-border-hover: #4a6b91;
+  --server-guide-surface: #0a1422;
+  --server-guide-surface-active: #08111d;
+  --server-guide-icon-surface: #101f32;
+  --server-guide-copy: #9badc1;
+  --server-guide-action: #bdcad8;
+}
+
+.server-guide-grid {
+  display: grid;
+  align-items: stretch;
+  gap: 22px;
+}
+
+.server-guide-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.server-guide-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.server-guide-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.server-guide-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 286px;
+  flex-direction: column;
+  align-items: center;
+  padding: 27px 25px 23px;
+  overflow-wrap: break-word;
+  color: var(--server-guide-copy);
+  text-align: center;
+  text-decoration: none;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(37 73 108 / 22%), transparent 46%),
+    var(--server-guide-surface);
+  border: 1px solid var(--server-guide-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.server-guide-card::before {
+  position: absolute;
+  top: -1px;
+  right: 16%;
+  left: 16%;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgb(216 168 65 / 70%), transparent);
+}
+
+.server-guide-hub .server-guide-card__icon-frame {
+  display: grid;
+  width: 94px;
+  height: 88px;
+  flex: 0 0 88px;
+  place-items: center;
+  margin-bottom: 16px;
+  color: var(--server-guide-accent);
+  background:
+    radial-gradient(circle at 50% 48%, rgb(69 103 139 / 24%), transparent 66%),
+    linear-gradient(145deg, rgb(19 38 59 / 94%), var(--server-guide-icon-surface));
+  border: 1px solid rgb(78 108 139 / 62%);
+  border-radius: 11px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 5%),
+    inset 0 -12px 24px rgb(0 0 0 / 10%);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.impact-guide-hub .server-guide-card__icon-frame--warm {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(206 158 52 / 23%), transparent 64%),
+    linear-gradient(145deg, rgb(24 39 56 / 95%), var(--server-guide-icon-surface));
+}
+
+.impact-guide-hub .server-guide-card__icon-frame--wide {
+  width: 104px;
+}
+
+.impact-guide-hub .server-guide-card__icon-frame--pixel {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(48 69 94 / 26%), transparent 62%),
+    #0b1522;
+}
+
+.impact-guide-hub .server-guide-card__icon {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 80px;
+  max-height: 74px;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 160ms ease;
+}
+
+.impact-guide-hub .server-guide-card__icon--rank {
+  width: 72px;
+  max-height: 62px;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.impact-guide-hub .server-guide-card__icon--money {
+  max-width: 76px;
+  max-height: 72px;
+}
+
+.impact-guide-hub .server-guide-card__icon--slayer {
+  max-width: 78px;
+  max-height: 72px;
+}
+
+.impact-guide-hub .server-guide-card__icon--crab {
+  max-width: 92px;
+  max-height: 68px;
+}
+
+.impact-guide-hub .server-guide-card__icon--tob {
+  max-width: 82px;
+  max-height: 72px;
+}
+
+.impact-guide-hub .server-guide-card__icon--toa {
+  max-width: 40px;
+  max-height: 74px;
+}
+
+.impact-guide-hub .server-guide-card__icon--cox {
+  max-width: 34px;
+  max-height: 74px;
+}
+
+.impact-guide-hub .server-guide-card__icon--pixel {
+  max-width: none;
+  max-height: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.impact-guide-hub .server-guide-card__icon--thieving {
+  width: 40px;
+  height: 20px;
+}
+
+.impact-guide-hub .server-guide-card__icon--hunter {
+  width: 40px;
+  height: 42px;
+}
+
+.server-guide-card__category {
+  margin-bottom: 8px;
+  color: #8095ac;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.server-guide-card__title {
+  margin: 0 0 11px;
+  color: var(--server-guide-accent-bright);
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  transition: color 160ms ease;
+}
+
+.server-guide-card__description {
+  min-width: 0;
+  max-width: 33ch;
+  margin: 0 auto;
+  color: var(--server-guide-copy);
+  font-size: 15px;
+  line-height: 1.62;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.server-guide-card__footer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 19px;
+  color: var(--server-guide-action);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+  border-top: 1px solid rgb(71 94 120 / 42%);
+}
+
+.server-guide-card__arrow {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 160ms ease;
+}
+
+.server-guide-card:hover {
+  color: var(--server-guide-copy);
+  background:
+    radial-gradient(circle at 50% 0%, rgb(46 86 127 / 28%), transparent 48%),
+    var(--server-guide-surface);
+  border-color: var(--server-guide-border-hover);
+  box-shadow: 0 16px 34px rgb(0 0 0 / 25%);
+  transform: translateY(-2px);
+}
+
+.server-guide-card:hover .server-guide-card__title {
+  color: #ffe09a;
+}
+
+.server-guide-hub .server-guide-card:hover .server-guide-card__icon-frame {
+  border-color: var(--server-guide-border-hover);
+  background-color: #142338;
+}
+
+.impact-guide-hub .server-guide-card:hover .server-guide-card__icon--artwork {
+  transform: scale(1.02);
+}
+
+.server-guide-card:hover .server-guide-card__arrow {
+  transform: translateX(3px);
+}
+
+.server-guide-card:focus-visible {
+  outline: 3px solid #f4c861;
+  outline-offset: 4px;
+  border-color: var(--server-guide-border-hover);
+}
+
+.server-guide-card:active {
+  background: var(--server-guide-surface-active);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .server-guide-grid--three,
+  .server-guide-grid--four {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .server-guide-grid--three,
+  .server-guide-grid--four,
+  .server-guide-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .server-guide-grid--three,
+  .server-guide-grid--four,
+  .server-guide-grid--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .server-guide-card {
+    min-height: 264px;
+    padding: 24px 22px 21px;
+  }
+
+  .server-guide-card__title {
+    font-size: 21px;
+  }
+
+  .server-guide-hub .server-guide-card__icon-frame {
+    width: 84px;
+    height: 80px;
+    flex-basis: 80px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon-frame--wide {
+    width: 90px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--rank {
+    width: 66px;
+    max-height: 58px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--money,
+  .impact-guide-hub .server-guide-card__icon--slayer {
+    max-width: 68px;
+    max-height: 64px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--crab {
+    max-width: 78px;
+    max-height: 60px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--tob {
+    max-width: 72px;
+    max-height: 64px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--toa {
+    max-width: 36px;
+    max-height: 66px;
+  }
+
+  .impact-guide-hub .server-guide-card__icon--cox {
+    max-width: 30px;
+    max-height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-guide-card,
+  .server-guide-hub .server-guide-card__icon-frame,
+  .impact-guide-hub .server-guide-card__icon,
+  .server-guide-card__title,
+  .server-guide-card__arrow {
+    transition: none;
+  }
+
+  .server-guide-card:hover,
+  .server-guide-card:active {
+    transform: none;
+  }
+
+  .server-guide-card:hover .server-guide-card__arrow {
+    transform: none;
+  }
+
+  .impact-guide-hub .server-guide-card:hover .server-guide-card__icon--artwork {
+    transform: none;
+  }
+}

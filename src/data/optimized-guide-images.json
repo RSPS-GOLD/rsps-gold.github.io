@@ -82,7 +82,7 @@
         "width": 720
       }
     ],
-    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+    "sizes": "(max-width: 980px) min(calc(100vw - 32px), 820px), 600px"
   },
   "assets/impact-gemstone-crab/impact-gemstone-crab-teleport-menu.png": {
     "path": "assets/impact-gemstone-crab/impact-gemstone-crab-teleport-menu.webp",
@@ -96,6 +96,8 @@
   },
   "assets/impact-logo.png": {
     "path": "assets/impact-logo.webp",
+    "variants": [{ "path": "assets/impact-logo-192.webp", "width": 192 }],
+    "sizes": "(max-width: 980px) 90px, 124px",
     "width": 297,
     "height": 200
   },
@@ -114,7 +116,7 @@
         "width": 720
       }
     ],
-    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+    "sizes": "(max-width: 700px) 330px, 380px"
   },
   "assets/impact-theatre-of-blood/impact-tob-best-in-slot-setup.png": {
     "path": "assets/impact-theatre-of-blood/impact-tob-best-in-slot-setup.webp",
@@ -191,7 +193,7 @@
         "width": 720
       }
     ],
-    "sizes": "(max-width: 760px) calc(100vw - 40px), 900px"
+    "sizes": "460px"
   },
   "assets/impact-tombs-of-amascut/impact-toa-budget-void-setup.png": {
     "path": "assets/impact-tombs-of-amascut/impact-toa-budget-void-setup.webp",

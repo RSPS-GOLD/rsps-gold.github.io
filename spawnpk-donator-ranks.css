@@ -1,4 +1,5 @@
 .spawnpk-donator-guide {
+  --page-scene: none;
   --spawn-panel: #091523;
   --spawn-panel-strong: #07111d;
   --spawn-panel-soft: #0d1b2b;
@@ -930,9 +931,9 @@
   outline-offset: 3px;
 }
 
-.rank--normal { --rank-accent: #ef3434; }
+.rank--normal { --rank-accent: #ff6666; }
 .rank--super { --rank-accent: #34ce78; }
-.rank--elite { --rank-accent: #b15af2; }
+.rank--elite { --rank-accent: #bf77fa; }
 .rank--vip { --rank-accent: #51e86b; }
 .rank--legendary { --rank-accent: #62c7ff; }
 .rank--sponsor { --rank-accent: #c172ff; }

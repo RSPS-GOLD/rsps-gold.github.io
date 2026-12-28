@@ -1,0 +1,393 @@
+body.gold-shop {
+  --page-scene: none;
+  --shop-gold: #ffcf78;
+  --gold-line: #2c3c55;
+  --gold-light: #c4d0e2;
+  background: #0b1321;
+}
+.gold-shop::before, .gold-shop::after { content: none; background: none; }
+.gold-shop .gold-hero {
+  --hero-padding: clamp(38px, 4vw, 68px);
+  padding-block: var(--hero-padding);
+  background: #0b1321;
+}
+/* The middle track is decorative. Keep the intro and calculator aligned
+   even as the quote, validation messages and order preview grow. */
+.gold-shop .gold-hero .gold-layout {
+  align-items: start;
+  gap: 0;
+}
+.gold-layout::before, .gold-layout::after {
+  content: "";
+  pointer-events: none;
+}
+.gold-layout::before {
+  background: var(--server-players) center bottom / contain no-repeat;
+  filter: brightness(var(--player-light, .69));
+}
+.gold-layout::after {
+  position: absolute;
+  z-index: -1;
+  justify-self: center;
+}
+@media (min-width: 981px) {
+  .gold-shop .gold-hero .gold-layout {
+    width: min(100% - 48px, 1248px);
+    grid-template-columns: 36% 1fr clamp(400px, 39%, 484px);
+  }
+  .gold-layout::before, .gold-layout::after { grid-area: 1 / 2 / 2 / 3; }
+  .gold-layout::before {
+    position: absolute;
+    inset: var(--players-top, 46px) 0 auto;
+    height: var(--players-height, 438px);
+  }
+  .gold-layout::after {
+    top: calc(-1 * var(--hero-padding));
+    width: min(100vw, 1650px);
+    height: 650px;
+    mask-image: linear-gradient(90deg, transparent, black 20% 85%, transparent);
+    background:
+      linear-gradient(90deg, #0b1321fa 12%, #0b1321e8 35%, #0b132147 52%, #0b13218c 75%),
+      linear-gradient(0deg, #0b1321, #0b13212b 32%, #0b132152 64%, #0b1321bd),
+      var(--server-hero-image) center / cover no-repeat;
+  }
+  .gold-layout .gold-quote-card { grid-column: 3; }
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+  .gold-shop .site-header.has-mobile-menu .header__inner { gap: 10px; }
+  .gold-shop .site-header.has-mobile-menu .nav { gap: 12px; font-size: 13px; }
+  .gold-shop .site-header.has-mobile-menu .logo img { width: 112px; }
+  .gold-shop .site-header.has-mobile-menu .nav a { white-space: nowrap; }
+}
+@media (max-width: 980px) {
+  .gold-shop .site-header.has-mobile-menu .header__inner .discord-image-cta--header { margin-left: 0; }
+  .gold-shop .site-header.has-mobile-menu .nav.is-open { max-height: min(520px, 100dvh - 76px); }
+  .gold-shop .footer nav { gap: 0; }
+  .gold-shop .footer nav a { display: flex; align-items: center; min-height: 40px; }
+}
+@media (min-width: 480px) and (max-width: 980px) and (max-height: 510px) {
+  .gold-shop .site-header.has-mobile-menu .nav.is-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 310px) {
+  .gold-shop .site-header.has-mobile-menu .logo img { width: 27vw; }
+}
+@media (min-width: 981px) {
+  .gold-shop .site-header .nav a { min-width: 24px; text-align: center; }
+  .gold-shop .footer nav a { min-height: 24px; }
+}
+.gold-intro h1 { font-size: clamp(52px, 5.2vw, 70px); max-width: 15ch; }
+.gold-intro .gold-rate {
+  text-wrap: balance;
+  color: #fff0cd;
+  font-size: clamp(22px, 2.25vw, 30px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+  margin: 14px 0 4px;
+}
+.gold-rate strong { color: var(--shop-gold); }
+.gold-intro .gold-minimum { color: #e6edf9; font-size: 17px; margin: 0 0 18px; }
+.gold-hero .gold-intro .hero__lead { margin: 0; line-height: 1.6; max-width: 47ch; }
+.gold-intro .hero__lead a { display: inline-block; color: var(--shop-gold); text-decoration: underline; text-underline-offset: .18em; }
+.gold-intro .hero__lead a:hover { color: #ffedc2; }
+.gold-shop .gold-hero-actions { align-items: center; max-width: none; }
+.gold-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.gold-intro .gold-links { margin-top: 12px; }
+.gold-links a, .gold-guides-top a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--shop-gold);
+  min-height: 42px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.gold-links a + a { color: #dce6f6; }
+.gold-intro .gold-links a:first-child::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.gold-links a:hover, .gold-guides-top a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.gold-band { padding: clamp(44px,5vw,72px) 0; border-block-start: 1px solid #223149; }
+.gold-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(40px,7vw,104px); }
+.gold-band :is(h2,h3) { text-wrap: balance; line-height: 1.2; }
+.gold-band h2 { font-size: clamp(28px, 2.45vw, 34px); letter-spacing: -.035em; }
+.gold-band h3 { font-size: 19px; letter-spacing: -.015em; }
+.gold-band p { color: var(--gold-light); line-height: 1.65; margin: 14px 0 0; text-wrap: pretty; }
+.gold-band p a { color: var(--shop-gold); text-decoration: underline; text-underline-offset: .18em; }
+.gold-band p a:hover { color: #ffedc2; }
+.gold-shop :is(#rates, #spk-price-list) table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  margin: 18px 0 0;
+}
+.gold-shop :is(#rates, #spk-price-list) :is(th,td) { padding: 9px 4px; border-bottom: 1px solid var(--gold-line); }
+.gold-shop :is(#rates, #spk-price-list) th:first-child { padding-left: 0; text-align: left; }
+.gold-shop :is(#rates, #spk-price-list) thead { font-size: 14px; color: #b9c8df; }
+.gold-shop :is(#rates, #spk-price-list) td:last-child { color: var(--shop-gold); font-weight: 650; }
+.gold-shop .rate-note { font-size: 14px; color: #abbcd6; }
+.gold-steps { list-style: none; margin: 28px 0 0; padding: 0; counter-reset: order; }
+.gold-steps li { position: relative; counter-increment: order; padding: 3px 0 0 54px; }
+.gold-steps li + li { margin-top: 23px; }
+.gold-steps p { margin: 6px 0 0; }
+.gold-steps li::before {
+  content: counter(order);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #645138;
+  background: #272523;
+  color: var(--shop-gold);
+  font-size: 17px;
+  font-weight: 700;
+}
+.gold-reviews {
+  background: #131e31;
+  padding: 24px 0;
+  border-top: 1px solid #2b3950;
+}
+.trade-feedback { display: grid; grid-template-columns: minmax(0,1.4fr) 1fr 1fr; gap: 22px; align-items: center; }
+.trade-feedback h2 { font-size: 23px; letter-spacing: -.03em; }
+.trade-feedback p { margin: 5px 0 0; font-size: 15px; color: var(--gold-light); }
+.trade-feedback a { display: flex; gap: 17px; align-items: center; padding: 8px 0 8px 26px; border-left: 1px solid #384962; }
+.trade-feedback img { width: 42px; height: auto; }
+.trade-feedback a:last-child img { width: 76px; }
+.trade-feedback strong { display: block; color: #fff; font-size: 18px; }
+.trade-feedback small { display: block; margin-top: 3px; font-size: 14px; color: var(--gold-light); }
+.trade-feedback small::after { content: " ↗"; color: var(--shop-gold); }
+.trade-feedback a:hover strong { color: var(--shop-gold); }
+@media (max-width: 980px) {
+  .gold-shop .trade-feedback { grid-template-columns: 1fr 1fr; gap: 18px 12px; max-width: 650px; }
+  .trade-feedback > div { grid-column: 1 / -1; }
+  .trade-feedback a { padding: 0; border: 0; gap: 10px; }
+}
+@media (max-width: 600px) {
+  .trade-feedback strong { font-size: 15px; }
+  .trade-feedback small { font-size: 13px; }
+  .trade-feedback img { width: 30px; }
+  .trade-feedback a:last-child img { width: 49px; }
+}
+@media (max-width: 500px) {
+  .gold-shop .trade-feedback { align-items: start; }
+  .trade-feedback a { flex-direction: column; align-items: start; gap: 5px; }
+  .trade-feedback small::after { content: none; }
+  .trade-feedback a:last-child img { height: 30px; width: 65px; object-fit: contain; }
+}
+
+.gold-trade, .gold-questions { background: #101c2e; }
+.gold-trade .sale-terms { margin-top: 9px; font-size: 15px; }
+.seller-quote {
+  margin-top: 20px;
+  padding: clamp(15px, 2vw, 22px);
+  border: 1px solid #405370;
+  border-radius: 12px;
+  background: #16253b;
+}
+.seller-quote [hidden], .seller-quote #sell-error:empty { display: none !important; }
+.seller-quote label { display: block; margin-bottom: 8px; font-weight: 650; }
+.seller-quote input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  background: #0a1323;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+  border: 1px solid #65799a;
+  border-radius: 8px;
+}
+.seller-entry { position: relative; }
+.seller-quote .seller-entry input { padding-right: 76px; font-variant-numeric: tabular-nums; }
+.seller-entry input::placeholder { color: #91a4c1; font-weight: 400; }
+.seller-entry span {
+  position: absolute;
+  inset: 50% 14px auto auto;
+  transform: translateY(-50%);
+  font-weight: 650;
+  color: var(--shop-gold);
+  pointer-events: none;
+}
+.seller-quote input:focus { outline: 2px solid var(--shop-gold); outline-offset: 2px; }
+.seller-quote input[aria-invalid] { border-color: #ffa39c; }
+.seller-quote #sell-error { color: #ffc0b2; }
+.seller-quote p { margin: 7px 0 0; line-height: 1.5; }
+.seller-quote [data-sell-manual] { margin: 0; }
+.seller-quote .gold-actions { margin-top: 16px; }
+.seller-quote .btn { padding-inline: 16px; min-height: 48px; }
+:is(.seller-quote,.gold-quote-actions):not(.request-copied) .copy-btn {
+  color: #fff;
+  background: var(--action-indigo);
+  border-color: #7784f7;
+}
+:is(.seller-quote,.gold-quote-actions):not(.request-copied) .copy-btn:hover { background: var(--action-hover); }
+.gold-quote-actions:not(.request-copied) .btn--discord,
+.seller-quote:not(.request-copied) .copy-btn:not([hidden]) + .btn--discord {
+  background: #182339;
+  border-color: #65799a;
+  box-shadow: none;
+}
+.gold-quote-actions:not(.request-copied) .btn--discord:hover,
+.seller-quote:not(.request-copied) .copy-btn:not([hidden]) + .btn--discord:hover { background: #233659; }
+.seller-quote [data-sell-choice] button { color: var(--shop-gold); border-color: #8f784e; }
+.seller-quote blockquote {
+  color: #ebf2ff;
+  margin: 16px 0 0;
+  border-inline-start: 2px solid #c6974a;
+  padding-inline: 14px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.gold-actions, .gold-guides-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gold-consider h2 { font-size: 23px; letter-spacing: -.02em; }
+.gold-consider p { margin-top: 9px; }
+.gold-consider section + section { border-top: 1px solid var(--gold-line); margin-top: 22px; padding-top: 22px; }
+.gold-guides-top { justify-content: space-between; }
+.gold-guides, .spk-gear { background: radial-gradient(ellipse at 80% 55%, #132238, transparent 67%); }
+.gold-guides .shell > p, .spk-gear .shell > p { max-width: 80ch; }
+.spk-gear code { color: #fff; font-size: 1em; }
+.gold-reading { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.gold-guide {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  gap: 13px;
+  align-items: center;
+  border: 1px solid #354761;
+  border-radius: 10px;
+  padding: 16px;
+  background: linear-gradient(115deg, #1d2c44, #121f32 80%);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gold-light);
+}
+.gold-guide::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border: solid #a9bbd5;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.gold-guide:hover { border-color: #cfab6c; background: #1d2c44; }
+.gold-guide:hover::after { border-color: var(--shop-gold); }
+.gold-guide img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.gold-guide strong { display: block; margin-bottom: 4px; font-size: 17px; color: #fff; }
+.gold-decision {
+  border-top: 1px solid #354761;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 10px 16px;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 18px;
+}
+.gold-decision img { image-rendering: pixelated; }
+.gold-decision p { margin: 0; font-size: 15px; }
+.gold-decision strong { color: #fff; }
+.gold-decision .gold-links { gap: 0 20px; }
+.gold-decision a { min-height: 44px; }
+.gold-questions .gold-pair { grid-template-columns: minmax(0,.5fr) minmax(0,1fr); }
+.gold-questions p a { display: inline-block; padding-block: 8px; }
+.gold-questions .faq-list { display: block; margin: 0; }
+.gold-questions .faq-list details { border-bottom: 1px solid #37465f; }
+.gold-questions .faq-list details:first-child { border-top: 1px solid #37465f; }
+.gold-questions summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  gap: 18px;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 650;
+  padding: 18px 2px;
+}
+.gold-questions summary::-webkit-details-marker { display: none; }
+.gold-questions summary::after { content: "+"; color: var(--shop-gold); font-size: 22px; font-weight: 400; line-height: 1; }
+.gold-questions details[open] summary::after { content: "−"; }
+.gold-questions summary:hover, .gold-questions details[open] summary { color: #ffdc9d; }
+.gold-questions details p { margin: -3px 28px 20px 2px; }
+.gold-contact { background: linear-gradient(120deg,#101b2c,#162a48); }
+.gold-contact .gold-pair { align-items: center; }
+.gold-contact .btn { margin-top: 20px; }
+.gold-identity { padding-left: clamp(36px,5vw,70px); border-left: 1px solid #3d4e67; }
+.gold-identity dl { margin: 0; }
+.gold-identity dt { color: #bac9e0; font-size: 14px; }
+.gold-identity dd { margin: 3px 0 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gold-identity dl div + div { margin-top: 14px; }
+.gold-related { padding-block: 16px; justify-content: center; }
+.gold-shop main :focus-visible { outline: 2px solid var(--shop-gold); outline-offset: 4px; }
+@media (max-width: 980px) {
+  .gold-shop .gold-hero .gold-layout { grid-template-columns: minmax(0, 1fr); }
+  .gold-layout .gold-quote-card { margin-top: 14px; }
+  .gold-layout::before, .gold-layout::after { grid-area: 3 / 1 / 4 / 2; }
+  .gold-layout::before {
+    height: clamp(196px, 54vw, 270px);
+    margin-top: 12px;
+  }
+  .gold-layout::after {
+    inset-block: -12px -22px;
+    width: 100vw;
+    mask-image: linear-gradient(transparent, black 20% 85%, transparent);
+    background:
+      linear-gradient(#0b1321d9, #0b13214d 42%, #0b13217a 77%, #0b1321),
+      var(--server-hero-image) center / cover no-repeat;
+  }
+  .gold-shop .gold-intro h1 { max-width: none; font-size: clamp(32px,8vw,49px); }
+  .gold-intro .gold-rate { font-size: 21px; margin-top: 10px; }
+  .gold-intro .gold-minimum { font-size: 15px; margin-bottom: 12px; }
+  .gold-intro .gold-links { margin-top: 6px; gap: 0 18px; }
+  .gold-reading { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .gold-guide { grid-template-columns: 48px 1fr auto; padding: 12px 14px; }
+  .gold-decision { grid-template-columns: auto minmax(0,1fr); gap: 6px 12px; margin-top: 22px; }
+  .gold-decision .gold-links { grid-column: 1 / -1; }
+  .gold-steps li { padding-left: 46px; }
+  .gold-questions .gold-pair { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .gold-guides-top { gap: 4px 16px; }
+  .gold-shop .gold-band .shell { max-width: 650px; }
+  .gold-pair { grid-template-columns: minmax(0,1fr); }
+  .gold-identity { padding: 20px 0 0; border: 0; border-top: 1px solid #3d4e67; }
+}
+@media (max-width: 520px) {
+  .seller-quote > .gold-actions .btn { width: 100%; }
+  .gold-shop main > .breadcrumbs.shell:has(+ .server-quote-hero) { padding-block: 8px; }
+  .gold-shop .gold-hero { padding-block: 18px 28px; }
+  .gold-shop .gold-hero .gold-intro .hero__lead { line-height: 1.5; }
+  .gold-shop .gold-hero-actions { margin-top: 12px; }
+  .gold-intro .gold-links { margin-top: 4px; }
+  .gold-layout .gold-quote-card { margin-top: 10px; }
+  .gold-band { padding-block: 34px; }
+  .gold-shop :is(#rates, #spk-price-list) table { font-size: 15px; }
+  .gold-shop :is(#rates, #spk-price-list) thead { font-size: 13px; }
+  .gold-shop :is(#rates, #spk-price-list) :is(th,td) { padding-inline: 2px; }
+  .gold-links a { font-size: 14px; }
+  .gold-related { gap: 4px 18px; }
+}
+@media (scripting:none) {
+  .gold-shop .site-header.has-mobile-menu { position: relative; top: auto; }
+  .gold-shop main .copy-btn { display: none !important; }
+}
+
+.gold-shop :is(#rates, #spk-price-list) table :is(td, th:nth-child(2)) { white-space: nowrap; }
+.gold-shop :is(#rates, #spk-price-list) table :is(td, th):last-child { padding-left: 12px; }
+.gold-shop :is(#rates, #spk-price-list) table th:first-child { text-wrap: balance; }
+@media (max-width: 360px) {
+  .gold-shop :is(#rates, #spk-price-list) table { font-size: 14px; }
+}

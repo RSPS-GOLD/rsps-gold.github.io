@@ -1,0 +1,926 @@
+/* Impact Hunter 1–99 guide */
+.hunter-guide {
+  --hunter-surface: rgba(10, 17, 29, 0.9);
+  --hunter-surface-strong: rgba(7, 12, 21, 0.97);
+  --hunter-border: rgba(100, 134, 170, 0.25);
+  --hunter-border-gold: rgba(229, 185, 84, 0.32);
+  --hunter-copy: #aeb9ca;
+  --hunter-blue: #78a8d1;
+  --hunter-green: #7db792;
+  --hunter-gold: #e5b954;
+  --hunter-risk: #e58a76;
+}
+
+.hunter-guide .announcement__inner {
+  min-height: 35px;
+  justify-content: flex-start;
+  padding-block: 0;
+  color: #9aa8bc;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hunter-guide .hunter-header {
+  border-bottom-color: rgba(245, 185, 66, 0.13);
+}
+
+.hunter-guide .hunter-layout {
+  grid-template-columns: minmax(210px, 230px) minmax(0, 1fr);
+  max-width: 1180px;
+}
+
+.hunter-guide .guide-article > section,
+.hunter-guide .guide-article > aside,
+.hunter-guide .guide-article > details {
+  scroll-margin-top: 150px;
+}
+
+.hunter-guide .hunter-hero {
+  overflow: hidden;
+  padding-block: clamp(48px, 7vw, 76px);
+  background:
+    radial-gradient(circle at 82% 32%, rgba(92, 143, 118, 0.13), transparent 25rem),
+    radial-gradient(circle at 16% 12%, rgba(63, 105, 146, 0.14), transparent 30rem),
+    linear-gradient(180deg, rgba(10, 16, 28, 0.97), rgba(6, 10, 18, 0.99));
+}
+
+.hunter-guide .hunter-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.65fr);
+  align-items: center;
+  gap: clamp(36px, 7vw, 88px);
+}
+
+.hunter-guide .hunter-hero__copy {
+  min-width: 0;
+  text-align: left;
+}
+
+.hunter-guide .hunter-hero__copy h1,
+.hunter-guide .hunter-hero__copy .hero__lead {
+  margin-inline: 0;
+}
+
+.hunter-guide .hunter-hero__copy h1 {
+  max-width: 880px;
+  font-size: clamp(2.45rem, 5vw, 4.65rem);
+  line-height: 1.03;
+}
+
+.hunter-guide .hunter-hero__copy .hero__lead {
+  max-width: 780px;
+}
+
+.hunter-guide .hunter-hero__brand {
+  width: 150px;
+  height: auto;
+  margin: 0 0 16px;
+}
+
+.hunter-guide .hunter-hero__principle {
+  max-width: 780px;
+  margin: 19px 0 0;
+  border-left: 3px solid var(--hunter-gold);
+  padding: 10px 0 10px 16px;
+  color: #c8d2df;
+  line-height: 1.65;
+}
+
+.hunter-guide .hunter-hero__principle strong {
+  color: #f1d086;
+}
+
+.hunter-guide .hunter-hero__copy .hero__actions {
+  justify-content: flex-start;
+  margin-top: 25px;
+}
+
+.hunter-guide .hunter-hero__visual {
+  position: relative;
+  display: grid;
+  min-height: 330px;
+  place-items: center;
+  isolation: isolate;
+}
+
+.hunter-guide .hunter-hero__visual::before {
+  position: absolute;
+  width: min(92%, 330px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(111, 167, 139, 0.28);
+  border-radius: 50%;
+  content: "";
+  background:
+    radial-gradient(circle, rgba(50, 93, 74, 0.25), rgba(7, 12, 21, 0.2) 66%, transparent 67%);
+  box-shadow:
+    inset 0 0 55px rgba(71, 124, 98, 0.12),
+    0 30px 80px rgba(0, 0, 0, 0.36);
+  z-index: -1;
+}
+
+.hunter-guide .hunter-hero__visual img {
+  width: 96px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.62));
+}
+
+.hunter-guide .hunter-hero__ring {
+  position: absolute;
+  width: min(105%, 365px);
+  aspect-ratio: 1;
+  border: 1px dashed rgba(229, 185, 84, 0.25);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.hunter-guide .hunter-hero__level {
+  position: absolute;
+  right: 5%;
+  bottom: 13%;
+  min-width: 70px;
+  border: 1px solid rgba(245, 185, 66, 0.4);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: #f1d48f;
+  background: rgba(7, 12, 21, 0.91);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.hunter-guide .hunter-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(250px, 0.88fr);
+  gap: 26px;
+  margin-top: 22px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 12px;
+  padding: clamp(20px, 4vw, 30px);
+  background:
+    linear-gradient(120deg, rgba(56, 96, 136, 0.08), transparent 48%),
+    var(--hunter-surface);
+}
+
+.hunter-guide .hunter-answer > div p:first-child {
+  margin-top: 0;
+}
+
+.hunter-guide .hunter-answer > div p:last-child {
+  margin-bottom: 0;
+}
+
+.hunter-guide .hunter-answer__facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunter-guide .hunter-answer__facts li {
+  display: grid;
+  gap: 3px;
+  border-left: 2px solid rgba(125, 183, 146, 0.55);
+  padding: 8px 0 8px 14px;
+}
+
+.hunter-guide .hunter-answer__facts strong {
+  color: #eef3f8;
+  font-size: 14px;
+}
+
+.hunter-guide .hunter-answer__facts span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hunter-guide .hunter-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunter-guide .hunter-steps li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 14px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 10px;
+  padding: 18px;
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .hunter-steps li > span {
+  color: rgba(229, 185, 84, 0.78);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.hunter-guide .hunter-steps h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.hunter-guide .hunter-steps p {
+  margin: 0;
+  color: var(--hunter-copy);
+  font-size: 13px;
+  line-height: 1.58;
+}
+
+.hunter-guide .hunter-note,
+.hunter-guide .hunter-editorial-label {
+  border-left: 3px solid var(--hunter-gold);
+  border-radius: 0 8px 8px 0;
+  padding: 13px 16px;
+  color: #c4cedb;
+  background: rgba(229, 185, 84, 0.055);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.hunter-guide .hunter-editorial-label strong {
+  color: #f0d38e;
+}
+
+.hunter-guide .hunter-guide__figure {
+  max-width: 820px;
+  margin: 28px auto 10px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 12px;
+  padding: 9px;
+  overflow: hidden;
+  background: #060b13;
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.25);
+}
+
+.hunter-guide .hunter-guide__figure--compact {
+  max-width: 590px;
+}
+
+.hunter-guide .hunter-guide__figure--wide {
+  max-width: none;
+}
+
+.hunter-guide .hunter-guide__image-link,
+.hunter-guide .hunter-guide__image-frame {
+  display: block;
+}
+
+.hunter-guide .hunter-guide__image-link {
+  border-radius: 8px 8px 0 0;
+}
+
+.hunter-guide .hunter-guide__image-link:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.hunter-guide .hunter-guide__image-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #02050a;
+}
+
+.hunter-guide .hunter-guide__image-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.hunter-guide .hunter-guide__caption {
+  margin: 0;
+  padding: 12px 9px 4px;
+  color: #9caabc;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.hunter-guide .hunter-route-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunter-guide .hunter-route-steps li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 9px;
+  padding: 11px 14px;
+  color: var(--hunter-copy);
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .hunter-route-steps strong {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(229, 185, 84, 0.32);
+  border-radius: 50%;
+  color: #f1d086;
+  background: rgba(229, 185, 84, 0.06);
+}
+
+.hunter-guide .hunter-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.hunter-guide .hunter-stage {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--hunter-border);
+  border-top: 3px solid var(--hunter-blue);
+  border-radius: 11px;
+  padding: 18px;
+  background:
+    linear-gradient(140deg, rgba(76, 124, 165, 0.08), transparent 54%),
+    var(--hunter-surface);
+}
+
+.hunter-guide .hunter-stage--island {
+  border-top-color: var(--hunter-green);
+  background:
+    linear-gradient(140deg, rgba(83, 143, 108, 0.09), transparent 54%),
+    var(--hunter-surface);
+}
+
+.hunter-guide .hunter-stage--choice {
+  border-top-color: var(--hunter-gold);
+  background:
+    linear-gradient(140deg, rgba(229, 185, 84, 0.085), transparent 54%),
+    var(--hunter-surface);
+}
+
+.hunter-guide .hunter-stage__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.hunter-guide .hunter-stage__top span,
+.hunter-guide .hunter-stage__top b,
+.hunter-guide .hunter-route-badge,
+.hunter-guide .hunter-risk {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.hunter-guide .hunter-stage__top span,
+.hunter-guide .hunter-route-badge {
+  color: #dfe8f1;
+  background: rgba(109, 145, 179, 0.12);
+}
+
+.hunter-guide .hunter-stage__top b {
+  color: #f0d38e;
+  background: rgba(229, 185, 84, 0.08);
+}
+
+.hunter-guide .hunter-stage h3,
+.hunter-guide .hunter-route-cards h3,
+.hunter-guide .hunter-route-choice h3,
+.hunter-guide .hunter-safety-grid h3,
+.hunter-guide .hunter-mistakes h3 {
+  margin: 0 0 8px;
+  font-size: 1.04rem;
+}
+
+.hunter-guide .hunter-stage p,
+.hunter-guide .hunter-route-cards p,
+.hunter-guide .hunter-route-choice li,
+.hunter-guide .hunter-safety-grid p,
+.hunter-guide .hunter-mistakes p {
+  margin: 0;
+  color: var(--hunter-copy);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hunter-guide .hunter-method-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.hunter-guide .hunter-checklist {
+  margin: 0;
+}
+
+.hunter-guide .hunter-location-key {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.hunter-guide .hunter-location-key div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .hunter-location-key dt {
+  color: #edf2f7;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hunter-guide .hunter-location-key dd {
+  margin: 0;
+  color: #8fb3d3;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.hunter-guide .hunter-route-cards,
+.hunter-guide .hunter-route-comparison,
+.hunter-guide .hunter-safety-grid,
+.hunter-guide .hunter-mistakes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.hunter-guide .hunter-route-cards article,
+.hunter-guide .hunter-route-choice,
+.hunter-guide .hunter-safety-grid article,
+.hunter-guide .hunter-mistakes article {
+  min-width: 0;
+  border: 1px solid var(--hunter-border);
+  border-radius: 10px;
+  padding: 18px;
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .hunter-route-badge {
+  margin-bottom: 14px;
+}
+
+.hunter-guide .hunter-route-comparison {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hunter-guide .hunter-route-choice {
+  border-top: 3px solid var(--hunter-green);
+}
+
+.hunter-guide .hunter-route-choice--risk {
+  border-top-color: var(--hunter-risk);
+}
+
+.hunter-guide .hunter-risk {
+  margin-bottom: 14px;
+}
+
+.hunter-guide .hunter-risk--wild {
+  color: #ffd0c5;
+  background: rgba(190, 75, 57, 0.13);
+}
+
+.hunter-guide .hunter-risk--island {
+  color: #c9ead5;
+  background: rgba(78, 143, 105, 0.13);
+}
+
+.hunter-guide .hunter-route-choice ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 19px;
+}
+
+.hunter-guide .hunter-wilderness-warning {
+  margin-top: 18px;
+  border: 1px solid rgba(218, 111, 87, 0.36);
+  border-left: 4px solid var(--hunter-risk);
+  border-radius: 10px;
+  padding: 18px 20px;
+  color: #f3cec6;
+  background: rgba(93, 33, 26, 0.17);
+}
+
+.hunter-guide .hunter-wilderness-warning strong {
+  color: #ffd4ca;
+}
+
+.hunter-guide .hunter-wilderness-warning p {
+  margin: 7px 0 0;
+  color: #c8b5b2;
+  line-height: 1.65;
+}
+
+.hunter-guide .hunter-planner {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(280px, 1.3fr);
+  gap: 20px 24px;
+  margin-top: 22px;
+  border: 1px solid var(--hunter-border-gold);
+  border-radius: 12px;
+  padding: clamp(20px, 4vw, 30px);
+  background:
+    linear-gradient(135deg, rgba(229, 185, 84, 0.07), transparent 46%),
+    var(--hunter-surface-strong);
+}
+
+.hunter-guide .hunter-planner__field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.hunter-guide .hunter-planner label,
+.hunter-guide .hunter-planner legend {
+  color: #edf2f7;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.hunter-guide .hunter-planner input[type="number"] {
+  min-height: 48px;
+  width: 100%;
+  border: 1px solid rgba(125, 151, 178, 0.34);
+  border-radius: 8px;
+  padding: 10px 13px;
+  color: var(--text);
+  background: rgba(4, 8, 15, 0.86);
+  font: inherit;
+}
+
+.hunter-guide .hunter-planner input[type="number"]:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 2px;
+}
+
+.hunter-guide .hunter-planner input[aria-invalid="true"] {
+  border-color: rgba(229, 110, 86, 0.72);
+}
+
+.hunter-guide .hunter-planner small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hunter-guide .hunter-planner fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.hunter-guide .hunter-planner fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--hunter-copy);
+  background: rgba(7, 12, 21, 0.65);
+  cursor: pointer;
+}
+
+.hunter-guide .hunter-planner input[type="radio"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--hunter-gold);
+}
+
+.hunter-guide .hunter-planner input[type="radio"]:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.hunter-guide .hunter-planner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hunter-guide .hunter-planner__result {
+  min-height: 84px;
+  border: 1px solid var(--hunter-border);
+  border-radius: 9px;
+  padding: 16px;
+  color: #b6c2d1;
+  background: rgba(4, 8, 15, 0.75);
+  line-height: 1.65;
+}
+
+.hunter-guide .hunter-planner__result.is-result {
+  border-color: rgba(125, 183, 146, 0.44);
+  color: #d4e8dc;
+  background: rgba(54, 105, 75, 0.13);
+}
+
+.hunter-guide .hunter-planner__result.is-error {
+  border-color: rgba(229, 110, 86, 0.48);
+  color: #f0c2b8;
+  background: rgba(105, 41, 31, 0.13);
+}
+
+.hunter-guide .hunter-table-wrap {
+  margin-top: 22px;
+  overflow-x: auto;
+  border: 1px solid var(--hunter-border);
+  border-radius: 10px;
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .hunter-table-wrap:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.hunter-guide .hunter-trap-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.hunter-guide .hunter-trap-table caption {
+  padding: 14px 16px;
+  color: #d9e1ea;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.hunter-guide .hunter-trap-table th,
+.hunter-guide .hunter-trap-table td {
+  border-top: 1px solid rgba(115, 143, 171, 0.17);
+  padding: 13px 16px;
+  color: var(--hunter-copy);
+  font-size: 13px;
+  text-align: left;
+}
+
+.hunter-guide .hunter-trap-table thead th,
+.hunter-guide .hunter-trap-table tbody th {
+  color: #edf2f7;
+}
+
+.hunter-guide .hunter-safety-grid,
+.hunter-guide .hunter-mistakes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hunter-guide .hunter-safety-grid article {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.hunter-guide .hunter-safety-grid article > span {
+  grid-row: 1 / span 2;
+  color: rgba(229, 185, 84, 0.74);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.hunter-guide .hunter-checklist--numbered {
+  counter-reset: hunter-checklist;
+}
+
+.hunter-guide .hunter-checklist--numbered li {
+  counter-increment: hunter-checklist;
+}
+
+.hunter-guide .hunter-checklist--numbered li::before {
+  content: counter(hunter-checklist, decimal-leading-zero);
+}
+
+.hunter-guide .hunter-next-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 28px;
+  align-items: end;
+  margin-top: 32px;
+  border: 1px solid var(--hunter-border-gold);
+  border-radius: 12px;
+  padding: clamp(22px, 4vw, 32px);
+  background:
+    radial-gradient(circle at 92% 18%, rgba(229, 185, 84, 0.11), transparent 15rem),
+    var(--hunter-surface-strong);
+}
+
+.hunter-guide .hunter-next-step .kicker,
+.hunter-guide .hunter-next-step h2,
+.hunter-guide .hunter-next-step > p,
+.hunter-guide .hunter-next-step > small {
+  grid-column: 1;
+}
+
+.hunter-guide .hunter-next-step h2 {
+  margin-bottom: 0;
+}
+
+.hunter-guide .hunter-next-step > p {
+  margin: 0;
+  color: var(--hunter-copy);
+}
+
+.hunter-guide .hunter-next-step .hero__actions {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  display: grid;
+  min-width: 235px;
+  margin: 0;
+}
+
+.hunter-guide .hunter-next-step .hero__actions .btn {
+  width: 100%;
+}
+
+.hunter-guide .hunter-next-step > small {
+  color: #8594a7;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.hunter-guide .hunter-new-tab-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin-left: 4px;
+}
+
+.hunter-guide .guide-sources-compact {
+  border-color: var(--hunter-border);
+  background: var(--hunter-surface);
+}
+
+.hunter-guide .guide-sources-compact summary {
+  min-height: 48px;
+}
+
+.hunter-guide .guide-sources-compact summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--gold-hover);
+}
+
+@media (max-width: 1024px) {
+  .hunter-guide .hunter-layout {
+    grid-template-columns: 1fr;
+    max-width: 840px;
+  }
+
+  .hunter-guide .guide-toc {
+    position: static;
+  }
+
+  .hunter-guide .hunter-hero__inner {
+    gap: 30px;
+  }
+
+  .hunter-guide .hunter-route-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hunter-guide .hunter-hero {
+    padding-block: 42px;
+  }
+
+  .hunter-guide .hunter-hero__inner,
+  .hunter-guide .hunter-answer,
+  .hunter-guide .hunter-method-grid,
+  .hunter-guide .hunter-route-comparison,
+  .hunter-guide .hunter-planner,
+  .hunter-guide .hunter-next-step {
+    grid-template-columns: 1fr;
+  }
+
+  .hunter-guide .hunter-hero__visual {
+    min-height: 230px;
+  }
+
+  .hunter-guide .hunter-hero__visual::before {
+    width: min(80%, 270px);
+  }
+
+  .hunter-guide .hunter-hero__ring {
+    width: min(88%, 300px);
+  }
+
+  .hunter-guide .hunter-steps,
+  .hunter-guide .hunter-route-steps,
+  .hunter-guide .hunter-timeline,
+  .hunter-guide .hunter-safety-grid,
+  .hunter-guide .hunter-mistakes {
+    grid-template-columns: 1fr;
+  }
+
+  .hunter-guide .hunter-next-step .kicker,
+  .hunter-guide .hunter-next-step h2,
+  .hunter-guide .hunter-next-step > p,
+  .hunter-guide .hunter-next-step > small,
+  .hunter-guide .hunter-next-step .hero__actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .hunter-guide .hunter-next-step .hero__actions {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hunter-guide .announcement {
+    position: relative;
+  }
+
+  .hunter-guide .announcement__inner {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .hunter-guide .hunter-header {
+    top: 0;
+  }
+
+  .hunter-guide .guide-article > section,
+  .hunter-guide .guide-article > aside,
+  .hunter-guide .guide-article > details {
+    scroll-margin-top: 82px;
+  }
+
+  .hunter-guide .hunter-hero__copy h1 {
+    font-size: clamp(2rem, 10.8vw, 3rem);
+  }
+
+  .hunter-guide .hunter-guide__figure {
+    padding: 7px;
+  }
+
+  .hunter-guide .hunter-planner__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hunter-guide .hunter-planner__actions .btn {
+    width: 100%;
+  }
+
+  .hunter-guide .hunter-table-wrap::after {
+    position: sticky;
+    left: 0;
+    display: block;
+    width: max-content;
+    padding: 8px 12px;
+    color: var(--muted);
+    content: "Swipe to view all columns \2192";
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 430px) {
+  .hunter-guide .hunter-stage__top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunter-guide *,
+  .hunter-guide *::before,
+  .hunter-guide *::after {
+    scroll-behavior: auto;
+  }
+}

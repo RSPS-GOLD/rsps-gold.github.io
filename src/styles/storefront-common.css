@@ -1,0 +1,26 @@
+:where(main) [id] { scroll-margin-top: 96px; }
+/* Keep keyboard focus clear of the sticky desktop navigation. */
+@media (min-width: 981px) {
+  :where(main, footer) :where(a[href], button, input, summary) { scroll-margin-top: 96px; }
+}
+.language-suggestion {
+  position: relative;
+  inset: auto;
+  width: min(100% - 32px, 720px);
+  margin: 12px auto 0;
+  transform: none;
+  animation: none;
+  z-index: 1;
+}
+@media (min-width:600px) {
+  .language-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .language-suggestion p { margin: 0; }
+}
+@media (max-width:980px) {
+  .hero--fortress .hero__backdrop { background-image: url("assets/rsps-adventure-background.webp"); }
+  :where(main) [id] { scroll-margin-top: 12px; }
+}
+main .hero__actions:has(.btn--discord) { gap: 10px; }
+@media (max-width:700px) {
+  main .section:not(.hero) { padding-block: 40px; }
+}

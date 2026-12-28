@@ -7,11 +7,10 @@ export function toPosixPath(value) {
   return value.split(path.sep).join("/");
 }
 
+const pathOrder = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
 export function comparePaths(left, right) {
-  const natural = left.localeCompare(right, "en", {
-    numeric: true,
-    sensitivity: "base",
-  });
+  const natural = pathOrder.compare(left, right);
   return natural || (left < right ? -1 : left > right ? 1 : 0);
 }
 

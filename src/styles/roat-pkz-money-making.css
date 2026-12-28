@@ -1,0 +1,815 @@
+/* Roat Pkz money-making guide */
+.roat-money-making-guide {
+  --roat-money-cyan: #55d7df;
+  --roat-money-cyan-soft: rgba(85, 215, 223, 0.12);
+  --roat-money-border: rgba(111, 163, 195, 0.28);
+  --roat-money-panel: rgba(7, 16, 28, 0.9);
+  --roat-money-panel-strong: #091625;
+  --roat-money-gold: #f4c45d;
+}
+
+.roat-money-making-guide .server-article-hero {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.roat-money-making-guide .server-article-hero__inner {
+  align-items: center;
+}
+
+.roat-money-making-guide .server-article-hero__copy {
+  max-width: 780px;
+}
+
+.roat-money-making-guide .server-article-hero__logo {
+  width: clamp(180px, 25vw, 300px);
+  max-width: 100%;
+  height: auto;
+}
+
+.roat-money-hero__principle {
+  max-width: 720px;
+  margin: 1.35rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--roat-money-gold);
+  background: rgba(244, 196, 93, 0.07);
+  color: #d7e0ec;
+}
+
+.roat-money-making-guide .guide-article > section,
+.roat-money-making-guide .guide-article > details {
+  scroll-margin-top: 112px;
+}
+
+.roat-money-making-guide .guide-article > section {
+  margin-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.roat-money-making-guide .guide-article > section:first-child {
+  margin-top: 0;
+}
+
+.roat-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.6rem;
+}
+
+.roat-section-heading > p {
+  max-width: 470px;
+  margin: 0 0 0.2rem;
+  color: var(--muted);
+}
+
+.roat-estimate-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.35rem, 3vw, 2.3rem);
+  border: 1px solid rgba(244, 196, 93, 0.3);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(244, 196, 93, 0.06), transparent 45%),
+    var(--roat-money-panel);
+}
+
+.roat-estimate-guide__terms {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.roat-estimate-guide__terms div {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 12px;
+  background: rgba(11, 29, 46, 0.78);
+}
+
+.roat-estimate-guide__terms dt {
+  margin-bottom: 0.25rem;
+  color: #f6f8fb;
+  font-weight: 750;
+}
+
+.roat-estimate-guide__terms dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.roat-method-finder {
+  padding: clamp(1.25rem, 3vw, 2.2rem);
+  border: 1px solid var(--roat-money-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 95% 0, rgba(85, 215, 223, 0.1), transparent 32%),
+    var(--roat-money-panel);
+}
+
+.roat-method-finder__controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.roat-method-finder__controls[hidden] {
+  display: none;
+}
+
+.roat-method-finder__controls label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #dce6f2;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.roat-method-finder__controls select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 2rem 0.7rem 0.75rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 9px;
+  background: #081422;
+  color: #f5f8fb;
+  font: inherit;
+}
+
+.roat-method-finder__controls select:focus-visible,
+.roat-money-table-wrap:focus-visible,
+.roat-wide-figure a:focus-visible,
+.roat-next-step__gold:focus-visible {
+  outline: 3px solid var(--roat-money-gold);
+  outline-offset: 3px;
+}
+
+.roat-method-finder__results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.roat-method-finder__results article {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 12px;
+  background: rgba(7, 18, 31, 0.86);
+}
+
+.roat-method-finder__results h3 {
+  margin: 0.2rem 0 0.55rem;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.roat-method-finder__results p {
+  margin: 0;
+}
+
+.roat-method-finder__results a,
+.roat-route-grid a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 0.55rem;
+  color: var(--roat-money-cyan);
+  font-weight: 750;
+  text-underline-offset: 0.2em;
+}
+
+.roat-method-finder__facts {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0;
+}
+
+.roat-method-finder__facts div {
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--roat-money-border);
+}
+
+.roat-method-finder__facts dt {
+  color: #8da4ba;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roat-method-finder__facts dd {
+  margin: 0.2rem 0 0;
+  color: #dce6ef;
+  font-size: 0.84rem;
+}
+
+.roat-method-finder__match {
+  color: var(--roat-money-gold);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.roat-method-finder__empty {
+  margin: 0.9rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--roat-money-border);
+  border-radius: 10px;
+  color: #d9e3ee;
+}
+
+.roat-money-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-radius: 14px;
+}
+
+.roat-money-table {
+  min-width: 1060px;
+}
+
+.roat-money-making-guide .server-table caption {
+  padding: 0 0 0.9rem;
+  color: #9fb0c4;
+  text-align: left;
+}
+
+.roat-money-making-guide .server-table code {
+  white-space: nowrap;
+}
+
+.roat-money-making-guide .server-table a {
+  color: #f7d27a;
+  font-weight: 750;
+}
+
+.roat-risk,
+.roat-source-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(85, 215, 223, 0.32);
+  border-radius: 999px;
+  background: rgba(85, 215, 223, 0.08);
+  color: #bcebf0;
+  font-size: 0.75rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.roat-risk--high {
+  border-color: rgba(238, 118, 99, 0.4);
+  background: rgba(238, 118, 99, 0.1);
+  color: #ffc0b7;
+}
+
+.roat-source-status {
+  border-color: rgba(244, 196, 93, 0.34);
+  background: rgba(244, 196, 93, 0.08);
+  color: #f7d27a;
+}
+
+.roat-source-status--legacy {
+  border-color: rgba(170, 181, 197, 0.33);
+  background: rgba(170, 181, 197, 0.08);
+  color: #c5cfdb;
+}
+
+.roat-route-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.roat-route-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.roat-route-grid article {
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 13px;
+  background: var(--roat-money-panel);
+}
+
+.roat-route-grid h3 {
+  margin: 0 0 0.45rem;
+  color: var(--roat-money-gold);
+}
+
+.roat-route-grid p {
+  margin: 0;
+}
+
+.roat-royal-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 2rem;
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  border: 1px solid rgba(244, 196, 93, 0.3);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(244, 196, 93, 0.12), transparent 38%),
+    var(--roat-money-panel);
+}
+
+.roat-royal-panel .guide-checklist {
+  margin: 0;
+}
+
+.roat-wide-figure,
+.roat-interface-figure {
+  margin: 1.5rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 15px;
+  background: #07111e;
+}
+
+.roat-wide-figure a {
+  display: block;
+}
+
+.roat-wide-figure img,
+.roat-interface-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.roat-wide-figure figcaption,
+.roat-interface-figure figcaption {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--roat-money-border);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.roat-practical-list {
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  border-left: 3px solid var(--roat-money-cyan);
+  background: rgba(85, 215, 223, 0.06);
+}
+
+.roat-practical-list h3 {
+  margin-top: 0;
+}
+
+.roat-practical-list ul {
+  margin-bottom: 0;
+}
+
+.roat-daily-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(390px, 1.15fr);
+  gap: clamp(1.3rem, 3vw, 2.3rem);
+  align-items: start;
+}
+
+.roat-daily-layout .roat-interface-figure {
+  margin: 0;
+}
+
+.roat-method-card {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+  min-width: 0;
+  margin-top: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 18px;
+  background: var(--roat-money-panel-strong);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+  scroll-margin-top: 112px;
+}
+
+.roat-method-card--legacy {
+  border-color: rgba(170, 181, 197, 0.24);
+}
+
+.roat-method-card__art {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  padding: 1.3rem;
+  overflow: hidden;
+  border-right: 1px solid var(--roat-money-border);
+  background:
+    radial-gradient(circle, rgba(85, 215, 223, 0.12), transparent 62%),
+    linear-gradient(145deg, #0a1b2b, #07111d);
+}
+
+.roat-method-card__art img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.roat-method-card__art--portrait img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 360px;
+}
+
+.roat-method-card__content {
+  min-width: 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+}
+
+.roat-method-card__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.roat-method-card__heading h3 {
+  margin: 0.15rem 0 0;
+  color: var(--roat-money-gold);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.roat-method-card__verdict {
+  margin: 1rem 0;
+  color: #dce6ef;
+  font-weight: 650;
+}
+
+.roat-route-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+
+.roat-route-compare section {
+  margin: 0;
+  padding: 0.95rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 11px;
+  background: rgba(4, 12, 21, 0.5);
+}
+
+.roat-route-compare h4 {
+  margin: 0 0 0.55rem;
+  color: #fff;
+}
+
+.roat-route-compare ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.roat-route-compare li + li {
+  margin-top: 0.35rem;
+}
+
+.roat-method-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.roat-method-facts div {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 10px;
+  background: rgba(4, 12, 21, 0.5);
+}
+
+.roat-method-facts dt {
+  color: #8da4ba;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roat-method-facts dd {
+  margin: 0.3rem 0 0;
+  color: #e8eef5;
+}
+
+.roat-risk-plan {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+  gap: 1.4rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid rgba(238, 118, 99, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(238, 118, 99, 0.08), transparent 42%), var(--roat-money-panel);
+}
+
+.roat-risk-plan h3 {
+  margin-top: 0;
+  color: #ffc0b7;
+}
+
+.roat-risk-plan .guide-checklist {
+  margin: 0;
+}
+
+.roat-net-calculator .money-calculator__form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.roat-net-calculator .money-calculator__reset {
+  grid-column: 1 / -1;
+}
+
+.roat-net-calculator .money-calculator__result dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.roat-reinvestment-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: reinvest;
+}
+
+.roat-reinvestment-steps li {
+  position: relative;
+  min-height: 58px;
+  padding: 0.9rem 0.9rem 0.9rem 3.3rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 11px;
+  background: var(--roat-money-panel);
+  counter-increment: reinvest;
+}
+
+.roat-reinvestment-steps li::before {
+  position: absolute;
+  top: 0.72rem;
+  left: 0.8rem;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(244, 196, 93, 0.38);
+  border-radius: 50%;
+  color: var(--roat-money-gold);
+  content: counter(reinvest);
+  font-weight: 800;
+}
+
+.roat-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.roat-profile-grid article {
+  padding: 0.9rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 11px;
+  background: rgba(7, 18, 31, 0.72);
+}
+
+.roat-profile-grid h3 {
+  margin: 0 0 0.4rem;
+  color: #fff;
+  font-size: 0.96rem;
+}
+
+.roat-profile-grid p {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.roat-mistake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.roat-mistake-grid li {
+  position: relative;
+  padding: 0.78rem 0.9rem 0.78rem 2.25rem;
+  border: 1px solid rgba(238, 118, 99, 0.22);
+  border-radius: 10px;
+  background: rgba(238, 118, 99, 0.045);
+}
+
+.roat-mistake-grid li::before {
+  position: absolute;
+  left: 0.85rem;
+  color: #f3a399;
+  content: "×";
+  font-weight: 900;
+}
+
+.roat-next-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(1.3rem, 3vw, 2.3rem);
+  border: 1px solid rgba(244, 196, 93, 0.3);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(244, 196, 93, 0.12), transparent 40%),
+    var(--roat-money-panel-strong);
+}
+
+.roat-next-step h2 {
+  margin-bottom: 0.55rem;
+}
+
+.roat-next-step p:last-child {
+  margin-bottom: 0;
+}
+
+.roat-next-step__actions {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 250px;
+}
+
+.roat-next-step__actions .btn {
+  width: 100%;
+}
+
+.roat-next-step__gold {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--roat-money-border);
+  border-radius: 9px;
+  background: #08111d;
+  color: #d7e0eb;
+  font-weight: 750;
+  text-align: center;
+}
+
+.roat-next-step__gold:hover {
+  border-color: rgba(244, 196, 93, 0.55);
+  color: var(--roat-money-gold);
+}
+
+@media (max-width: 1120px) {
+  .roat-method-finder__controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .roat-profile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .roat-money-making-guide .server-article-hero__logo {
+    width: 180px;
+  }
+
+  .roat-estimate-guide,
+  .roat-royal-panel,
+  .roat-daily-layout,
+  .roat-method-card,
+  .roat-risk-plan,
+  .roat-next-step {
+    grid-template-columns: 1fr;
+  }
+
+  .roat-method-card__art {
+    min-height: 230px;
+    border-right: 0;
+    border-bottom: 1px solid var(--roat-money-border);
+  }
+
+  .roat-method-card__art img {
+    max-height: 300px;
+  }
+
+  .roat-method-card__art--portrait img {
+    height: auto;
+    max-height: 300px;
+  }
+
+  .roat-next-step__actions {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .roat-section-heading {
+    display: block;
+  }
+
+  .roat-section-heading > p {
+    margin-top: 0.65rem;
+  }
+
+  .roat-method-finder__controls,
+  .roat-method-finder__results,
+  .roat-route-grid,
+  .roat-route-grid--three,
+  .roat-route-compare,
+  .roat-method-facts,
+  .roat-net-calculator .money-calculator__form,
+  .roat-net-calculator .money-calculator__result dl,
+  .roat-reinvestment-steps,
+  .roat-profile-grid,
+  .roat-mistake-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .roat-method-finder__results {
+    gap: 0.7rem;
+  }
+
+  .roat-method-card__heading {
+    display: block;
+  }
+
+  .roat-method-card__heading .roat-risk,
+  .roat-method-card__heading .roat-source-status {
+    margin-top: 0.7rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .roat-money-making-guide .announcement {
+    min-height: 36px;
+    height: auto;
+  }
+
+  .roat-money-making-guide .announcement__inner {
+    min-height: 36px;
+    padding-block: 0.35rem;
+  }
+
+  .roat-money-making-guide .announcement p {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .roat-money-making-guide .guide-article > section,
+  .roat-money-making-guide .guide-article > details,
+  .roat-method-card {
+    scroll-margin-top: 84px;
+  }
+
+  .roat-estimate-guide,
+  .roat-method-finder,
+  .roat-royal-panel,
+  .roat-risk-plan,
+  .roat-next-step {
+    padding: 1rem;
+    border-radius: 13px;
+  }
+
+  .roat-method-card__content {
+    padding: 1rem;
+  }
+
+  .roat-method-card__art {
+    min-height: 190px;
+    padding: 1rem;
+  }
+
+  .roat-method-card__art img {
+    max-height: 240px;
+  }
+
+  .roat-method-card__art--portrait img {
+    height: auto;
+    max-height: 240px;
+  }
+
+  .roat-method-finder__controls select,
+  .roat-next-step__actions .btn,
+  .roat-next-step__gold,
+  .roat-net-calculator input,
+  .roat-net-calculator button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roat-money-making-guide *,
+  .roat-money-making-guide *::before,
+  .roat-money-making-guide *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

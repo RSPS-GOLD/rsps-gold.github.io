@@ -6,6 +6,9 @@ Run from a clean checkout with Node.js 24:
 npm ci
 npm run validate
 npm run build
+npx playwright install --only-shell chromium
+npm run test:browser
+node tools/prepare-cloudflare.mjs
 ```
 
 Before authorizing a deployment, confirm:
@@ -16,9 +19,10 @@ Before authorizing a deployment, confirm:
 - Homepage, one featured gold page, one English/Spanish pair, and representative interactive guides work at desktop and mobile widths.
 - Language chooser, navigation, FAQ controls, Discord links, and guide calculators work without console errors.
 - No page has horizontal overflow or broken local assets.
-- GitHub Pages is configured to publish with GitHub Actions.
+- `node tools/prepare-cloudflare.mjs` accepts the final file list and removes `dist/build-manifest.json`. Run it only on the deployment copy after testing. Rebuild to restore local diagnostics.
+- The production environment allows only the main branch, and the Cloudflare route points to rsps-gold.
 - The custom domain remains `rsps-gold.com`.
 
 The workflow deploys only the generated `dist/` artifact after its quality job passes. Pull requests never deploy.
 
-Deployment status for this refactor: **deployed to the live site**.
+After an approved release, check the deployed commit in Actions and verify the domain, home page, translated pages, calculators, sitemap and a missing URL on the live site.
