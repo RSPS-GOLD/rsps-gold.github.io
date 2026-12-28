@@ -10,8 +10,8 @@
 }
 @media (max-width: 560px) {
   #spk-preview .spk-actions { display: flex; flex-flow: row wrap; }
-  #spk-preview .spk-actions .spk-button { flex: 5 1 10em; }
-  #spk-preview .spk-actions .copy-handle { flex: 1 1 8.6em; }
+  #spk-preview .spk-actions .spk-button { flex: 5 1 10em; padding-inline: 7px; }
+  #spk-preview .spk-actions .btn.copy-handle { flex: 1 1 8.6em; padding: 10px 7px; font-size: 14px; gap: 6px; }
 }
 @media (max-width: 310px) {
   .spk-quote .gold-presets { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -458,7 +458,7 @@
   #spk-price-list .spk-rate-panel tbody tr:last-child > * { border-bottom: 1px solid var(--gold-line); }
 }
 @media (max-width: 380px) {
-  #spk-price-list .spk-rate-panel :is(th,td):last-child { width: 52%; padding-left: 4px; }
+  .gold-shop #spk-price-list .spk-rate-panel table :is(th,td):last-child { width: 55%; padding-left: 2px; }
   [data-spk-example] { gap: 5px; }
 }
 /* Wrap the copy button before the ID has to split across lines. */

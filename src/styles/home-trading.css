@@ -422,4 +422,7 @@
 @media (max-width: 380px) {
   .seller-info h2, .seller-info .directory-kicker { padding-right: 66px; }
   .seller-bag { width: 62px; top: 0; }
+  .trade-faq h2 { font-size: 24px; }
+  .faq-groups { margin-top: 18px; }
+  .faq-list summary { padding-block: 10px; min-height: 50px; gap: 10px; }
 }

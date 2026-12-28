@@ -9,6 +9,17 @@
 .impact-hero .gold-layout::before { background-position: center 47%; }
 .impact-hero .gold-layout::after { opacity: .48; }
 .gold-shop .gold-calculator .impact-quote-actions .btn { padding: 10px 6px; gap: 6px; font-size: 14px; }
+@media (max-width: 440px) {
+  .gold-shop .impact-hero { padding-top: 12px; }
+  .impact-hero .gold-intro .gold-rate { margin-top: 6px; }
+  .impact-hero .gold-intro .gold-minimum { margin-bottom: 8px; }
+  .impact-hero .gold-intro .impact-hero-actions { margin-top: 10px; }
+  .impact-hero .gold-layout .gold-quote-card { padding-block: 12px; }
+  main .impact-hero .impact-hero-actions .btn { padding-inline: 7px; gap: 5px; }
+  .impact-hero .gold-calculator label { margin-bottom: 5px; }
+  .impact-hero .gold-calculator__title { margin-bottom: 4px; }
+  .impact-hero .gold-result { padding-block: 9px; margin-top: 8px; }
+}
 /* Keep a blocked script from presenting inert copy buttons. */
 .gold-shop:has(.impact-hero [data-quote-controls]:disabled) :is(.copy-handle, .impact-profile button) { visibility: hidden; }
 /* The party is at most 316 CSS px wide on desktop and 211 px below the mobile quote. */

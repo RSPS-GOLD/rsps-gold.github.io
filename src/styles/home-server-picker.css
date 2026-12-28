@@ -268,9 +268,9 @@
 @media (max-width:590px) {
   .hero--fortress.hero { padding: 22px 0 32px; }
   .hero--fortress .hero__grid { gap: 16px; }
-  .hero--fortress h1 { font-size: clamp(29px, 9.2vw, 45px); line-height: 1.06; }
-  :lang(es) .hero--fortress h1 { font-size: clamp(24px, 7.65vw, 41px); }
-  .hero--fortress h1::after { inset: -12px -7px -10px auto; }
+  .hero--fortress h1 { padding-right: 22vw; font-size: clamp(26px, 8.3vw, 45px); line-height: 1.06; }
+  :lang(es) .hero--fortress h1 { font-size: clamp(22px, 6.8vw, 41px); }
+  .hero--fortress h1::after { width: 23vw; inset: -12px -7px -10px auto; }
   .hero--fortress .hero__lead { font-size: 16px; margin-top: -6px; }
   .hero--fortress .hero__backdrop { height: 355px; background-position: 98% top; }
   .server-picker.order-card { border: 0; padding: 0; background: none; box-shadow: none; backdrop-filter: none; }
