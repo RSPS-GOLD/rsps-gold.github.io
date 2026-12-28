@@ -1,0 +1,102 @@
+name: Validate and publish to Cloudflare
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      checksum: ${{ steps.pack.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/package-lock.json
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - run: node tools/prepare-cloudflare.mjs
+      - run: npm ci --prefix cloudflare --ignore-scripts
+      - run: cloudflare/node_modules/.bin/wrangler versions upload --dry-run
+      - name: Package the checked site, including hidden files
+        id: pack
+        run: |
+          tar -cf release.tar dist
+          echo "checksum=$(sha256sum release.tar | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_id }}
+          path: release.tar
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: quality
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            cloudflare
+            tools
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.run_id }}
+      - name: Verify and unpack the tested build
+        env:
+          CHECKSUM: ${{ needs.quality.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  release.tar" | sha256sum --check -
+          tar -xf release.tar
+          test -f dist/.assetsignore
+          test ! -e dist/build-manifest.json
+      - run: npm ci --prefix cloudflare --ignore-scripts
+      - name: Reject stale releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Publish this version without changing DNS or routes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          tag="gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cli=cloudflare/node_modules/.bin/wrangler
+          "$cli" versions upload --tag "$tag" --message "GitHub $GITHUB_SHA"
+          "$cli" versions deploy --version-tag "$tag@100" --yes --message "GitHub $GITHUB_SHA"
+      - name: Check the public site
+        run: node tools/verify-production.mjs

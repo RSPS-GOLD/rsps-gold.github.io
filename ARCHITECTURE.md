@@ -28,7 +28,7 @@ root HTML/CSS/JS ---+           |
                                 +--> optimized image references
 
 tools/validate.mjs --> source checks + two isolated builds + output checks
-GitHub Actions -----> validate -> build -> Chromium -> check Pages files -> artifact -> deploy
+GitHub Actions -----> validate -> build -> Chromium -> prepare Cloudflare files -> artifact -> verify checksum -> publish -> verify production
 ```
 
 ## Source-of-truth ownership
@@ -78,4 +78,4 @@ Nine optimized local WebP derivatives include a clean Discord CTA background who
 
 The migration artifact used 20 unique CSS files for 34 page records and 15 unique JavaScript files for 33 scripted pages. The custom 404 page uses a dedicated 4,038-byte stylesheet and no JavaScript. Identical bundles share the same content-addressed URL, and the seven page-local stylesheets plus three page-local runtimes are included in those hashed bundles rather than loaded as extra cache-versioned requests.
 
-The current build preserves all 33 sitemap pages, the custom 404 page, four English/Spanish page pairs and the 19-page FAQPage scope. Read `dist/build-manifest.json` after building for per-page bundle paths, sizes and source digest. The final Pages check removes this file from the public artifact.
+The current build preserves all 33 sitemap pages, the custom 404 page, four English/Spanish page pairs and the 19-page FAQPage scope. Read `dist/build-manifest.json` after building for per-page bundle paths, sizes and source digest. The final release check removes this file from the public artifact.

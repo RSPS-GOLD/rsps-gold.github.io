@@ -1,33 +1,55 @@
 # Hosting rsps-gold.com
 
-The public site runs as static assets on the Cloudflare Worker `rsps-gold`.
-The proxy route `rsps-gold.com/*` takes precedence over the existing DNS origin.
-Keep `workers_dev` and preview URLs disabled. The header for the former workers.dev host is an extra safeguard.
-The separate zone rule `Canonical HTTPS and www` sends HTTP and www requests to HTTPS on the apex, preserving paths and query strings.
+Cloudflare serves static files from the Worker `rsps-gold`. The route
+`rsps-gold.com/*` takes precedence over the original GitHub Pages site.
+The zone rule `Canonical HTTPS and www` redirects to the HTTPS apex
+and preserves paths and query strings. Keep workers.dev and preview URLs off.
 
 ## Release
 
-Use a clean checkout with Node 24, Chromium for Playwright and a signed-in Wrangler CLI.
-Check the selected account before deploying. The release was tested with Wrangler 4.177.0.
+Open a pull request to test changes without production access. Merging into
+`main` starts the production workflow. Manual runs can publish only the
+current main commit. GitHub Pages no longer receives these releases.
+
+The quality job tests the generated files in Chromium, checks the public file
+list, removes the private build manifest and adds the Cloudflare control files.
+It passes a tar archive and its SHA-256 checksum to a separate production job.
+The deploy job checks the checksum and current main commit, then uploads and
+deploys one tagged version. It never updates DNS or Worker routes.
+
+The GitHub environment `production` permits only the branch `main`. Set
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` there. The current
+token has Workers Scripts Write for the account. It can update other Workers
+on that account. Replace it with a token limited to this Worker when possible.
+Do not put credentials in this repository or its build artifact.
+
+For a local release check, use Node 24 from a clean checkout.
 
 ```sh
 npm ci
 npm run validate
 npm run build
+npx playwright install --only-shell chromium
 npm run test:browser
 node tools/prepare-cloudflare.mjs
-npx wrangler@4.177.0 deploy --dry-run
+npm ci --prefix cloudflare --ignore-scripts
+cloudflare/node_modules/.bin/wrangler versions upload --dry-run
 ```
 
-Review the file list, test results and route before running `npx wrangler@4.177.0 deploy`.
-The prepare step must follow a fresh build. It removes the build manifest and installs the routing and header files.
-Upload only `dist`. Keep explicit .html paths and the homepage and Spanish directory rewrites.
-Smoke test the homepage, the calculators, /es/, /sitemap.xml, /robots.txt, an unknown URL, and the HTTPS and www redirects.
-Confirm the main host has no X-Robots-Tag noindex header.
+Rebuild before repeating preparation. Keep explicit .html paths, the two
+directory rewrites and the 404 page. The release archive includes hidden
+control files so that Wrangler excludes CNAME and .nojekyll from the upload.
 
-## Recovery
+## Verification and recovery
 
-For a later release use Cloudflare Workers deployment history to roll back to a known working version.
-For this initial migration the previous GitHub Pages site is preserved as an origin.
-Verify its custom domain and HTTPS still work before any fallback. Restore DNS-only on the four existing A records and the www CNAME if the previous site must serve directly.
-Leave mail, TXT, and nameservers alone. GitHub's existing Pages workflow does not update the Worker.
+Check the workflow result and the deployed commit in Cloudflare. The final
+step runs `node tools/verify-production.mjs` against the exact prepared files.
+A failed verification flags the release for investigation. It does not roll
+back automatically. Check for stale DNS and edge caches before restoring
+a previous version.
+
+To restore a known good version, open Workers & Pages, select rsps-gold
+and use its deployment history. Check the live pages again and revert the
+faulty source change before the next release. The original GitHub Pages
+site is a separate, older fallback. Verify its content, custom domain and
+HTTPS before relying on it. Leave mail, TXT and nameserver settings alone.

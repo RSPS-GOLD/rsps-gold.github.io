@@ -1,3 +1,4 @@
+import { parse as parseWorkflow } from "yaml";
 import { renderStorefront } from './lib/storefront.mjs';
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -94,7 +95,7 @@ const GROUPS = Object.freeze([
   ["assets", "Bundles and optimized assets"],
 ]);
 
-const SOURCE_EXCLUDED_PREFIXES = [".git/", "dist/", "node_modules/", "handover/", "tmp/", "test-results/", "playwright-report/"];
+const SOURCE_EXCLUDED_PREFIXES = [".git/", "dist/", "node_modules/", "cloudflare/node_modules/", ".wrangler/", "handover/", "tmp/", "test-results/", "playwright-report/"];
 // Detailed location maps retain their labels at the authored resolution.
 const LARGE_CONTENT_IMAGES = new Set(['assets/impact-hunter/hunter-island-bird-locations.webp',
   'assets/impact-hunter/hunter-island-chinchompa-locations.webp', 'assets/roat-pkz/money-making/impling-hunting-map.webp']);
@@ -534,103 +535,52 @@ async function validatePackageMetadata(report, rootDir) {
   );
 }
 
-function workflowJobBlock(workflow, jobName) {
-  const lines = String(workflow).replace(/\r\n?/g, "\n").split("\n");
-  const start = lines.findIndex((line) => line === `  ${jobName}:`);
-  if (start < 0) return "";
-  let end = lines.length;
-  for (let index = start + 1; index < lines.length; index += 1) {
-    if (/^  [A-Za-z0-9_-]+:\s*$/.test(lines[index])) {
-      end = index;
-      break;
-    }
-  }
-  return lines.slice(start, end).join("\n");
-}
-
-function actionMajors(workflow, action) {
-  const expression = new RegExp(
-    `\\buses:\\s*${escapeRegExp(action)}@v(\\d+)(?:\\.[0-9.]+)?\\b`,
-    "gi",
-  );
-  return [...String(workflow).matchAll(expression)].map((match) => Number(match[1]));
-}
-
 async function validateWorkflow(report, rootDir) {
-  const workflowFile = ".github/workflows/pages.yml";
+  const file = ".github/workflows/cloudflare.yml";
+  const verify = (condition, code, message) => check(report, "build", condition, code, file, message);
   let workflow;
   try {
-    workflow = await fs.readFile(path.join(rootDir, workflowFile), "utf8");
+    workflow = parseWorkflow(await fs.readFile(path.join(rootDir, file), "utf8"));
   } catch (error) {
-    addIssue(report, "build", "PAGES_WORKFLOW_MISSING", workflowFile, error.message);
+    addIssue(report, "build", "WORKFLOW_INVALID", file, error.message);
     return;
   }
 
-  const requiredActions = [
-    ["actions/checkout", 6],
-    ["actions/setup-node", 6],
-    ["actions/configure-pages", 6],
-    ["actions/upload-pages-artifact", 5],
-    ["actions/deploy-pages", 5],
-  ];
-  for (const [action, minimumMajor] of requiredActions) {
-    const majors = actionMajors(workflow, action);
-    check(
-      report,
-      "build",
-      majors.length === 1 && majors[0] >= minimumMajor,
-      "WORKFLOW_ACTION_VERSION",
-      workflowFile,
-      `${action} must appear exactly once at v${minimumMajor} or newer (found ${majors.length ? majors.map((major) => `v${major}`).join(", ") : "none"}).`,
-    );
+  const { quality, deploy } = workflow?.jobs ?? {};
+  if (!Array.isArray(quality?.steps) || !Array.isArray(deploy?.steps)) {
+    addIssue(report, "build", "WORKFLOW_JOBS", file, "Missing quality or deployment steps.");
+    return;
   }
+  const steps = [...quality.steps, ...deploy.steps];
+  const actionSteps = steps.filter(step => step.uses);
+  verify(actionSteps.every(step => /^actions\/[a-z-]+@[a-f0-9]{40}$/.test(step.uses)),
+    "WORKFLOW_ACTION_VERSION", "Pin GitHub Actions to verified commit hashes.");
+  verify([quality, deploy].every(job => job.steps.some(step =>
+    step.uses?.startsWith("actions/setup-node@") && Number(step.with?.["node-version"]) === 24)),
+    "WORKFLOW_NODE_VERSION", "Use Node 24 for both validation and publishing.");
+  verify(workflow.concurrency?.group === "cloudflare-${{ github.ref }}" &&
+    workflow.concurrency["cancel-in-progress"] === false,
+    "WORKFLOW_RELEASE_COMPLETES", "Serialize production releases without interrupting a deployment.");
 
-  const quality = workflowJobBlock(workflow, "quality");
-  const deploy = workflowJobBlock(workflow, "deploy");
-  check(report, "build",
-    /^concurrency:\s*\n\s{2}group:\s*pages-\$\{\{\s*github\.ref\s*\}\}\s*\n(?:\s*#.*\n)*\s{2}cancel-in-progress:\s*false\s*$/m.test(workflow),
-    "WORKFLOW_RELEASE_COMPLETES", workflowFile,
-    "Workflow concurrency must serialize releases without cancelling an in-progress production deployment.");
-  const qualityOrder = [
-    quality.search(/uses:\s*actions\/checkout@/i),
-    quality.search(/uses:\s*actions\/setup-node@/i),
-    quality.indexOf("npm run validate"),
-    quality.indexOf("npm run build"),
-    quality.indexOf("npm run test:browser"),
-    quality.indexOf("node tools/prepare-pages.mjs"),
-    quality.search(/uses:\s*actions\/upload-pages-artifact@/i),
-  ];
-  check(
-    report,
-    "build",
-    qualityOrder.every((index) => index >= 0) &&
-      qualityOrder.every((index, position) => position === 0 || index > qualityOrder[position - 1]),
-    "WORKFLOW_QUALITY_ORDER",
-    workflowFile,
-    "The quality job must check out, set up Node, validate, build, run browser tests, prepare Pages and upload in that order.",
-  );
-  check(
-    report,
-    "build",
-    /node-version:\s*["']?24(?:\.x)?["']?\s*(?:#.*)?$/mi.test(quality),
-    "WORKFLOW_NODE_VERSION",
-    workflowFile,
-    "The quality job must explicitly run Node.js 24.",
-  );
-  const configureIndex = deploy.search(/uses:\s*actions\/configure-pages@/i);
-  const deployIndex = deploy.search(/uses:\s*actions\/deploy-pages@/i);
-  check(
-    report,
-    "build",
-    Boolean(quality) &&
-      Boolean(deploy) &&
-      /^\s{4}needs:\s*quality\s*(?:#.*)?$/mi.test(deploy) &&
-      configureIndex >= 0 &&
-      deployIndex > configureIndex,
-    "WORKFLOW_DEPLOY_DEPENDENCY",
-    workflowFile,
-    "The configure/deploy job must depend on the complete quality job and configure Pages before deployment.",
-  );
+  function inOrder(job, commands) {
+    let next = 0;
+    for (const step of job.steps) {
+      if (next < commands.length && (step.run ?? step.uses ?? "").includes(commands[next])) next++;
+    }
+    return next === commands.length;
+  }
+  verify(inOrder(quality, [
+    "actions/checkout@", "npm ci", "npm run validate", "npm run build", "npm run test:browser",
+    "node tools/prepare-cloudflare.mjs", "versions upload --dry-run", "tar -cf release.tar dist",
+    "actions/upload-artifact@",
+  ]) && !JSON.stringify(quality).includes("secrets.") && !quality.environment,
+  "WORKFLOW_QUALITY_ORDER", "Build, test, and package the release without production secrets.");
+  verify(deploy.needs === "quality" && deploy.environment === "production" &&
+    deploy.if === "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'" &&
+    inOrder(deploy, ["actions/download-artifact@", "sha256sum --check", "versions upload", "node tools/verify-production.mjs"]) &&
+    !deploy.steps.some(step => step.run?.includes("npm run build")) &&
+    deploy.steps.some(step => step.run?.includes("versions deploy") && step.env?.CLOUDFLARE_API_TOKEN),
+  "WORKFLOW_DEPLOY_DEPENDENCY", "Publish the verified artifact from main and check the live site.");
 }
 
 async function validateSafeOutputGuard(report, rootDir, temporaryDirectories) {
