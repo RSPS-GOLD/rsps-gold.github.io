@@ -315,8 +315,9 @@ export function renderCanonicalAndLanguages(html, page, context) {
 }
 
 function replaceFaqItem(html, question, answer, matcher) {
+  // A disclosure may have no answer paragraph. Never consume the next item.
   return html.replace(
-    /<details\b([^>]*)>\s*<summary\b([^>]*)>([\s\S]*?)<\/summary>\s*<p\b([^>]*)>([\s\S]*?)<\/p>\s*<\/details>/gi,
+    /<details\b([^>]*)>\s*<summary\b([^>]*)>((?:(?!<\/summary>)[\s\S])*?)<\/summary>\s*<p\b([^>]*)>((?:(?!<\/details>)[\s\S])*?)<\/p>\s*<\/details>/gi,
     (match, detailsAttributes, summaryAttributes, currentQuestion, paragraphAttributes) => {
       if (!matcher(currentQuestion)) return match;
       const renderedQuestion = question ?? currentQuestion;
@@ -653,7 +654,7 @@ export function renderStaticNavigation(html, page) {
     const id = parseAttributes(nav).id || "site-navigation-1";
     header = header.replace(nav, setTagAttribute(nav, "id", id));
     header = header.replace(/^<header\b[^>]*>/i, tag => setTagAttribute(tag, "class", `${parseAttributes(tag).class} has-mobile-menu`));
-    const toggle = `<button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="${escapeAttribute(id)}" aria-label="${label}: ${spanish ? "abrir navegación" : "open navigation"}"><span class="site-menu-toggle__label">${label}</span><span class="site-menu-toggle__icon" aria-hidden="true"><span></span><span></span><span></span></span></button>`;
+    const toggle = `<details class="nav-disclosure"><summary class="site-menu-toggle" aria-controls="${escapeAttribute(id)}" aria-label="${label}"><span class="site-menu-toggle__label">${label}</span><span class="site-menu-toggle__icon" aria-hidden="true"><span></span><span></span><span></span></span></summary></details>`;
     return header.replace(/(<\/div>\s*<\/header>)$/i, `${toggle}$1`);
   });
   rendered = rendered.replace(/<div\b[^>]*class=["']announcement["'][^>]*>/i, tag => setTagAttribute(setTagAttribute(tag, "role", "region"), "aria-label", spanish ? "Información de contacto" : "Contact information"));

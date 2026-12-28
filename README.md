@@ -43,7 +43,7 @@ Run `npm run build` and `npm run preview`. The [review page](http://127.0.0.1:41
 - `tools/lib/storefront.mjs` renders server lists, minimum amounts, quote forms and review links before page bundling. Use the built pages to review these features.
 - `tools/lib/bundles.mjs` selects shared modules from `src/styles/` in cascade order. Keep the legacy `styles.css` import list synchronized with the common layers. Terser minifies JavaScript at build time. Each page script retains its source marker and is validated separately.
 - `tools/validate.mjs` is the consolidated repository-wide validator.
-- `.github/workflows/cloudflare.yml` validates, builds, and uploads the generated `dist/` artifact before deployment is allowed.
+- `.github/workflows/cloudflare.yml` validates and tests generated files on pull requests and packages the tested `dist/` for publication on `main`.
 
 All established public page paths are preserved. Compatibility copies of historical CSS/JavaScript asset URLs remain in the artifact, while generated pages load smaller content-addressed bundles that are reused whenever their bytes match.
 
@@ -53,7 +53,7 @@ See `ARCHITECTURE.md` for the dependency map, recorded baseline, and measured be
 
 GitHub Actions checks pull requests without publishing. A push to `main` publishes the same tested files to the existing Cloudflare Worker after the quality checks pass. See [Cloudflare deployment and recovery](cloudflare/README.md).
 
-Runs for the same branch are serialized so that a newer push does not cancel an active production deployment.
+New pull request revisions cancel obsolete checks. Production jobs on `main` run one at a time. A newer push cannot cancel an active deployment.
 
 Do not push or deploy without the site owner's explicit authorization.
 

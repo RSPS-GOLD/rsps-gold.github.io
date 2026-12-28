@@ -210,7 +210,14 @@
       !languageStorage("sessionStorage", "getItem", "spanishLanguageSuggestionDismissed") &&
       browserPrefersSpanish()
     ) {
-      showSpanishSuggestion();
+      // After first paint the full prompt would push the quote controls down.
+      // Keep the same language choices in reach without moving the page.
+      if (window.performance?.getEntriesByType?.("paint").length) {
+        trigger.classList.add("suggest-spanish");
+        trigger.title = "Esta página también está disponible en español.";
+      } else {
+        showSpanishSuggestion();
+      }
     }
   }
   var impactSlayerTaskTiers = [
@@ -1730,8 +1737,10 @@
 
       var menuToggle = header.querySelector(".site-menu-toggle");
       if (!menuToggle) return;
+      var disclosure = menuToggle.closest(".nav-disclosure");
 
       function setMenuOpen(isOpen, returnFocus) {
+        if (disclosure) disclosure.open = isOpen;
         menuToggle.setAttribute("aria-expanded", String(isOpen));
         menuToggle.setAttribute(
           "aria-label",
@@ -1744,7 +1753,10 @@
         if (!isOpen && returnFocus) menuToggle.focus();
       }
 
+      // Preserve a menu opened before this script finished loading.
+      setMenuOpen(Boolean(disclosure?.open), false);
       menuToggle.addEventListener("click", function (event) {
+        event.preventDefault();
         var opening = menuToggle.getAttribute("aria-expanded") !== "true";
         setMenuOpen(opening, false);
         // The generated toggle follows the navigation links in DOM order.

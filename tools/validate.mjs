@@ -559,8 +559,17 @@ async function validateWorkflow(report, rootDir) {
     step.uses?.startsWith("actions/setup-node@") && Number(step.with?.["node-version"]) === 24)),
     "WORKFLOW_NODE_VERSION", "Use Node 24 for both validation and publishing.");
   verify(workflow.concurrency?.group === "cloudflare-${{ github.ref }}" &&
-    workflow.concurrency["cancel-in-progress"] === false,
-    "WORKFLOW_RELEASE_COMPLETES", "Serialize production releases without interrupting a deployment.");
+    workflow.concurrency["cancel-in-progress"] === "${{ github.event_name == 'pull_request' }}",
+    "WORKFLOW_RELEASE_COMPLETES", "Cancel only superseded pull request runs, never active releases.");
+  const production = "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'";
+  const packaging = quality.steps.filter(step => step.id === "pack" || step.uses?.startsWith("actions/upload-artifact@"));
+  verify(packaging.length === 2 && packaging.every(step => step.if === production),
+    "WORKFLOW_ARTIFACT_SCOPE", "Only package and upload the production build on main.");
+  verify(workflow.permissions?.contents === "read" && Object.keys(workflow.permissions).length === 1 &&
+    [quality, deploy].every(job => !job.permissions) &&
+    actionSteps.filter(step => step.uses.startsWith("actions/checkout@"))
+      .every(step => step.with?.["persist-credentials"] === false),
+    "WORKFLOW_PERMISSIONS", "Keep workflow access read-only and do not persist checkout credentials.");
 
   function inOrder(job, commands) {
     let next = 0;
@@ -576,7 +585,7 @@ async function validateWorkflow(report, rootDir) {
   ]) && !JSON.stringify(quality).includes("secrets.") && !quality.environment,
   "WORKFLOW_QUALITY_ORDER", "Build, test, and package the release without production secrets.");
   verify(deploy.needs === "quality" && deploy.environment === "production" &&
-    deploy.if === "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'" &&
+    deploy.if === production &&
     inOrder(deploy, ["actions/download-artifact@", "sha256sum --check", "versions upload", "node tools/verify-production.mjs"]) &&
     !deploy.steps.some(step => step.run?.includes("npm run build")) &&
     deploy.steps.some(step => step.run?.includes("versions deploy") && step.env?.CLOUDFLARE_API_TOKEN),

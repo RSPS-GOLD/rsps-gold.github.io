@@ -4,6 +4,14 @@
 .commercial-guide-links a{display:inline-block;min-height:44px;color:var(--gold)}
 .starter-hero__quick-links a{display:inline-flex;align-items:center;min-height:24px}
 
+.nav-disclosure {
+  display: contents;
+}
+
+.site-menu-toggle::-webkit-details-marker {
+  display: none;
+}
+
 .site-menu-toggle {
   display: none;
   min-width: 44px;
@@ -59,7 +67,8 @@
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
   }
 
-  .site-header.has-mobile-menu .nav.is-open {
+  .site-header.has-mobile-menu .nav.is-open,
+  .site-header.has-mobile-menu:has(.nav-disclosure[open]) .nav {
     display: grid;
     gap: 0.2rem;
   }
