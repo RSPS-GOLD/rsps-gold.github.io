@@ -11,6 +11,7 @@ const tools = [
   ['impact-donator-benefits', '#comparison'],
   ['roat-pkz-donator-ranks', '#comparison'],
   ['spawnpk-donator-ranks', '#rank-ladder'],
+  ['spawnpk-starter', '#pet-notes', 2],
   ['impact-money-making', '#comparison'],
   ['roat-pkz-money-making', '#comparison'],
   ['spawnpk-money-making', '[data-finder-results]', 2],

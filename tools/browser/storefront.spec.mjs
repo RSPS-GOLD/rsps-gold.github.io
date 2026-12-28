@@ -182,7 +182,8 @@ test('mobile chooser, server directory and navigation agree in both languages', 
     }
     for (const card of [page.locator('[data-server-picker="spawnPk"]'),page.locator('.rate-row a[href$="/spawnpk-gold.html"]')]) {
       const description = await card.locator('p').allTextContents();
-      await expect(card).toHaveAccessibleName(['SpawnPK', ...description, spawnRate].join(' '));
+      const title = path === '/es/' && description.length ? 'Oro de SpawnPK en T y Cash Bags' : 'SpawnPK';
+      await expect(card).toHaveAccessibleName([title, ...description, spawnRate].join(' '));
     }
     const otherLogo = path === '/es/' ? 'other-es.svg' : 'other.svg';
     const otherName = path === '/es/' ? 'Otros RSPS en inglés Consultar precio' : 'Other RSPS Ask for a quote';

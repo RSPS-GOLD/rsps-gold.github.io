@@ -58,6 +58,8 @@
     var error = form.querySelector("[data-calc-error]");
     var state = result && result.querySelector("[data-calc-state]");
     var summary = result && result.querySelector("[data-calc-summary]");
+    var surplus = result && result.querySelector("[data-calc-surplus]");
+    var shortfall = result && result.querySelector("[data-calc-shortfall]");
     if (!inputs.length || !result || !error || !state || !summary) return;
 
     var outputNames = [
@@ -65,6 +67,8 @@
       "net",
       "per-run",
       "per-hour",
+      "per-hour-t",
+      "per-hour-bags",
       "break-even",
       "margin",
       "merch",
@@ -79,12 +83,17 @@
       k: 1000,
       m: 1000000,
       b: 1000000000,
+      t: 1000000000000,
     };
     var compactFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 2,
     });
     var fullFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 2,
+    });
+
+    var hourlyFormatter = new Intl.NumberFormat("en-US", {
+      maximumSignificantDigits: 8,
     });
 
     function parseInput(input) {
@@ -99,8 +108,10 @@
       // A comma with three trailing digits can be a thousands separator.
       var valid = count ? /^\d+$/.test(raw) :
         /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw) && !/,\d{3}$/.test(raw);
-      var value = valid ? Number(raw.replace(",", ".")) * multiplier : NaN;
-      valid = Number.isFinite(value) && value <= Number.MAX_SAFE_INTEGER;
+      // Apply the suffix before conversion so 1.001T and 1001B cancel exactly.
+      var value = valid ? Number(raw.replace(",", ".") + "e" + Math.log10(multiplier)) : NaN;
+      valid = Number.isFinite(value) && value <= Number.MAX_SAFE_INTEGER &&
+        (field !== "hours" || value > 0);
 
       return { valid: valid, value: valid ? value : 0, empty: false };
     }
@@ -149,6 +160,8 @@
     }
 
     function update() {
+      surplus.hidden = true;
+      shortfall.hidden = true;
       var values = valueMap();
       var invalidInputs = inputs.filter(function (input) {
         return !values[input.dataset.calc].valid;
@@ -162,7 +175,7 @@
       if (invalidInputs.length) {
         clearOutputs();
         error.textContent =
-          "Use non-negative numbers without thousands separators. Use a decimal point for clarity. Runs and failed attempts must be whole numbers. Only coin fields accept K, M or B.";
+          "Use non-negative numbers without thousands separators. Use a decimal point for clarity. Runs and failed attempts must be whole numbers. Hours must be above zero when entered. Only coin fields accept K, M, B or T.";
         setState("negative", "CHECK THE VALUES", "Correct the highlighted values to calculate a result.");
         return;
       }
@@ -188,7 +201,7 @@
         return value !== null;
       });
 
-      if (computed.some(function (value) { return !Number.isFinite(value); })) {
+      if (totalCosts > Number.MAX_SAFE_INTEGER || computed.some(function (value) { return !Number.isFinite(value); })) {
         clearOutputs();
         setState("negative", "CHECK THE VALUES", "The calculated result is too large. Reduce the entered values.");
         return;
@@ -198,6 +211,10 @@
       outputs.net.textContent = formatCoins(net);
       outputs["per-run"].textContent = perRun === null ? "—" : formatCoins(perRun);
       outputs["per-hour"].textContent = perHour === null ? "—" : formatCoins(perHour);
+      outputs["per-hour-t"].textContent = perHour === null ? "—" : hourlyFormatter.format(perHour / multipliers.t) + "T";
+      outputs["per-hour-bags"].textContent = perHour === null ? "—" : hourlyFormatter.format(perHour / 100000000);
+      surplus.hidden = net <= 0;
+      shortfall.hidden = net >= 0;
       outputs["break-even"].textContent = formatCoins(totalCosts);
       outputs.margin.textContent = margin === null ? "—" : formatPercent(margin);
       outputs.merch.textContent = merch === null ? "—" : formatCoins(merch);
@@ -230,6 +247,7 @@
     }
 
     inputs.forEach(function (input) {
+      input.setAttribute("aria-describedby", error.id);
       input.addEventListener("input", update);
     });
     form.addEventListener("submit", function (event) {

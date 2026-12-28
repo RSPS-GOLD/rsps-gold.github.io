@@ -924,3 +924,23 @@
     scroll-behavior: auto;
   }
 }
+
+.hunter-guide .hunter-stage .stage-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+#guards {
+  scroll-margin-top: 150px;
+}
+
+#thieving-profit .btn {
+  white-space: normal;
+  text-align: center;
+}

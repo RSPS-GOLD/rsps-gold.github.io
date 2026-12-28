@@ -466,7 +466,7 @@ for (const [locale, path] of [['en', '/spawnpk-gold.html'], ['es', '/es/spawnpk-
     await expect(raids).toContainText('Warden pet');
     await expect(raids.getByRole('img', { name: 'Warden pet' })).toBeVisible();
     await expect(raids.getByRole('img', { name: 'Osmumten’s fang (or)' })).toBeVisible();
-    await expect(raids.getByRole('link', { name: 'ToA' })).toHaveAttribute('href', '/spawnpk-money-making-guide.html#raids');
+    await expect(raids.getByRole('link', { name: spanish ? /Compara las ganancias de las raids de SpawnPK/ : 'Compare SpawnPK raid profits' })).toHaveAttribute('href', '/spawnpk-money-making-guide.html#raids');
     for (const width of [320, 390, 768, 981, 1440]) {
       await page.setViewportSize({ width, height: 860 });
       await section.scrollIntoViewIfNeeded();

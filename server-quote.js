@@ -49,6 +49,18 @@
       `Introduce una cantidad positiva de hasta ${maximum}${config.unit} con un máximo de ${decimals} decimales.`);
   }
 
+  const example = find('example');
+  if (example) {
+    example.hidden = false;
+    example.addEventListener('click', () => {
+      if (amount.value.trim()) return;
+      amount.value = example.dataset.quoteExample;
+      amount.dispatchEvent(new Event('input', { bubbles: true }));
+      preview.open = !preview.hidden;
+      amount.focus();
+      amount.select();
+    });
+  }
   const touched = new Set();
   function update() {
     error.textContent = estimate.textContent = message.textContent = '';
@@ -59,6 +71,7 @@
     const bad = details.find(input => !input.value.trim() || input.value.length > 80 ||
       /[\p{Cc}\p{Cf}<>]/u.test(input.value));
     const raw = amount.value.trim();
+    if (example) example.closest('[data-example-panel]').hidden = !!raw;
     const parsed = parse(raw);
     showOrderNotation(amount, parsed);
     const suffix = form.querySelector('.quote-input span');

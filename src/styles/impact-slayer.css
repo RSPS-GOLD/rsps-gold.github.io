@@ -400,6 +400,7 @@
 
 .slayer-guide .slayer-tier-helper input,
 .slayer-guide .slayer-directory-filters input[type="search"],
+.slayer-guide .slayer-directory-filters input[type="number"],
 .slayer-guide .slayer-directory-filters select {
   min-height: 46px;
   border: 1px solid rgba(148, 163, 184, 0.3);

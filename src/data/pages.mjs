@@ -252,7 +252,7 @@ export const pages = deepFreeze([
     server: "roatPkz",
     faqPage: true,
     css: [...GUIDE_CSS, "guide-article", "roat-pkz-guides", "roat-pkz-donator-ranks"],
-    js: ["core", "roat-pkz-rank-finder"],
+    js: ["core", "order-amount", "roat-pkz-rank-finder"],
   }),
   page("roat-pkz-money-making-guide.html", {
     pathname: "/roat-pkz-money-making-guide.html",
@@ -305,7 +305,7 @@ export const pages = deepFreeze([
     server: "spawnPk",
     faqPage: true,
     css: [...GUIDE_CSS, "guide-article", "spawnpk-guides", "spawnpk-starter"],
-    js: ["core", "spawnpk-starter-checklist"],
+    js: ["core", "order-amount", "copy-buttons", "spawnpk-starter-checklist"],
   }),
   page("es/index.html", {
     pathname: "/es/",

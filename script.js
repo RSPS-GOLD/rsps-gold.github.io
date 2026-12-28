@@ -45,8 +45,10 @@
     if (sale && !sale.hidden) {
       url.hash = amount.id === "spawnpk-amount" ? "spk-sell" : "sell";
     }
-    if (/\/impact-gold\.html$/.test(url.pathname) && new URLSearchParams(location.search).get("ref") === "impact-donator") {
-      url.searchParams.set("ref", "impact-donator");
+    var ref = new URLSearchParams(location.search).get("ref");
+    if ((ref === "impact-donator" && /\/impact-gold\.html$/.test(url.pathname)) ||
+        (ref === "spawnpk-pets" && /\/spawnpk-gold\.html$/.test(url.pathname))) {
+      url.searchParams.set("ref", ref);
     }
     link.href = url.href;
   }
@@ -534,7 +536,7 @@
     }
 
     document.addEventListener("input", function (event) {
-      if (activeCopy && event.target.closest("[data-server-quote], .seller-quote, #spawnpk-amount")) clearCopyState();
+      if (activeCopy && event.target.closest("[data-server-quote], .seller-quote, #spawnpk-amount, #pet-calculator")) clearCopyState();
     });
     window.addEventListener("popstate", clearCopyState);
     // Seller quantity choices and navigation between trade sections do not fire input.
@@ -710,7 +712,7 @@
     document.addEventListener("paste", function (event) {
       var input = event.target;
       if (input.type !== "text" || !input.matches(
-        "#spawnpk-amount, #price-per-impax, #current-spent-impax, #current-total-donated, " +
+        "#spawnpk-amount, #pet-calculator input, [data-rank-budget] input, #price-per-impax, #current-spent-impax, #current-total-donated, " +
         "[data-calc], [data-roat-calc], [data-quote-amount], [data-sell-amount], #impact-profit-calculator input"
       )) return;
       var text = event.clipboardData && event.clipboardData.getData("text");
@@ -816,6 +818,7 @@
     var integerFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 0,
     });
+    var bankInput = document.getElementById("rank-bank-gp");
     var maxPricePerImpax = 100000000;
     var gpFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 9 });
     var quoteLink = commercePanel && commercePanel.querySelector('[data-action="impact-guide-to-gold"]');
@@ -831,7 +834,7 @@
       // The guide may abbreviate costs in GP or M. Shop requests always use B.
       var amount = (cost / 1e9).toFixed(9).replace(/\.?0+$/, "");
       var label = amount + "B GP";
-      commerceSummary.textContent = "Your current estimate for " + rank.name + " is " + label + ".";
+      commerceSummary.textContent = "You need another " + label + " to cover the estimated Impax cost for " + rank.name + ".";
       if (quoteLink) {
         var minimumB = Number(commercePanel.dataset.minimumB);
         var limits = JSON.parse(commercePanel.dataset.orderLimits);
@@ -912,6 +915,10 @@
       var currentSpent = /^\d+$/.test(spentText) ? Number(spentText) : NaN;
       var invalidSpent = rank.requirement !== null && spentText !== "" && !Number.isSafeInteger(currentSpent);
       var pricePerImpax = parseGpPrice(pricePerImpaxInput);
+      var balance = normalizeDecimal(bankInput.value.trim().toLowerCase());
+      var bankGp = balance === "" ? 0 : /^(?:\d+\.?\d*|\.\d+)[mb]?$/.test(balance)
+        ? Number(balance.replace("m", "e6").replace("b", "e9")) : NaN;
+      bankInput.setAttribute("aria-invalid", "false");
       setRankArtwork(rank);
       currentSpentInput.setAttribute("aria-invalid", String(invalidSpent));
       pricePerImpaxInput.setAttribute("aria-invalid", "false");
@@ -965,6 +972,12 @@
         return;
       }
 
+      if (!pricePerImpaxInput.value.trim()) {
+        setCostOutput("—");
+        setStatus("You need " + integerFormatter.format(remainingImpax) +
+          " more Spent Impax. Enter a price per Impax to estimate the GP cost.", "is-neutral");
+        return;
+      }
       if (pricePerImpax === null) {
         pricePerImpaxInput.setAttribute("aria-invalid", "true");
         setCostOutput("\u2014");
@@ -990,7 +1003,17 @@
       var fullCost = integerFormatter.format(estimatedCost) + " GP";
       var compactCost = formatGp(estimatedCost);
       setCostOutput(compactCost, fullCost);
-      showQuote(rank, estimatedCost);
+      if (!Number.isSafeInteger(bankGp)) {
+        bankInput.setAttribute("aria-invalid", "true");
+        setStatus("Enter your available GP as a whole amount, or use M or B.", "is-neutral");
+        return;
+      }
+      if (bankGp >= estimatedCost) {
+        setStatus("Your balance covers the estimated cost. You still need " +
+          integerFormatter.format(remainingImpax) + " more Spent Impax for " + rank.name + ".", "is-neutral");
+        return;
+      }
+      showQuote(rank, estimatedCost - bankGp);
       setStatus(
         "You need " +
           integerFormatter.format(remainingImpax) +
@@ -1006,6 +1029,7 @@
 
     currentSpentInput.addEventListener("input", updateCalculator);
     pricePerImpaxInput.addEventListener("input", updateCalculator);
+    bankInput.addEventListener("input", updateCalculator);
     targetRankSelect.addEventListener("change", updateCalculator);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -1034,6 +1058,15 @@
     var gpHourOutput = document.getElementById("money-gp-hour");
     var summary = document.getElementById("money-profit-summary");
     var moneyInputs = [lootInput, suppliesInput, lossesInput];
+    var targetInput = document.getElementById("money-target-price");
+    var bankInput = document.getElementById("money-bank-value");
+    var sessionSource = document.getElementById("money-session-source");
+    var ownSession = sessionSource.textContent;
+    var goal = document.getElementById("money-goal");
+    var goalStatus = document.getElementById("money-goal-status");
+    var goalLink = document.getElementById("money-goal-link");
+    var limits = JSON.parse(form.dataset.orderLimits || "{}");
+    var minimum = Number(form.dataset.minimumB);
     var powers = { k: 3, m: 6, b: 9, t: 12 };
     var fullFormatter = new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 0,
@@ -1123,6 +1156,59 @@
       summary.textContent = message;
     }
 
+    function updateGoal(gpPerHour) {
+      var target = parseImpactNumber(targetInput);
+      var bank = parseImpactNumber(bankInput);
+      var validTarget = target.empty || (Number.isSafeInteger(target.value) && target.value > 0);
+      var validBank = bank.empty || Number.isSafeInteger(bank.value);
+      targetInput.setAttribute("aria-invalid", String(!validTarget));
+      bankInput.setAttribute("aria-invalid", String(!validBank));
+      goalLink.hidden = true;
+      goalLink.removeAttribute("href");
+      goal.hidden = target.empty && bank.empty;
+      if (goal.hidden) return;
+      if (!validTarget || !validBank) {
+        goalStatus.textContent = "Enter a positive upgrade price and a balance of zero or more in whole GP.";
+        return;
+      }
+      if (target.empty || bank.empty) {
+        goalStatus.textContent = "Enter both the upgrade price and the GP you have after this session.";
+        return;
+      }
+      var gap = target.value - bank.value;
+      if (gap <= 0) {
+        goalStatus.textContent = gap === 0
+          ? "Goal reached. You can pay for the upgrade now."
+          : "Goal reached. You’ll have " + formatFullGp(-gap) + " left after the upgrade.";
+        if (gap < 0) {
+          goalLink.textContent = "Get an offer for my surplus";
+          goalLink.href = "impact-gold.html#sell";
+          goalLink.hidden = false;
+        }
+        return;
+      }
+
+      var hours = gap / gpPerHour;
+      var timing = gpPerHour == null
+        ? "Complete the session above to estimate time left."
+        : "Use a profitable session to estimate time left.";
+      if (gpPerHour > 0 && Number.isFinite(hours)) {
+        timing = (hours < 0.01 ? "Under 0.01 hours" : "About " + compactFormatter.format(hours) + (hours === 1 ? " hour" : " hours")) +
+          " left at this net rate.";
+      }
+      goalStatus.textContent = formatFullGp(gap) + " short. " + timing;
+      // The storefront accepts B. Never round a shortfall into a larger order.
+      var amount = gap / 1e9;
+      if (amount >= minimum && amount <= limits.maximum && gap % (1e9 / 10 ** limits.decimals) === 0) {
+        goalLink.textContent = "Check the price of " + amount + "B GP";
+        goalLink.href = "impact-gold.html?amount=" + amount + "#server-quote-title";
+      } else {
+        goalLink.textContent = "View Impact prices" + (amount < minimum ? " (" + minimum + "B minimum)" : "");
+        goalLink.href = "impact-gold.html#rates";
+      }
+      goalLink.hidden = false;
+    }
+
     function updateProfitCalculator() {
       var session = parseSessionMinutes();
       var moneyValues = moneyInputs.map(parseImpactNumber);
@@ -1139,6 +1225,7 @@
         clearOutput(totalCostsOutput);
         clearOutput(netProfitOutput);
         clearOutput(gpHourOutput);
+        updateGoal(null);
         setResultState(
           "negative",
           "CHECK THE VALUES",
@@ -1157,6 +1244,7 @@
         clearOutput(totalCostsOutput);
         clearOutput(netProfitOutput);
         clearOutput(gpHourOutput);
+        updateGoal(null);
         setResultState(
           "neutral",
           "READY TO CALCULATE",
@@ -1181,6 +1269,7 @@
         clearOutput(totalCostsOutput);
         clearOutput(netProfitOutput);
         clearOutput(gpHourOutput);
+        updateGoal(null);
         setResultState(
           "negative",
           "CHECK THE VALUES",
@@ -1193,6 +1282,7 @@
       setOutput(totalCostsOutput, totalCosts);
       setOutput(netProfitOutput, netProfit);
       setOutput(gpHourOutput, gpPerHour);
+      updateGoal(gpPerHour);
 
       if (netProfit > 0) {
         setResultState(
@@ -1232,11 +1322,30 @@
       }
     }
 
-    form.addEventListener("input", updateProfitCalculator);
+    document.querySelectorAll("[data-impact-session]").forEach(function (button) {
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        var session = button.dataset.impactSession.split(" ");
+        [sessionInput, lootInput, suppliesInput, lossesInput].forEach(function (input, index) {
+          input.value = session[index];
+        });
+        sessionSource.textContent = "Example · " + button.closest("article").querySelector("h3").textContent;
+        updateProfitCalculator();
+        document.getElementById("profit-calculator").scrollIntoView();
+        document.getElementById("profit-calculator-title").focus({ preventScroll: true });
+      });
+    });
+    form.addEventListener("input", function (event) {
+      if (event.target === sessionInput || moneyInputs.includes(event.target)) {
+        sessionSource.textContent = ownSession;
+      }
+      updateProfitCalculator();
+    });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
     });
     form.addEventListener("reset", function () {
+      sessionSource.textContent = ownSession;
       window.requestAnimationFrame(updateProfitCalculator);
     });
 
@@ -1327,6 +1436,7 @@
     if (!form) return;
 
     var searchInput = document.getElementById("slayer-monster-search");
+    var levelFilter = document.getElementById("slayer-directory-level");
     var riskFilter = document.getElementById("slayer-risk-filter");
     var barrageFilter = document.getElementById("slayer-barrage-filter");
     var bossFilter = document.getElementById("slayer-boss-filter");
@@ -1359,6 +1469,8 @@
 
     function updateDirectory() {
       var query = searchInput.value.trim().toLowerCase();
+      var validLevel = levelFilter.validity.valid;
+      levelFilter.setAttribute("aria-invalid", String(!validLevel));
       var tier = selectedTier();
       var risk = riskFilter.value;
       var requiresBarrage = barrageFilter.checked;
@@ -1368,7 +1480,7 @@
       rows.forEach(function (row) {
         var matchesSearch =
           !query || (row.dataset.search || "").indexOf(query) !== -1;
-        var matchesTier = tier === "all" || row.dataset.tier === tier;
+        var matchesTier = validLevel && (tier === "all" || row.dataset.tier === tier);
         var matchesRisk = risk === "all" || row.dataset.risk === risk;
         var matchesBarrage =
           !requiresBarrage || row.dataset.barrage === "true";
@@ -1386,7 +1498,7 @@
 
       tableWrap.hidden = visibleCount === 0;
       emptyState.hidden = visibleCount !== 0;
-      count.textContent =
+      count.textContent = !validLevel ? "Enter a whole Slayer level from 1 to 99." :
         visibleCount === 1
           ? "1 verified task or route entry shown."
           : visibleCount + " verified task or route entries shown.";
@@ -1398,7 +1510,16 @@
       updateDirectory();
     });
     searchInput.addEventListener("input", updateDirectory);
+    levelFilter.addEventListener("input", function () {
+      var level = levelFilter.valueAsNumber;
+      var tier = impactSlayerTaskTiers.find(function (entry) {
+        return level >= entry.min && level <= entry.max;
+      });
+      form.elements.namedItem("slayer-tier-filter").value = tier ? tier.key : "all";
+      updateDirectory();
+    });
     form.addEventListener("change", function (event) {
+      if (event.target.name === "slayer-tier-filter") levelFilter.value = "";
       if (event.target !== searchInput) updateDirectory();
     });
     form.addEventListener("reset", function () {
@@ -1933,17 +2054,20 @@
               (access === "none" && method.access !== "royal");
             var activityMatch = activity === "any" || method.category === activity;
             return stageMatch && riskMatch && attentionMatch && accessMatch && activityMatch;
-          })
-          .slice(0, 4);
+          });
 
         results.innerHTML = matches
           .map(function (method) {
+            var estimate = document.querySelector('[data-roat-estimate="' + method.id + '"]');
+            var model = estimate && estimate.querySelector(".roat-model-net");
             return (
               "<article>" +
-              '<p class="roat-method-finder__match">MATCHED ROUTE</p>' +
+              (model ? '<p class="roat-method-finder__match">WIKI MODEL</p>' :
+                '<p class="roat-method-finder__match">MATCHED ROUTE</p>') +
               "<h3>" +
               escapeText(method.name) +
               "</h3>" +
+              (model ? model.outerHTML : "") +
               "<p>" +
               escapeText(method.why) +
               "</p>" +
@@ -2061,6 +2185,10 @@
             : absolute >= 1000
               ? { value: 1000, suffix: "K" }
               : null;
+      // Keep whole-point model results exact when a two-decimal suffix would round them.
+      if (scale && Number.isInteger(absolute) && absolute % (scale.value / 100)) {
+        return sign + fullFormatter.format(absolute) + " PKP";
+      }
       return scale
         ? sign + compactFormatter.format(absolute / scale.value) + scale.suffix + " PKP"
         : sign + fullFormatter.format(Math.round(absolute)) + " PKP";
@@ -2273,6 +2401,7 @@
 
     function updateFinder() {
       var priorities = selectedPriorities();
+      finder.dataset.matchedRank = "";
       if (!priorities.length) {
         result.innerHTML =
           "<p>Select one or more priorities to compare the verified cumulative benefits.</p>";
@@ -2290,6 +2419,7 @@
       }
 
       var recommendation = ranks[matchIndex];
+      finder.dataset.matchedRank = recommendation.id;
       var alternative = ranks[matchIndex + 1];
       var output = renderRank(
         recommendation,
@@ -2323,6 +2453,7 @@
         updateFinder();
       });
     }
+    updateFinder();
     finder.querySelector("[data-guide-tool]").hidden = false;
   }
 

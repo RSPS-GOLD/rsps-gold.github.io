@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Roat PKZ Donator Ranks: Benefits &amp; Comparison</title>
-    <meta name="description" content="Compare all six Roat PKZ Donator ranks, including commands, zones, drop-rate bonuses, bank slots, Trading Post capacity and rank-specific benefits." />
+    <meta name="description" content="Compare six Roat PKZ Donator ranks, find the lowest rank with your perks and calculate how much PKP you need using your own ticket price." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://rsps-gold.com/roat-pkz-donator-ranks-guide.html" />
     <link rel="icon" href="assets/img/icons/favicon.ico" sizes="any" />
@@ -215,7 +215,7 @@
                 "name": "How are official Roat PKZ ranks or donations claimed, and can the system change?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Buy rank tickets separately through the official store and claim them using its current in-game instructions; total spend alone does not grant a higher rank. Official pages differ between ::reward and ::rewards, so verify the checkout command. Commands, values, areas and requirements can change."
+                  "text": "Buy a higher rank ticket from a player or the official store. For a store order, follow the current checkout instructions to collect it. Choose Claim on the ticket to activate the rank. Total spending alone cannot upgrade your rank."
                 }
               }
             ]
@@ -246,7 +246,7 @@
       <article>
         <header class="server-article-hero roat-rank-hero">
           <div class="shell server-article-hero__inner">
-            <div class="server-article-hero__copy"><p class="eyebrow">SIX-RANK BENEFIT GUIDE</p><h1>Roat PKZ Donator Ranks: Benefits and Comparison</h1><p class="hero__lead">Compare permanent rank benefits by the commands, capacity, PvM, PvP and Slayer improvements you will actually use.</p><p class="roat-rank-hero__principle">Choose the lowest rank that unlocks your recurring priority. A higher badge only matters when its additional benefits fit your play.</p><div class="hero__actions"><a class="btn btn--gold" href="#comparison">Compare All Ranks</a><a class="btn btn--ghost" href="#rank-finder">Find the Right Rank</a></div></div>
+            <div class="server-article-hero__copy"><p class="eyebrow">SIX-RANK BENEFIT GUIDE</p><h1>Roat PKZ Donator Ranks: Benefits and Comparison</h1><p class="hero__lead">Compare permanent rank benefits by the commands, capacity, PvM, PvP and Slayer improvements you will actually use.</p><p class="roat-rank-hero__principle">Choose your perks, then enter a ticket price to see how much PKP you still need.</p><div class="hero__actions"><a class="btn btn--gold" href="#comparison">Compare All Ranks</a><a class="btn btn--ghost" href="#rank-finder">Find a rank and its PKP cost</a></div></div>
             <div class="roat-rank-hero__icons" aria-hidden="true">
               <img src="assets/roat-pkz/donator-ranks/donator.png" alt="" width="72" height="88" />
               <img src="assets/roat-pkz/donator-ranks/super-donator.png" alt="" width="72" height="88" />
@@ -273,7 +273,7 @@
               </ol>
             </section>
 
-            <section id="rank-finder" class="roat-rank-finder" data-roat-rank-finder aria-labelledby="rank-finder-title"><p class="kicker">RANK BENEFITS</p><h2 id="rank-finder-title">Find the lowest rank that fits</h2><p><a href="#comparison">Compare ranks side by side</a> to see which rank includes all the perks you want.</p>
+            <section id="rank-finder" class="roat-rank-finder" data-roat-rank-finder aria-labelledby="rank-finder-title"><p class="kicker">RANK BENEFITS</p><h2 id="rank-finder-title">Find the lowest rank that fits</h2><p>Select the perks you want to unlock. Enter a ticket price below your match or <a href="#comparison">compare all six ranks</a>.</p>
               <div data-guide-tool hidden>
               <fieldset><legend>What do you care about most?</legend><div class="roat-rank-finder__options">
                 <label><input type="checkbox" value="basic-access" /> Basic access</label><label><input type="checkbox" value="banking" /> Banking</label><label><input type="checkbox" value="teleport" /> Teleport</label><label><input type="checkbox" value="pvm-drop" /> PvM drop rate</label>
@@ -283,6 +283,19 @@
               </div></fieldset>
               <button class="roat-rank-finder__reset" type="button" data-roat-rank-reset>Reset choices</button>
               <div class="roat-rank-finder__result" data-roat-rank-result aria-live="polite" aria-atomic="true"><p>Select one or more priorities to compare the verified cumulative benefits.</p></div>
+              <div class="roat-rank-budget" data-rank-budget hidden>
+                <h3>PKP for <span data-ticket-name></span></h3>
+                <p>Look up the ticket at <code>::tp</code>. Use the final <a href="https://wiki.roatpkz.com/Trading_post">Trading Post</a> total including the 3% buyer tax, or enter the agreed price for a direct trade.</p>
+                <div class="roat-rank-budget__fields">
+                  <label>Current rank<select id="roat-owned-rank"><option value="">No rank</option></select></label>
+                  <label>Ticket total (PKP)<input id="roat-ticket-price" type="text" inputmode="decimal" autocomplete="off" aria-describedby="roat-ticket-help" /></label>
+                  <label>PKP available<input id="roat-ticket-bank" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="roat-ticket-help" /></label>
+                </div>
+                <small id="roat-ticket-help">Use whole PKP or a unit, e.g. 7,500,000 or 7.5M. For three decimal places use a point, e.g. 7.125M. A blank balance counts as zero.</small>
+                <p class="roat-rank-budget__total" role="status" aria-atomic="true" data-ticket-total></p>
+                <a href="roat-pkz-gold.html#server-quote-title" data-ticket-quote hidden>Check the price of your missing PKP</a>
+                <p>PKP pays for the ticket. <a href="https://wiki.roatpkz.com/Donator_ranks">Claiming a higher ticket</a> unlocks the permanent rank. Donator Points buy shop items and Donation Credits pay for store purchases.</p>
+              </div>
               </div>
             </section>
 
@@ -316,9 +329,9 @@
               </tbody>
             </table></div></details></section>
 
-            <section id="obtaining-a-rank" aria-labelledby="obtaining-title"><p class="kicker">OBTAINING A RANK</p><h2 id="obtaining-title">Two distinct routes to review</h2><p>Roat PKZ sells rank tickets separately. The official store uses USD-based products with daily currency conversion; VAT and the final checkout total can vary by location. Current market values and rank-ticket equivalence are not complete enough for a responsible price calculator.</p><div class="roat-acquisition-grid">
+            <section id="obtaining-a-rank" aria-labelledby="obtaining-title"><p class="kicker">OBTAINING A RANK</p><h2 id="obtaining-title">Where to get a rank ticket</h2><p>Roat PKZ sells rank tickets separately. The official store uses USD-based products with daily currency conversion; VAT and the final checkout total can vary by location. You can also trade with a player for the exact ticket you need. Use the <a href="#rank-finder">rank finder</a> to check your PKP budget.</p><div class="roat-acquisition-grid">
               <article><h3>Official Roat PKZ store</h3><p>Direct server support. Confirm the product, current checkout total, existing rank and official reward-claim instructions before paying.</p><a class="btn btn--ghost" href="https://roatpkz.com/donate/" target="_blank" rel="noopener noreferrer" data-action="roat-donator-guide-to-official-store">View Official Roat PKZ Donation Options<span class="sr-only"> (opens in a new tab)</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></article>
-              <article><h3>Player-market gold route</h3><p>Review the separate gold page for a current quote, stock and delivery conditions. It is not an official Roat PKZ store.</p><a class="btn btn--gold" href="roat-pkz-gold.html" target="_blank" rel="noopener" data-action="roat-donator-guide-to-gold">Compare A6D9 Roat PKZ Gold Prices<span class="sr-only"> (opens in a new tab)</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></article>
+              <article><h3>Trading with other players</h3><p>Check ticket listings in game with <code>::tp</code>. The independent gold page quotes PKP only. You still need to buy and claim the ticket in game.</p><a class="btn btn--gold" href="roat-pkz-gold.html" target="_blank" rel="noopener" data-action="roat-donator-guide-to-gold">Compare A6D9 Roat PKZ Gold Prices<span class="sr-only"> (opens in a new tab)</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></article>
             </div></section>
 
             <section id="rank-details" aria-labelledby="rank-details-title"><p class="kicker">RANK DETAILS</p><h2 id="rank-details-title">What is new at each tier</h2><div class="roat-rank-card-grid">
@@ -342,7 +355,7 @@
 
             <section id="rank-recommendations" aria-labelledby="recommendations-title"><p class="kicker">EDITORIAL RECOMMENDATIONS</p><h2 id="recommendations-title">Choose by the first meaningful unlock</h2><div class="server-info-grid"><div class="server-info-card"><h3>Donator or Super</h3><p>Choose Donator for basic access. Move to Super when safe-zone banking and the first capacity jump will save time every session.</p></div><div class="server-info-card"><h3>Extreme or Legendary</h3><p>Extreme suits repeat PvM routing. Legendary suits active players who will repeatedly use its restoration and unskull commands.</p></div><div class="server-info-card"><h3>Royal</h3><p>Royal is strongest when you will combine its zones, capacity and utilities—not when only one percentage attracts you.</p></div><div class="server-info-card"><h3>Divine</h3><p>Divine fits players who will use multiple exclusive PvM, Slayer, skilling and convenience loops over time.</p></div></div><p>These are independent editorial profiles, not official value or savings claims.</p></section>
 
-            <section id="limitations" class="server-note" aria-labelledby="limitations-title"><p class="kicker">LIMITATIONS AND CONFLICTS</p><h2 id="limitations-title">What the official pages do not resolve cleanly</h2><ul class="guide-checklist"><li>The newest benefits template and older Daily Tasks page publish different skip totals; this guide uses the newer template.</li><li>Royal and Divine downgrade payout figures conflict, so no fixed payout is published here.</li><li>Divine teleport documentation conflicts between five saved teleports and an older “10 extra TP slots” statement; the current template and store agree on five saved teleports.</li><li>Official pages disagree on whether buying or spending Donation Credits affects donation totals and VIP; verify with official support.</li><li>The store is USD-based but local conversion, VAT and checkout totals vary. Player-market values, availability and rank-ticket equivalence can also change, so no under-half-price claim or calculator is shown.</li></ul></section>
+            <section id="limitations" class="server-note" aria-labelledby="limitations-title"><p class="kicker">LIMITATIONS AND CONFLICTS</p><h2 id="limitations-title">What the official pages do not resolve cleanly</h2><ul class="guide-checklist"><li>The newest benefits template and older Daily Tasks page publish different skip totals; this guide uses the newer template.</li><li>Royal and Divine downgrade payout figures conflict, so no fixed payout is published here.</li><li>Divine teleport documentation conflicts between five saved teleports and an older “10 extra TP slots” statement; the current template and store agree on five saved teleports.</li><li>Official pages disagree on whether buying or spending Donation Credits affects donation totals and VIP; verify with official support.</li><li>The store is USD-based but local conversion, VAT and checkout totals vary. The calculator uses your ticket quote and counts no resale proceeds, upgrade payouts or store credit.</li></ul></section>
 
             <section id="next-step" class="roat-starter-next-step" aria-labelledby="next-step-title"><div class="roat-starter-next-step__copy"><p class="kicker">NEXT STEP</p><h2 id="next-step-title">Build the account around your chosen unlock</h2><p>Use the progression guides to test whether the rank-gated route will matter to your actual account before committing.</p></div><div class="roat-starter-next-step__actions"><a class="btn btn--gold" href="roat-pkz-money-making-guide.html" data-action="open-roat-pkz-money-making-guide">Build Your First Bank</a><a class="btn btn--ghost" href="roat-pkz-starter-guide.html" data-action="open-roat-pkz-starter-guide">Review the Starter Guide</a></div></section>
 
@@ -359,7 +372,7 @@
         <details class="guide-faq__item"><summary><span class="guide-faq__question">Are Royal and Divine areas always safe?</span><span class="guide-faq__icon" aria-hidden="true"></span></summary><div class="guide-faq__answer"><p>No. Some Royal and Divine content is in PvP, Wilderness or singles-plus areas. Check the live area warning and protect valuable gear before entering.</p></div></details>
         <details class="guide-faq__item"><summary><span class="guide-faq__question">Are Donator ranks and VIP ranks the same system?</span><span class="guide-faq__icon" aria-hidden="true"></span></summary><div class="guide-faq__answer"><p>No. The six Donator ranks are the permanent benefit ladder covered here. VIP is a separate rolling donation-loyalty program with its own tiers and rewards.</p></div></details>
         <details class="guide-faq__item"><summary><span class="guide-faq__question">What is the difference between Donator Points, Donation Credits and PK Points?</span><span class="guide-faq__icon" aria-hidden="true"></span></summary><div class="guide-faq__answer"><p>They are separate currencies. Donator Points are used in the Donator shop, Donation Credits are tradeable store-credit items, and PK Points are the general-economy currency.</p></div></details>
-        <details class="guide-faq__item"><summary><span class="guide-faq__question">How are official Roat PKZ ranks or donations claimed, and can the system change?</span><span class="guide-faq__icon" aria-hidden="true"></span></summary><div class="guide-faq__answer"><p>Buy rank tickets separately through the official store and claim them using its current in-game instructions; total spend alone does not grant a higher rank. Official pages differ between ::reward and ::rewards, so verify the checkout command. Commands, values, areas and requirements can change.</p></div></details>
+        <details class="guide-faq__item"><summary><span class="guide-faq__question">How are official Roat PKZ ranks or donations claimed, and can the system change?</span><span class="guide-faq__icon" aria-hidden="true"></span></summary><div class="guide-faq__answer"><p>Buy a higher rank ticket from a player or the official store. For a store order, follow the current checkout instructions to collect it. Choose Claim on the ticket to activate the rank. Total spending alone cannot upgrade your rank.</p></div></details>
       </div>
     </section>
 
@@ -390,5 +403,6 @@
       ]
     </script>
     <script src="script.js?v=20260726-guide-header-1"></script>
+    <script src="roat-rank-cost.js" defer></script>
   </body>
 </html>

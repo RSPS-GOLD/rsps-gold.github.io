@@ -38,3 +38,23 @@ main .contact-section .contact-heading h2 { letter-spacing: -.025em; }
   main .section .step-card h3 { font-size: 17px; }
   main .section .section-heading { margin-bottom: 20px; }
 }
+
+.server-quote .quote-example {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 2px solid #76613e;
+}
+.server-quote .quote-example p { margin: 0; }
+.server-quote [data-quote-example] {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffda88;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.server-quote [data-quote-example]:hover { color: white; }

@@ -1,6 +1,7 @@
 // Presentation only. Rates, currency icons and destinations come from the storefront.
 export const directory = {
   impact: {
+    title: { en: 'Impact RSPS gold' },
     scene: { width: 232, height: 298, logo: 'impact-logo-192.webp 192w' },
     en: '1B GP = 1M platinum tokens',
     es: '1B de GP = 1M de fichas de platino',
@@ -11,6 +12,7 @@ export const directory = {
     es: 'PK Points en millones (M)',
   },
   spawnPk: {
+    title: { es: 'Oro de SpawnPK en T y Cash Bags' },
     scene: { width: 308, height: 231, logo: 'spawnpk-sales/spk-5cc3c74a1cf3.webp 240w' },
     en: '1T GP = 10,000 Cash Bags',
     es: '1T de GP = 10 000 Cash Bags',
@@ -24,10 +26,12 @@ export const directory = {
     es: 'Monedas de RuneX (GP)',
   },
   orion: {
+    title: { en: 'Orion RSPS gold prices' },
     en: 'GP for Wilderness Slayer',
     es: 'GP para Wilderness Slayer',
   },
   ferox: {
+    title: { en: 'Ferox RSPS gold prices' },
     en: 'GP for PvP and Galvek',
     es: 'GP para PvP y Galvek',
   },
