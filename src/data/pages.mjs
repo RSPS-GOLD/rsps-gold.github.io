@@ -18,7 +18,7 @@ export const PAGE_FAMILIES = deepFreeze({
 
 const BASE_CSS = ["base"];
 const CORE_JS = ["core"];
-const STORE_JS = [...CORE_JS, "copy-buttons", "commercial-faq"];
+const STORE_JS = [...CORE_JS, "copy-buttons"];
 const HOME_JS = [...STORE_JS, "language-switcher", "discord-profile-card"];
 const COMMERCIAL_JS = [...STORE_JS, "order-amount"];
 const FEATURED_COMMERCIAL_JS = [...COMMERCIAL_JS, "language-switcher"];

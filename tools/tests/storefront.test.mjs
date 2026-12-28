@@ -124,7 +124,7 @@ test('all public sales routes have a single, valid path to a request', async () 
         const intro = output.match(/<p class="gold-minimum">([^]*?)<\/p>/)[1];
         assert.equal(intro, minimumText(SERVERS[page.server], page.language === 'es'), page.output);
         const priced = renderPublishedRates(output, page, SERVERS, formatUsdAmount);
-        const faq = priced.match(/<div class="faq-list">\s*<details>.*?<p>(.*?)<\/p>/s)[1];
+        const faq = priced.match(/<div class="faq-list">\s*<details name="shop-faq">.*?<p>(.*?)<\/p>/s)[1];
         const entry = SERVERS[page.server].tiers[0].usd;
         const firstRate = entry.toLocaleString(page.language, { minimumFractionDigits: Number.isInteger(entry) ? 0 : 2 });
         assert.ok(faq.includes('$' + firstRate + ' '), page.output);

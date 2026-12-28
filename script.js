@@ -504,7 +504,6 @@
     reportInteraction(element.getAttribute("data-action") || "discord-profile", element);
   });
 
-  initCommercialFaq();
   initAmountPaste();
 
   function initCopyButtons() {
@@ -688,20 +687,6 @@
             resetFeedback = null;
           };
           feedbackTimer = window.setTimeout(resetFeedback, 1400);
-        });
-      });
-    });
-  }
-
-  function initCommercialFaq() {
-    document.querySelectorAll(".faq-list details").forEach(function (item) {
-      item.addEventListener("toggle", function () {
-        if (!item.open) return;
-
-        document.querySelectorAll(".faq-list details").forEach(function (other) {
-          if (other !== item) {
-            other.removeAttribute("open");
-          }
         });
       });
     });

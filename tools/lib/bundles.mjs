@@ -171,7 +171,6 @@ export function minifyJavaScript(source) {
 
 const JS_FEATURES = {
   "copy-buttons": ["initCopyButtons"],
-  "commercial-faq": ["initCommercialFaq"],
   "order-amount": ["initAmountPaste"],
   "impact-rank-calculator": ["initAmountPaste", "normalizeDecimal", "initImpactRankCalculator"],
   "impact-profit-calculator": ["initAmountPaste", "normalizeDecimal", "initImpactProfitCalculator"],
