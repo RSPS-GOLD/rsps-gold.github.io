@@ -490,6 +490,11 @@ test('homepage language choices work when browser storage is blocked', async ({p
 test('Spanish hint does not cover the header or quote controls on small screens', async ({browser, baseURL}) => {
   const page = await browser.newPage({locale:'es-ES', viewport:{width:320,height:670}, baseURL});
   try {
+    // Exercise the pre-paint branch even on a slow test worker.
+    await page.addInitScript(() => {
+      const entries = performance.getEntriesByType.bind(performance);
+      performance.getEntriesByType = type => type === 'paint' ? [] : entries(type);
+    });
     await page.goto('/impact-gold.html');
     const suggestion = page.locator('#languageSuggestion');
     await expect(suggestion).toBeVisible();
@@ -501,6 +506,37 @@ test('Spanish hint does not cover the header or quote controls on small screens'
     await suggestion.locator('a').click();
     await expect(page.locator('html')).toHaveAttribute('lang','es');
     await expect(page.locator(amount)).toHaveValue('10');
+  } finally { await page.close(); }
+});
+
+test('a delayed Spanish hint leaves painted storefronts in place', async ({browser, baseURL}) => {
+  const page = await browser.newPage({locale:'es-ES', viewport:{width:390,height:844}, baseURL, reducedMotion:'reduce'});
+  try {
+    for (const path of ['/', '/roat-pkz-gold.html', '/spawnpk-gold.html', '/impact-gold.html']) {
+      const gate = Promise.withResolvers();
+      await page.route('**/assets/build/js/*.js', async route => {
+        await gate.promise;
+        await route.continue();
+      }, {times:1});
+      await page.goto(path, {waitUntil:'commit'});
+      await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+      const main = page.locator('main');
+      const before = await main.boundingBox();
+      gate.resolve();
+      await page.waitForLoadState('load');
+      await expect(page.locator('#languageSuggestion')).toHaveCount(0);
+      expect((await main.boundingBox()).y).toBeCloseTo(before.y, 0);
+      const trigger = page.locator('.language-trigger');
+      await expect(trigger).toHaveAccessibleDescription(/disponible en español/);
+      expect(await trigger.evaluate(el => getComputedStyle(el, '::after').content)).toBe('"ES"');
+    }
+    await page.fill(amount, '10');
+    await page.locator('.language-trigger').click();
+    await page.locator('.language-option[lang="es"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator(amount)).toHaveValue('10');
+    await page.goto('/impact-gold.html');
+    await expect(page.locator('#languageSuggestion, .suggest-spanish')).toHaveCount(0);
   } finally { await page.close(); }
 });
 

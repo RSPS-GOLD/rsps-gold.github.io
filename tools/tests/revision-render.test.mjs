@@ -6,6 +6,14 @@ import {
   formatCommercialPaymentFaqQuestion, formatPublishedRate,
 } from '../../src/data/site.mjs';
 import { contentRevisionHash, renderRevisionDate } from '../lib/content-revisions.mjs';
+import { renderSupportedServersFaq } from '../lib/html-render.mjs';
+
+test('a navigation disclosure cannot absorb the content before a matching FAQ', () => {
+  const header = '<details><summary>Menu</summary></details><main><h1>Buy gold</h1>';
+  const faq = '<details><summary>Which RSPS servers are supported?</summary><p>Old</p></details>';
+  const result = renderSupportedServersFaq(header + faq + '</main>', getPageByOutput('index.html'), 'Updated');
+  assert.equal(result, header + faq.replace('Old', 'Updated') + '</main>');
+});
 
 // Keep unrelated generated sections outside main so the expected digest
 // can be calculated directly from the public words and destinations.

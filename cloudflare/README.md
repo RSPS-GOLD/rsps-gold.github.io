@@ -7,13 +7,14 @@ and preserves paths and query strings. Keep workers.dev and preview URLs off.
 
 ## Release
 
-Open a pull request to test changes without production access. Merging into
+Open a pull request to test changes without production access. New revisions
+cancel superseded pull request runs. Only main builds upload an archive. Merging into
 `main` starts the production workflow. Manual runs can publish only the
 current main commit. GitHub Pages no longer receives these releases.
 
 The quality job tests the generated files in Chromium, checks the public file
 list, removes the private build manifest and adds the Cloudflare control files.
-It passes a tar archive and its SHA-256 checksum to a separate production job.
+On main, it passes a tar archive and its SHA-256 checksum to a separate production job.
 The deploy job checks the checksum and current main commit, then uploads and
 deploys one tagged version. It never updates DNS or Worker routes.
 
@@ -26,7 +27,7 @@ Do not put credentials in this repository or its build artifact.
 For a local release check, use Node 24 from a clean checkout.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run validate
 npm run build
 npx playwright install --only-shell chromium
@@ -36,14 +37,23 @@ npm ci --prefix cloudflare --ignore-scripts
 cloudflare/node_modules/.bin/wrangler versions upload --dry-run
 ```
 
-Rebuild before repeating preparation. Keep explicit .html paths, the two
-directory rewrites and the 404 page. The release archive includes hidden
+Rebuild before repeating preparation. Keep explicit .html paths for individual
+pages. The two index.html URLs redirect to their directories, which serve the
+corresponding HTML internally. Preserve the 404 page. The release archive includes hidden
 control files so that Wrangler excludes CNAME and .nojekyll from the upload.
+
+Browsers revalidate HTML on every visit. Hashed bundles can be reused for one
+year and shared media for one day. Give a replacement image or font a new
+filename if it needs to change immediately.
 
 ## Verification and recovery
 
 Check the workflow result and the deployed commit in Cloudflare. The final
 step runs `node tools/verify-production.mjs` against the exact prepared files.
+It checks every page in the local sitemap, indexing directives, both homepages'
+and the three bilingual calculators' bundles, redirects with query strings,
+and the custom 404 response for unknown and private files. Only failed checks
+are retried. Server and request identifiers help diagnose cached DNS results.
 A failed verification flags the release for investigation. It does not roll
 back automatically. Check for stale DNS and edge caches before restoring
 a previous version.

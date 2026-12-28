@@ -1,6 +1,22 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+/assets/*.webp
+  Cache-Control: public, max-age=86400
+/assets/*.png
+  Cache-Control: public, max-age=86400
+/assets/*.svg
+  Cache-Control: public, max-age=86400
+/assets/*.ico
+  Cache-Control: public, max-age=86400
+/assets/*.gif
+  Cache-Control: public, max-age=86400
+/assets/*.woff2
+  Cache-Control: public, max-age=86400
+/assets/*.ttf
+  Cache-Control: public, max-age=86400
 /assets/build/*
   Cache-Control: public, max-age=31536000, immutable
 https://rsps-gold.rsps-gold.workers.dev/*

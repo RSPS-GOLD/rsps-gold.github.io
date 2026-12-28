@@ -76,6 +76,22 @@ test('static headers stay in place while delayed scripts load, with working menu
   }
 });
 
+test('mobile navigation still opens and closes if the script download fails', async ({ page }) => {
+  await page.route('**/assets/build/js/*.js', route => route.abort());
+  for (const path of ['/', '/es/', '/impact-gold.html', '/es/roat-pkz-gold.html', '/spawnpk-gold.html', '/guides.html']) {
+    await page.goto(path);
+    const toggle = page.locator('.site-menu-toggle');
+    const link = page.locator('.site-header .nav a').first();
+    await expect(link).toBeHidden();
+    await toggle.press('Enter');
+    await expect(link).toBeVisible();
+    await toggle.click();
+    await expect(link).toBeHidden();
+    await toggle.click();
+    await link.click({ trial: true, timeout: 3000 });
+  }
+});
+
 test('navigation and language choices remain available with JavaScript disabled', async ({browser}) => {
   const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const page = await context.newPage();
