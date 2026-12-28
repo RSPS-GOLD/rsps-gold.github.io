@@ -84,6 +84,18 @@ test('verify all local sitemap pages and unique key bundles, retry only stale or
   assert.ok(peak() > 1 && peak() <= 5);
 });
 
+test('a late edge can converge after a minute without retrying valid responses', async () => {
+  const { files, overrides, calls, waits, run } = fixture();
+  overrides.set('/spawnpk-gold.html', () => new Response(
+    waits.reduce((sum, ms) => sum + ms, 0) >= 60_000 ? files.get('/spawnpk-gold.html') : 'old',
+    { headers: html },
+  ));
+  await run();
+  assert.deepEqual(waits, [10_000, 20_000, 30_000]);
+  assert.equal(calls.get('/spawnpk-gold.html'), 4);
+  assert.equal(calls.get('/'), 1);
+});
+
 test('persistent failures identify the response source and stop after five attempts', async () => {
   const { files, overrides, calls, waits, run } = fixture();
   files.set('/another-guide.html', '<meta content="noindex" name="robots">');
@@ -116,7 +128,7 @@ test('persistent failures identify the response source and stop after five attem
     assert.match(error.message, /CNAME - response differs/);
     return true;
   });
-  assert.equal(waits.length, 4);
+  assert.deepEqual(waits, [10_000, 20_000, 30_000, 60_000]);
   assert.equal(calls.get('/roat-pkz-gold.html'), 1);
 });
 

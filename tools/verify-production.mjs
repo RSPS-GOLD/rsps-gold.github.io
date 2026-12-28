@@ -13,7 +13,9 @@ const redirects = [
 ];
 const blocked = /\b(?:noindex|none)\b/i;
 const isCLI = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-const attempts = 5;
+// Edges can briefly serve the preceding version after the Worker switches.
+// Keep the common case immediate and give late responses two minutes to converge.
+const retryDelays = [10_000, 20_000, 30_000, 60_000];
 const concurrency = 5;
 
 // Read only canonical paths from our generated sitemap. Reject encoded, relative,
@@ -126,7 +128,7 @@ async function check(request, { url, destination, expected, kind }) {
 
 export async function verifyProduction({ request = fetch, read = readFile, wait = sleep } = {}) {
   let pending = await releaseTargets(read);
-  for (let attempt = 1; attempt <= attempts; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     const failures = [];
     const queue = pending.values();
     async function worker() {
@@ -141,10 +143,11 @@ export async function verifyProduction({ request = fetch, read = readFile, wait 
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, worker));
     if (!failures.length) return;
     const report = failures.map(failure => failure.message).join('\n');
-    if (attempt === attempts) throw new Error(report);
-    if (isCLI) console.warn(report + '\nRetrying failed checks in 10 seconds.');
+    const delay = retryDelays[attempt];
+    if (!delay) throw new Error(report);
+    if (isCLI) console.warn(`${failures.length} checks pending. Retrying in ${delay / 1000} seconds.\n${failures[0].message}`);
     pending = failures.map(failure => failure.target);
-    await wait(10_000);
+    await wait(delay);
   }
 }
 
