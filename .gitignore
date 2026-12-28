@@ -20,3 +20,6 @@ pnpm-lock.yaml
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local Cloudflare development state
+.wrangler/
