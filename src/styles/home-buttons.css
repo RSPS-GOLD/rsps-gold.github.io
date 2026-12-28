@@ -1,0 +1,175 @@
+/* The home page uses the published contact bar, artwork and order controls. */
+.announcement { position: relative; }
+.announcement .copy-handle { min-width: 8.37em; gap: 6px; padding-inline: 9px; }
+.announcement .copy-handle::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  mask: url("assets/copy-icon.svg") center/contain no-repeat;
+  background: #c8d4ed;
+}
+.copy-help { padding-bottom: 12px; color: #d1dbec; font-size: 14px; text-align: center; }
+.copy-help strong { display: inline-block; color: #ffda88; padding: 5px; user-select: all; }
+:lang(es) .announcement .copy-handle { min-width: 9em; }
+.announcement .copy-handle:focus-visible, .announcement .language-trigger:focus-visible {
+  outline: 3px solid #ffda88;
+  outline-offset: 3px;
+}
+.site-header.has-mobile-menu {
+  background: rgba(7, 10, 18, 0.68);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.site-header.has-mobile-menu .header__inner { min-height: 72px; gap: 20px; }
+.site-header.has-mobile-menu .logo img { width: auto; height: 52px; }
+.site-header.has-mobile-menu .nav {
+  gap: 18px;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: normal;
+}
+@media (min-width:981px) and (max-width:1079px) {
+  .site-header.has-mobile-menu .header__inner { gap: 12px; }
+  :lang(es) .site-header.has-mobile-menu .nav { font-size: 13px; gap: 13px; }
+}
+@media (min-width:981px) {
+  :where(main, footer) :where(a[href], button, summary) { scroll-margin-top: 96px; }
+  .site-header.has-mobile-menu .nav { flex: 0 1 auto; }
+  .site-header.has-mobile-menu .nav a { padding-block: 10px; }
+}
+@media (max-width:980px) {
+  .site-header.has-mobile-menu .header__inner { min-height: 64px; gap: 8px; }
+  .site-header.has-mobile-menu .logo img { width: 120px; height: auto; }
+  .site-header.has-mobile-menu .header__inner .site-menu-toggle {
+    border-radius: 8px;
+    border-color: rgba(245, 185, 66, 0.35);
+    background: rgba(13, 20, 34, 0.96);
+  }
+  .site-header.has-mobile-menu .nav.is-open { gap: 3px; }
+  .hero--fortress .hero__actions { margin: 0; }
+}
+@media (max-width:700px) {
+  .announcement__inner { gap: 0; }
+  .announcement__inner > p { display: none; }
+  .announcement__actions { width: 100%; flex-wrap: wrap; }
+  .announcement .copy-handle { flex: 1 1 0; }
+  .announcement__actions .copy-handle, .announcement__actions .language-trigger { min-height: 44px; }
+}
+@media (scripting:none) {
+  /* The expanded menu can wrap beyond the usual sticky header height. */
+  .site-header.has-mobile-menu { position: relative; top: auto; }
+  .announcement .copy-handle { display: none; }
+  .announcement .language-noscript { display: flex; gap: 18px; }
+  .announcement .language-noscript a { padding-block: 10px; }
+  .site-header.has-mobile-menu .nav { gap: 2px 16px; }
+  .site-header.has-mobile-menu .nav a { padding-block: 8px; }
+}
+
+main .hero--fortress .hero__actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 6px 12px;
+}
+.hero--fortress .hero__actions .action-compact { display: none; }
+.hero__actions .hero-sell { grid-column: 1 / -1; justify-self: start; }
+main .hero--fortress .hero__actions .btn--discord::before { content: none; }
+main .hero--fortress .hero__actions .hero__secondary-action {
+  padding: 12px 18px;
+  gap: normal;
+  border-color: var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: normal;
+  line-height: normal;
+}
+main .hero--fortress .hero__actions .hero__secondary-action:hover {
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+main .hero--fortress .hero__actions .btn--discord {
+  letter-spacing: normal;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 19px;
+  border-color: rgba(133, 151, 255, 0.82);
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(135deg, #545feb 0%, #505ce8 52%, #3e4ed3 100%);
+  box-shadow:
+    0 8px 22px rgba(58, 78, 255, 0.3),
+    0 0 18px rgba(88, 101, 242, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+main .hero--fortress .hero__actions .btn--discord:hover {
+  border-color: rgba(166, 178, 255, 0.94);
+  background: linear-gradient(135deg, #5865f2 0%, #5662ee 52%, #4857d9 100%);
+  box-shadow:
+    0 10px 25px rgba(58, 78, 255, 0.36),
+    0 0 20px rgba(88, 101, 242, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+main .hero--fortress .hero__actions .btn--discord:active {
+  border-color: rgba(133, 151, 255, 0.74);
+  box-shadow:
+    0 5px 15px rgba(58, 78, 255, 0.25),
+    0 0 12px rgba(88, 101, 242, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform: translateY(0);
+}
+
+main .hero--fortress .hero__actions .btn--discord:focus-visible {
+  outline: 3px solid rgba(166, 178, 255, 0.95);
+  outline-offset: 3px;
+}
+
+.btn__discord-icon {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  color: #fff;
+}
+
+@media (min-width:981px) and (max-width:1090px) {
+  :lang(es) .hero--fortress .hero__actions .btn { padding-inline: 8px; font-size: 13.5px; }
+  :lang(en) .hero--fortress .hero__actions .btn { padding-inline: 15px; }
+}
+@media (max-width:700px) {
+  main .hero--fortress .hero__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero--fortress .hero__actions .action-wide { display: none; }
+  .hero--fortress .hero__actions .action-compact { display: inline; }
+  .hero--fortress .hero__actions a.action-compact { display: inline-flex; }
+  .hero__actions .btn--discord { grid-column: 1 / -1; }
+  main .hero--fortress .hero__actions :is(.hero__secondary-action, .hero-sell) {
+    grid-column: auto;
+    justify-self: stretch;
+    justify-content: center;
+    padding: 8px 2px;
+    min-height: 44px;
+    gap: 5px;
+    font-size: clamp(13px, 3.7vw, 14px);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  main .hero--fortress .hero__actions .btn { transition: none; transform: none; }
+}

@@ -13,11 +13,13 @@
     <meta property="og:description" content="Compare all nine Impact RSPS Donator ranks, their Spent Impax requirements, benefits, boss access, restrictions, and upgrade costs." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://rsps-gold.com/impact-donator-benefits-guide.html" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="RSPS Gold Hub" />
     <meta property="og:image" content="https://rsps-gold.com/assets/impact-rank-set/impact-rank-set-icons-only.png" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="1024" />
     <meta property="og:image:alt" content="Nine Impact Donator rank icons from Knight through Emperor" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Impact RSPS Donator Ranks: Requirements &amp; Benefits" />
     <meta name="twitter:description" content="Compare Impact RSPS Donator ranks, Spent Impax requirements and benefits, then estimate the GP needed for your next rank." />
     <meta name="twitter:image" content="https://rsps-gold.com/assets/impact-rank-set/impact-rank-set-icons-only.png" />
@@ -221,7 +223,7 @@
         <nav class="nav guide-header-nav" aria-label="Primary navigation">
           <a href="guides.html">All Guides</a>
           <a href="impact-guide.html" data-action="open-impact-guide">Impact</a>
-          <a href="roat-pkz-guide.html" data-action="open-roat-pkz-guide">Roat Pkz</a>
+          <a href="roat-pkz-guide.html" data-action="open-roat-pkz-guide">Roat PKZ</a>
           <a href="spawnpk-guide.html" data-action="open-spawnpk-guide">SpawnPK</a>
         </nav>
         <a class="btn btn--gold header__cta" href="index.html#servers" data-action="guide-header-gold-prices">View Gold Prices</a>
@@ -297,15 +299,15 @@
               <header class="rank-calculator__intro">
                 <p class="kicker">PLANNING TOOL</p>
                 <h2 id="rank-calculator-title">Impact Donator Rank Cost Calculator</h2>
-                <p>Estimate how much more Spent Impax you need for a target rank. Enter your current spent total, choose a rank, and add the price you pay per Impax.</p>
+                <p>Subtract your Spent Impax from the target in the <a href="#comparison">rank table</a>. Multiply the difference by the price per Impax to estimate your upgrade cost.</p>
                 <p class="rank-calculator__spent-note"><strong>Remember:</strong> Rank progression is based on Spent Impax, not the unspent Impax currently held on the account.</p>
               </header>
 
-              <div class="rank-calculator__panel">
+              <div class="rank-calculator__panel" data-guide-tool hidden>
                 <form class="rank-calculator__form" id="impax-rank-calculator" novalidate>
                   <div class="rank-calculator__field">
                     <label for="current-spent-impax">Current Spent Impax</label>
-                    <input id="current-spent-impax" name="currentSpentImpax" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 1250" aria-describedby="current-spent-help" />
+                    <input id="current-spent-impax" name="currentSpentImpax" type="text" inputmode="numeric" placeholder="e.g. 1250" aria-describedby="current-spent-help" />
                     <small id="current-spent-help">Use the Spent Impax total shown in your account Summary.</small>
                   </div>
 
@@ -334,7 +336,7 @@
                   <div class="rank-calculator__field">
                     <label for="price-per-impax">Price per Impax (GP)</label>
                     <div class="rank-calculator__money-input">
-                      <input id="price-per-impax" name="pricePerImpax" type="text" inputmode="text" value="12m" maxlength="12" autocomplete="off" spellcheck="false" pattern="[0-9]+([.][0-9]+)?[mM]?" aria-describedby="price-per-impax-help" />
+                      <input id="price-per-impax" name="pricePerImpax" type="text" inputmode="text" value="12m" autocomplete="off" spellcheck="false" aria-describedby="price-per-impax-help" />
                       <span aria-hidden="true">GP</span>
                     </div>
                     <small id="price-per-impax-help">Defaults to 12m GP. Enter a number or use “m” for millions, up to a maximum of 100m.</small>
@@ -796,7 +798,7 @@
                   <a href="https://impactmmo.wiki/w/index.php?stable=1&amp;title=Shortcuts" target="_blank" rel="noopener noreferrer">keyboard shortcuts</a>, and
                   <a href="https://impactmmo.wiki/w/index.php?stable=1&amp;title=Rules" target="_blank" rel="noopener noreferrer">Impact game rules</a>.
                 </p>
-                <p>This independent guide and any linked third-party store are not affiliated with or endorsed by Impact. Review Impact's current game rules before purchasing or trading.</p>
+                <p>This independent guide and any linked third-party store are not affiliated with or endorsed by Impact.</p>
               </div>
             </details>
 

@@ -1,0 +1,175 @@
+.money-calculator {
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  border-radius: 12px;
+  padding: clamp(20px, 4vw, 34px);
+  background:
+    radial-gradient(circle at 88% 8%, rgba(245, 185, 66, 0.07), transparent 22rem),
+    rgba(9, 14, 25, 0.9);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.2);
+}
+
+.money-calculator__heading {
+  max-width: 760px;
+}
+
+.money-calculator__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.money-calculator__form {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.money-calculator__field {
+  display: grid;
+  gap: 7px;
+}
+
+.money-calculator__field label {
+  color: #e5eaf2;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.money-calculator__field input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: rgba(4, 8, 16, 0.72);
+  font: inherit;
+}
+
+.money-calculator__field input[aria-invalid="true"] {
+  border-color: #f87171;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.28);
+}
+
+.money-calculator__field input:focus-visible,
+.money-calculator__reset:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.money-calculator__field small,
+.money-calculator__help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.money-calculator__money-input {
+  position: relative;
+}
+
+.money-calculator__money-input input {
+  padding-right: 48px;
+}
+
+.money-calculator__money-input span {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: #d6b766;
+  font-size: 11px;
+  font-weight: 900;
+  transform: translateY(-50%);
+}
+
+.money-calculator__reset {
+  width: max-content;
+  min-height: 44px;
+}
+
+.money-calculator__result {
+  align-self: stretch;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 22px;
+  background: rgba(15, 22, 37, 0.86);
+}
+
+.money-calculator__result.is-positive {
+  border-color: rgba(34, 197, 94, 0.38);
+}
+
+.money-calculator__result.is-negative {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.money-calculator__state {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+
+.money-calculator__result.is-positive .money-calculator__state {
+  color: #4ade80;
+}
+
+.money-calculator__result.is-negative .money-calculator__state {
+  color: #fca5a5;
+}
+
+.money-calculator__result h3 {
+  margin: 0 0 18px;
+}
+
+.money-calculator__result dl {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.money-calculator__result dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  padding-bottom: 10px;
+}
+
+.money-calculator__result dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.money-calculator__result dd {
+  margin: 0;
+  color: #f1d188;
+  font-size: clamp(1rem, 2.6vw, 1.35rem);
+  font-weight: 900;
+}
+
+.money-calculator__result.is-positive #money-net-profit,
+.money-calculator__result.is-positive #money-gp-hour {
+  color: #4ade80;
+}
+
+.money-calculator__result.is-negative #money-net-profit,
+.money-calculator__result.is-negative #money-gp-hour {
+  color: #fca5a5;
+}
+
+#money-profit-summary {
+  color: #c1cad8;
+  line-height: 1.65;
+}
+
+.money-calculator__disclaimer {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}

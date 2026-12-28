@@ -1,0 +1,190 @@
+/* Guide articles only. Keep the original navigation when scripts are unavailable. */
+.guide-jump { display: none; }
+
+/* Layout styles on these panels otherwise override the native hidden rule. */
+[data-guide-tool][hidden] { display: none !important; }
+
+main > article > header h1 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+main > article > header .hero__lead { color: #c3cee0; text-wrap: pretty; }
+/* Keep short windows usable even on guides with a long list of sections. */
+main .guide-toc nav {
+  max-height: none;
+  overflow: visible;
+}
+@media (min-width: 1025px) {
+  .guide-page main .guide-toc {
+    top: 96px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    scrollbar-color: #8094ae #101827;
+    scroll-padding-block: 8px;
+  }
+  main .guide-toc nav a:focus-visible { outline-offset: -3px; }
+}
+
+/* Give tablet readers the full article width and expose every contents link. */
+@media (max-width: 1024px) {
+  .guide-page main :is(.guide-layout, .spawnpk-guide-layout) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 840px;
+  }
+  .guide-page main .guide-toc {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 14px;
+  }
+  main article .guide-toc nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: auto;
+    gap: 2px 8px;
+    padding: 0;
+  }
+  main article .guide-toc nav a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-left: 0;
+    padding: 6px 4px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid rgb(164 188 215 / 16%);
+  }
+  .guide-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .guide-jump::after { content: "\2193"; }
+}
+
+/* A three-card row leaves too little space for two columns of text per card. */
+main :is(.money-pvm-grid, .money-raid-grid) dl div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+@media (min-width: 1025px) and (max-width: 1100px) {
+  .tob-phase-one-layout { grid-template-columns: minmax(0, 1fr); }
+}
+main > article > header :is(.cox-hero__links, .tob-hero__links, .toa-hero__links) a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border: 1px solid #485b78;
+  border-radius: 10px;
+  color: #edf3ff;
+  background: #17233a;
+}
+main > article > header :is(.cox-hero__links, .tob-hero__links, .toa-hero__links) a:hover {
+  border-color: #7d93b9;
+  background: #243657;
+}
+@media (min-width: 701px) {
+  .guide-page main > article > header[class] { padding-block: clamp(36px, 3.4vw, 56px); }
+  .guide-page main > article > header[class] h1 {
+    font-size: clamp(36px, 4.2vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -.03em;
+  }
+  main > article > header[class] .guide-article-hero__logo { max-height: 78px; object-fit: contain; }
+}
+@media (max-width: 700px) {
+  .guide-page main > article > header[class] h1 {
+    font-size: clamp(30px, 8.5vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -.025em;
+    margin-bottom: 14px;
+  }
+  .guide-page main > article > header[class] .hero__lead { font-size: 16px; line-height: 1.55; }
+  main > article > header[class] .hero__actions { gap: 10px; margin-top: 20px; }
+  main > article > header :is(.starter-hero__quick-links, .money-hero__quick-links) { gap: 4px 14px; }
+  main > article > header :is(.starter-hero__quick-links, .money-hero__quick-links) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 13px;
+    color: #c1d4ef;
+  }
+
+  .guide-context__inner { min-height: 46px; }
+  .guide-context__identity:has(~ .guide-jump) { display: none; }
+  .guide-jump:focus-visible,
+  .guide-toc a:focus-visible,
+  main [data-guide-scroll]:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  main .breadcrumbs { padding-block: 10px; }
+  main > article > header:not(.starter-hero, .money-hero:not(.guide-article-hero), .spawnpk-rank-hero) {
+    padding-block: 20px 26px;
+  }
+  main > article > header .eyebrow { margin-bottom: 12px; }
+  main > article > header :is(.guide-article-hero__logo, .server-article-hero__logo) {
+    max-height: 58px;
+    object-fit: contain;
+    object-position: center;
+  }
+  main > article > header .server-article-hero__logo { justify-self: center; }
+  main > article > header .guide-article-hero__logo { margin-bottom: 10px; }
+  main > article > header .server-article-hero__inner { gap: 14px; }
+
+  main article :is(.guide-layout, .spawnpk-guide-layout) { padding-top: 24px; }
+  main article .guide-toc .kicker { scroll-margin-top: 28px; }
+  main article .guide-toc nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Keep enough room for data alongside the pinned label and focused links. */
+  main article [tabindex="0"]:not(.roat-command-directory) > table tr > th:first-child:not([colspan]) {
+    width: clamp(100px, 33vw, 124px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 8px;
+  }
+  main [data-guide-scroll] {
+    container-type: inline-size;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #8094ae #101827;
+  }
+  main article [data-guide-scroll] caption {
+    position: sticky;
+    left: 0;
+    width: 100cqi;
+  }
+  main [data-guide-scroll]::before {
+    content: "\2194  Scroll sideways for more columns";
+    display: block;
+    position: sticky;
+    left: 0;
+    padding: 9px 12px;
+    background: #142238;
+    color: #c8d8eb;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  main article [tabindex][data-guide-scroll]::after,
+  main .server-table-swipe:has(+ [data-guide-scroll]) { display: none; }
+  main [data-guide-pinned] { scroll-padding-left: calc(var(--guide-label) + 8px); }
+  main article [data-guide-pinned] tr > th:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #101e30;
+    box-shadow: 1px 0 #465870, 4px 0 10px #05091055;
+  }
+  main article [data-guide-pinned] thead tr > th:first-child {
+    background: #1b2b42;
+  }
+}

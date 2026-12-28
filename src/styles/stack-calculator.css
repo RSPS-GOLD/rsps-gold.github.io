@@ -1,0 +1,212 @@
+/* Match the game's inventory labels without downloading the rest of SpawnPK's theme. */
+@font-face {
+  font-family: "Spk Inventory";
+  src: url("assets/fonts/runescape-small.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.gold-hero .gold-quote-card { align-self: start; gap: 14px; }
+.gold-calculator__title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.gold-calculator__title h2 { margin: 0; font-size: 25px; text-wrap: balance; letter-spacing: -.032em; }
+.gold-calculator__title img { width: 84px; height: auto; flex: none; }
+.gold-calculator label { margin: 0 0 8px; }
+.gold-entry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: baseline;
+  background: #0a1323;
+  border: 1px solid #65799a;
+  border-radius: 9px;
+}
+.gold-entry input {
+  appearance: auto;
+  color: #fff;
+  background: transparent;
+  min-width: 0;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.35;
+  margin: 0;
+  padding: 10px 0 10px 12px;
+  text-align: right;
+  font-weight: 650;
+  font-size: 19px;
+}
+.gold-entry label.gold-unit {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  cursor: text;
+}
+.gold-entry .gold-unit {
+  padding-right: 14px;
+  font-size: 19px;
+  color: var(--shop-gold);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.gold-unit[data-currency-only] { padding-left: .25em; }
+.gold-entry:has(.gold-unit[hidden]) input { padding-right: 14px; }
+.gold-entry:focus-within { outline: 2px solid #ffcf72; outline-offset: 2px; }
+.gold-entry input:focus-visible { outline: none; }
+.gold-entry:has([aria-invalid=true]) { border-color: #ffa39c; }
+.gold-presets { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+/* Keep the order size below the stack. Its count can differ, e.g. 5T = 50,000 bags. */
+.gold-presets button {
+  padding: 7px 2px 6px;
+  text-align: center;
+  border: 1px solid #475b7c;
+  background: #202e45;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.gold-quote-card .gold-calculator .gold-presets button:disabled { display: block; }
+.gold-presets button:hover { border-color: #90a4c5; background: #2a3d5a; }
+.gold-presets button[aria-pressed=true] { background: #3b3327; border-color: #ffcd70; color: #ffda72; }
+.gold-presets button:focus-visible { outline: 2px solid #ffcf72; outline-offset: 2px; }
+.preset-stack {
+  display: block;
+  position: relative;
+  width: 48px;
+  height: 44px;
+  margin: 0 auto 2px;
+  pointer-events: none;
+}
+.preset-stack img {
+  display: block;
+  position: relative;
+  top: 4px;
+  width: 40px;
+  height: 40px;
+  margin: auto;
+  image-rendering: pixelated;
+}
+.preset-stack::after {
+  content: attr(data-count);
+  font-size: 21px;
+}
+.gold-calculator :is(#quote-help,.gold-fee-note) { font-size: 13px; color: #b9c8df; }
+.gold-result {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #354867;
+  border-radius: 10px;
+  background: radial-gradient(ellipse 50% 110% at left center, #1a304b, transparent), #0a1324;
+  padding: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* Double the complete 32px inventory slot, including the sprite's transparent margins. */
+.gold-stack {
+  flex: 0 0 64px;
+  height: 64px;
+  position: relative;
+}
+.gold-stack img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.gold-stack span, .preset-stack::after {
+  position: absolute;
+  /* Remove the 3px of space above the ink per 16px of RuneScape Small. */
+  top: -.1875em;
+  left: 0;
+  color: #ffff00;
+  font-family: "Spk Inventory",monospace;
+  /* Match the zero's 7/16 em advance even if the game font cannot load. */
+  font-size-adjust: ch-width .4375;
+  font-weight: 400;
+  line-height: 1;
+  font-synthesis: none;
+  white-space: nowrap;
+  text-shadow: 2px 2px #000, 0 2px #000;
+}
+.gold-stack span { font-size: min(32px, calc(160px / var(--digits, 5))); }
+.gold-stack [data-stack-size=thousands], .preset-stack[data-stack-size=thousands]::after { color: #fff; }
+.gold-stack [data-stack-size=millions], .preset-stack[data-stack-size=millions]::after { color: #00ff80; }
+.gold-result [data-stack-amount], .gold-result [data-token-total] {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: #c8d8f1;
+}
+.gold-result [data-stack-price] {
+  display: block;
+  color: #ffda88;
+  font-size: 22px;
+  line-height: 1.3;
+  margin: 3px 0;
+  letter-spacing: -.02em;
+}
+.gold-quote-actions { display: flex; gap: 10px; }
+.gold-quote-actions .btn { flex: 1 1 0; margin-top: 8px; }
+.gold-hero .gold-calculator .request-preview summary { color: #cdddf8; }
+.gold-calculator .request-preview pre { background: #0c1628; }
+@media (max-width: 520px) {
+  .gold-hero .gold-quote-card { padding: 16px; }
+  .gold-calculator__title { margin-bottom: 8px; }
+  .gold-calculator__title h2 { font-size: 21px; }
+  .gold-calculator__title img { width: 60px; }
+  .gold-result { padding: 12px; margin-top: 12px; }
+  .gold-result [data-stack-price] { font-size: 19px; }
+  .gold-result [data-token-total] { font-size: 13px; }
+  .gold-shop .gold-quote-actions .btn { padding: 10px 6px; font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .gold-presets { gap: 6px; }
+  .gold-quote-actions { flex-direction: column; gap: 2px; }
+  .gold-result { padding: 10px; }
+  .gold-result [data-stack-price] { font-size: 17px; }
+}
+@media (max-width: 310px) {
+  .gold-hero .gold-quote-card { padding-inline: 12px; }
+  .gold-presets { gap: 4px; }
+  .preset-stack { max-width: 100%; }
+}
+
+.gold-calculator [data-quote-estimate] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.gold-calculator [data-stack-rate] {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #b9c8df;
+  white-space: nowrap;
+}
+.gold-calculator [data-quote-estimate] [data-stack-rate]::before { content: "·"; margin-right: 8px; }
+.gold-calculator [data-stack-price] { flex-basis: 100%; }
+.gold-calculator [data-better-tier] {
+  margin-top: 8px;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid #45746a;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #bcf4dd;
+  background: #112e2e;
+  cursor: pointer;
+}
+.gold-calculator [data-better-tier]:hover { background: #19413f; border-color: #75cfb1; }
+@media (max-width: 360px) {
+  .gold-calculator [data-quote-estimate] [data-stack-rate]::before { content: none; }
+}

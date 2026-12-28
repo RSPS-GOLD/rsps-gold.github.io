@@ -1,0 +1,418 @@
+.roat-hero {
+  --server-hero-image: url("assets/img/heroes/roatpkz-hero-bg-1600.webp");
+  --server-players: url("assets/images/roat-pkz-disrupt-544.webp");
+  --players-top: clamp(22px, 12vw - 96px, 64px);
+}
+.roat-hero .gold-layout::after { opacity: .68; }
+/* Leave room for longer translated labels and enlarged browser text. */
+@media (min-width: 981px) {
+  .roat-shop .site-header.has-mobile-menu .roat-header-nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+    min-width: 0;
+  }
+  .roat-shop .site-header.has-mobile-menu .roat-header-nav a { padding-block: 10px; min-height: 44px; }
+}
+@media (min-width: 561px) and (max-width: 700px), (min-width: 981px) and (max-width: 1100px) {
+  .roat-shop .roat-hero-actions:has(.copy-handle) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    max-width: 400px;
+    gap: 8px;
+  }
+  .roat-shop .roat-hero-actions:has(.copy-handle) .btn {
+    font-size: 14px;
+    width: auto;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 521px) and (max-height: 425px) {
+  .roat-hero .gold-result { margin-top: 6px; padding: 6px 12px; }
+  .roat-hero .gold-presets button { padding-block: 3px; }
+  .roat-hero .gold-calculator .request-preview { margin-top: 0; }
+  .roat-hero .gold-calculator .request-preview summary { padding-block: 6px; }
+  .roat-hero .gold-quote-actions .btn { margin-top: 4px; }
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+  .roat-hero .gold-calculator .gold-quote-actions .btn { padding-inline: 6px; font-size: 14px; gap: 6px; }
+  .roat-hero .gold-quote-actions .btn--discord { flex-grow: 1.32; }
+}
+/* The duel is at most 316 CSS pixels wide on desktop. */
+@media (min-width: 981px) and (min-resolution: 1.7dppx) {
+  .roat-hero { --server-players: url("assets/images/roat-pkz-disrupt.webp"); }
+}
+@media (max-width: 980px) {
+  .roat-hero {
+    --server-hero-image: url("assets/img/heroes/roatpkz-hero-bg-960.webp");
+  }
+  .roat-hero .gold-layout::before {
+    height: clamp(222px, 59vw, 268px);
+    margin-top: -42px;
+    mask-image: linear-gradient(transparent 22%, black 34%);
+  }
+}
+.roat-shop:has(.roat-hero [data-quote-controls]:disabled) :is(.copy-handle, .roat-identity .copy-btn) { visibility: hidden; }
+.roat-prices {
+  margin-top: 24px;
+  padding: 6px clamp(16px, 1.6vw, 24px) 18px;
+  border: 1px solid #394b66;
+  border-radius: 12px;
+  background: linear-gradient(125deg, #19283e, #111b2e);
+}
+.roat-market #rates .roat-prices table { margin-top: 0; }
+.roat-market #rates .roat-prices thead th { padding-block: 14px; }
+.roat-market #rates .roat-prices [data-price-example] { min-height: 58px; }
+.roat-prices + .gold-links { margin-top: 10px; }
+.roat-goals {
+  padding: 0;
+  margin: 6px 0 0;
+  list-style: none;
+}
+.roat-goals li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+}
+.roat-goals li + li { border-top: 1px solid var(--gold-line); }
+.roat-goals img {
+  width: 58px;
+  height: 58px;
+  padding: 5px;
+  border: 1px solid #746044;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 40%, #574a39, #29241f);
+  box-shadow: inset 0 2px 6px #110c0680, inset 0 -1px #b0996938;
+}
+.roat-market .roat-goals p { margin: 4px 0 0; line-height: 1.5; }
+.roat-market .gold-links a { min-height: 44px; }
+@media (max-width: 520px) {
+  .roat-prices { padding: 0; border: 0; background: none; margin-top: 10px; }
+  .roat-market #rates .roat-prices [data-price-example] { min-height: 50px; white-space: normal; gap: 6px; }
+  .roat-shop #rates [data-price-example]::after { flex-shrink: 0; }
+  .roat-shop #rates table :is(td, th):last-child { padding-left: 4px; width: 43%; }
+  .roat-goals li { align-items: start; gap: 12px; }
+  .roat-goals img { width: 46px; height: 46px; padding: 3px; }
+  .roat-market .roat-goals h3 { font-size: 18px; }
+}
+
+.roat-trade.gold-trade {
+  border-top: 0;
+  background:
+    linear-gradient(90deg, transparent, #44516a 32%, #6f6857 50%, #44516a 68%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 640px 86% at 70% 48%, #1a2e4a, transparent),
+    linear-gradient(120deg, #101c2e, #0c1525 72%);
+  padding-block: clamp(46px, 4vw, 70px);
+}
+.roat-trade .gold-pair {
+  align-items: start;
+  gap: clamp(42px, 5.8vw, 88px);
+}
+/* Mark the destination at its heading, including when a long form opens. */
+@media (forced-colors: none) {
+  .roat-trade :is(#how-to-order, #sell):focus-visible { outline: none; }
+  .roat-trade section:focus-visible h2 { position: relative; }
+  .roat-trade section:focus-visible h2::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto 3px -11px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--shop-gold);
+  }
+}
+@media (min-width: 981px) {
+  .roat-trade #how-to-order { padding-top: clamp(24px, 2.2vw, 32px); }
+}
+.roat-trade .gold-steps { margin-top: 26px; }
+.roat-trade .gold-steps a { white-space: nowrap; }
+.roat-trade .gold-pair .roat-manual { display: none; }
+.roat-shop:has(.roat-hero [data-quote-controls]:disabled) .roat-trade .roat-online { display: none; }
+.roat-shop:has(.roat-hero [data-quote-controls]:disabled) .roat-trade span.roat-manual { display: inline; }
+.roat-shop:has(.roat-hero [data-quote-controls]:disabled) .roat-trade a.roat-manual { display: inline-flex; }
+.roat-trade .gold-steps li + li { margin-top: 22px; }
+.roat-trade .gold-steps li::before {
+  border-color: #927a50;
+  color: #ffd588;
+  background: #ffd5880a;
+}
+.roat-trade .gold-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  left: 18px;
+  top: 42px;
+  bottom: -18px;
+  background: linear-gradient(#927a5080, #927a5040);
+}
+.roat-trade .gold-steps p { margin-top: 5px; line-height: 1.56; }
+.roat-trade .gold-steps strong { color: #f5f8fd; white-space: nowrap; }
+.roat-buy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin: 26px 0 0 54px;
+}
+.roat-buy-actions .btn.roat-check-price {
+  background: #ffd17a;
+  color: #231a0b;
+  border-color: #ffda95;
+  gap: 13px;
+}
+.roat-buy-actions .btn.roat-check-price:hover { background: #ffdf9d; }
+.roat-check-price span { font-size: 19px; line-height: 1; }
+.roat-buy-actions > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dee7f6;
+  font-size: 15px;
+  font-weight: 650;
+}
+.roat-buy-actions > a:last-child:hover { text-decoration: underline; text-underline-offset: 4px; }
+.roat-trade #sell {
+  padding: clamp(24px, 2.2vw, 32px);
+  border: 1px solid #3c506b;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #192a42, #111d30 85%);
+  box-shadow: 0 12px 32px #03091326;
+}
+.roat-sell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.roat-loot {
+  position: relative;
+  flex: none;
+  width: 76px;
+  height: 1px;
+}
+.roat-loot img {
+  position: absolute;
+  top: -28px;
+  right: 0;
+  width: 60px;
+  height: auto;
+  filter: drop-shadow(0 3px 3px #06080f80);
+}
+.roat-loot img + img { right: 29px; top: -23px; width: 54px; }
+.roat-trade #sell > p { line-height: 1.56; margin-top: 16px; }
+.roat-trade #sell .sale-terms { margin-top: 10px; }
+.roat-trade #sell > .rate-note { margin-top: 10px; text-align: center; }
+.roat-trade #sell > .rate-note a { color: var(--shop-gold); text-decoration: underline; text-underline-offset: 3px; }
+.roat-trade .sale-terms strong { color: #ffda93; font-weight: 650; }
+html[lang="en"] .roat-trade .sale-terms strong { white-space: nowrap; }
+.roat-trade .seller-quote {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #394c66;
+  background: none;
+  padding: 18px 0 0;
+}
+.roat-trade .seller-quote > .gold-actions .btn { flex: 1 1 auto; }
+.roat-trade .seller-quote > p:last-child { text-align: center; margin-top: 10px; }
+.roat-trade .seller-quote strong { color: #ecf3ff; }
+@media (min-width: 981px) and (max-width: 1360px) {
+  .roat-trade .gold-pair { width: min(100% - 88px, 1060px); gap: 42px; }
+}
+@media (max-width: 980px) {
+  .roat-trade.gold-trade { padding-block: 40px; }
+  .roat-trade .gold-pair { gap: clamp(24px, 4.5vw, 32px); }
+  .roat-buy-actions { margin-left: 46px; }
+  .roat-trade #sell { scroll-margin-top: 16px; }
+}
+@media (max-width: 550px) {
+  .roat-trade #sell { padding: 22px 18px; }
+  .roat-sell-head h2 { font-size: 25px; }
+  .roat-loot { width: 62px; }
+  .roat-loot img { width: 50px; top: -24px; }
+  .roat-loot img + img { width: 46px; right: 22px; top: -19px; }
+  .roat-buy-actions { margin: 22px 0 0; justify-content: center; gap: 0 14px; }
+  .roat-buy-actions .roat-check-price { flex: 1 0 100%; }
+}
+
+.roat-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 72px);
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 10px;
+}
+.roat-reasons li {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 8px 18px;
+  align-content: start;
+  padding-block: 26px;
+}
+.roat-reasons li:nth-child(n+3) { border-top: 1px solid var(--gold-line); }
+.roat-shop .roat-reasons h3 { font-size: 21px; }
+.roat-reasons code { color: var(--shop-gold); font-size: .92em; }
+.roat-shop .roat-reasons p { margin: 0; line-height: 1.58; }
+.roat-items {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse, #51688c40, transparent 72%);
+}
+.roat-items img { grid-area: 1 / 1; width: 100%; height: auto; }
+.roat-items--raid img + img { width: 70%; transform: translate(-25%, 16%); }
+.roat-items--pvp img + img { width: 92%; transform: scaleX(-1); }
+.roat-items--ranks img { width: 40%; transform: translate(-61%, -10%); }
+.roat-items--ranks img + img { width: 69%; transform: translate(22%, 13%); }
+.roat-shop .gold-decision strong { white-space: nowrap; }
+.roat-shop .gold-decision a:first-child {
+  padding-inline: 16px;
+  background: #2b2520;
+  border: 1px solid #8b744e;
+  border-radius: 8px;
+}
+.roat-shop .gold-decision a:first-child:hover { background: #403429; text-decoration: none; }
+@media (max-width: 980px) {
+  .roat-reasons { grid-template-columns: minmax(0, 1fr); margin-block: 0 8px; }
+  .roat-reasons li { padding-block: 22px; }
+  .roat-reasons li + li { border-top: 1px solid var(--gold-line); }
+}
+@media (max-width: 550px) {
+  .roat-reasons li { grid-template-columns: 54px 1fr; align-items: center; gap: 6px 14px; padding-block: 16px 20px; }
+  .roat-items { grid-row: auto; }
+  .roat-shop .roat-reasons h3 { font-size: 19px; }
+  .roat-reasons p { grid-column: 1 / -1; }
+  .roat-shop .gold-decision .gold-links { gap: 6px 16px; margin-top: 10px; }
+  .roat-shop .gold-decision a:first-child { padding-inline: 11px; }
+}
+
+.roat-contact.gold-contact {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #0b1423;
+  border-image: linear-gradient(90deg, transparent, #675543 28%, #d99855 50%, #675543 72%, transparent) 1;
+}
+/* The outskirts occupy the unused margins of wide screens. */
+@media (min-width: 1600px) {
+  .roat-contact::before, .roat-contact::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(508px, 47vw - 430px);
+    aspect-ratio: 592 / 501;
+    background: url("assets/images/roat-pkz-outskirts.webp") left / 200% auto no-repeat;
+    mask-image: linear-gradient(transparent, black 15% 81%, transparent);
+    pointer-events: none;
+    opacity: .67;
+    z-index: -1;
+  }
+  .roat-contact::before { left: min(0px, 35vw - 638px); }
+  .roat-contact::after { right: min(0px, 35vw - 638px); background-position: right; }
+}
+.roat-contact .gold-pair {
+  width: min(1248px, 100% - 40px);
+  grid-template-columns: minmax(0, 1.04fr) min(26vw, 348px) minmax(0, 1fr);
+  gap: 0;
+}
+/* Only the faded edges of the camp extend behind the two text columns. */
+.roat-camp {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  z-index: -1;
+  pointer-events: none;
+}
+.roat-camp img {
+  display: block;
+  width: min(46vw, 620px);
+  max-width: none;
+  height: auto;
+  margin-block: -52px;
+  mask-image: linear-gradient(90deg, transparent 9%, #0004 21%, black 29%);
+}
+.roat-invite > p:not(.rate-note) { max-width: 45ch; font-size: 17px; line-height: 1.55; text-wrap: balance; }
+.roat-contact.gold-contact .btn { margin-top: 0; }
+.roat-contact .contact-order details:not([open]) { flex-basis: max(202px, 13em); }
+.roat-contact .contact-estimate :is(strong, b, span) { white-space: normal; }
+.roat-contact-actions { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; margin-top: 20px; }
+.roat-contact-actions a[href="#sell"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--shop-gold);
+}
+.roat-contact-actions a[href="#sell"]:hover { text-decoration: underline; text-underline-offset: 4px; }
+.roat-contact .rate-note { margin-top: 8px; }
+.roat-identity {
+  --inset: clamp(16px, 2vw, 26px);
+  padding-inline: var(--inset);
+  border: 1px solid #536681;
+  border-top-color: #96816b;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1c2c42, #121e32 66%);
+  box-shadow: 0 16px 32px #04091166, inset 0 1px #ffcc8014;
+}
+.roat-identity > div { display: flex; align-items: center; gap: 12px; padding-block: 20px; }
+.roat-identity > div + div { flex-wrap: wrap; border-top: 1px solid #384b66; }
+.roat-identity img { width: 48px; height: 48px; border-radius: 50%; border: 1px solid #65bcd4; }
+.roat-identity span { display: block; font-size: 14px; color: #b9cbe4; margin-bottom: 3px; }
+.roat-identity div strong { font-size: 19px; font-variant-numeric: tabular-nums; user-select: all; }
+.roat-identity #contact-username { font-size: 24px; line-height: 1.1; }
+.roat-identity .btn.copy-btn { margin-left: auto; min-width: min-content; width: auto; padding: 8px 12px; font-size: 14px; min-height: 44px; background: #101c30; }
+.roat-identity #safety {
+  padding: 16px var(--inset);
+  margin: 0 calc(-1 * var(--inset));
+  border-top: 1px solid #384b66;
+  border-radius: 0 0 11px 11px;
+  background: #0c162777;
+  font-size: 15px;
+  line-height: 1.55;
+  scroll-margin-top: 225px;
+}
+.roat-identity #safety strong { color: #ffda93; }
+@media (min-width: 621px) and (max-width: 1150px) {
+  .roat-contact-actions { column-gap: 12px; }
+  .roat-contact-actions .btn--discord { width: auto; padding-inline: 12px; font-size: 14px; }
+  .roat-contact-actions a[href="#sell"] { font-size: 14px; gap: 5px; }
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+  .roat-identity { --inset: 16px; }
+  .roat-identity div strong { font-size: 16px; }
+  .roat-identity .btn.copy-btn { padding-inline: 8px; font-size: 13px; }
+}
+@media (max-width: 980px) {
+  .roat-invite > p:not(.rate-note) { font-size: 16px; max-width: none; }
+  .roat-contact .gold-pair { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr) 38%; row-gap: 28px; }
+  .roat-camp img { width: min(65vw, 430px); margin-block: 0; }
+  .roat-identity { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .roat-contact.gold-contact { padding-top: 0; }
+  .roat-contact .gold-pair { grid-template-columns: minmax(0, 1fr); width: min(460px, 100% - 32px); row-gap: 22px; }
+  .roat-camp { grid-row: 1; }
+  .roat-camp img { width: min(116vw, 444px); mask-image: none; margin-bottom: -18px; }
+  .roat-invite { text-align: center; }
+  .roat-contact-actions { justify-content: center; margin-top: 16px; }
+  .roat-contact-actions .btn { width: auto; }
+}
+@media (max-width: 440px) {
+  .roat-contact-actions .btn { flex: 1 0 100%; }
+  .roat-contact .rate-note { margin-top: 0; }
+  .roat-identity > div { gap: 8px; padding-block: 14px; }
+  .roat-identity div strong { font-size: 16px; }
+  .roat-identity img { width: 40px; height: 40px; }
+  .roat-identity .btn.copy-btn { padding-inline: 8px; font-size: 13px; }
+}
+@media (max-width: 384px) {
+  .roat-identity .btn.copy-btn { width: 44px; flex: none; font-size: 0; gap: 0; }
+}
+@media (max-width: 310px) {
+  .roat-identity { --inset: 10px; }
+  .roat-identity > div { gap: 6px; }
+  .roat-identity #contact-uid { overflow-wrap: anywhere; }
+}

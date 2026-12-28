@@ -1,0 +1,442 @@
+/* Keep Jad's feet on the ledge as the artwork scales. */
+.impact-hero {
+  --server-hero-image: url("assets/img/heroes/impact-fight-caves.webp");
+  --server-players: url("assets/images/impact-raiders.webp");
+  --player-light: .64;
+  --players-top: calc(68px - var(--hero-padding));
+  --players-height: 486px;
+}
+.impact-hero .gold-layout::before { background-position: center 47%; }
+.impact-hero .gold-layout::after { opacity: .48; }
+.gold-shop .gold-calculator .impact-quote-actions .btn { padding: 10px 6px; gap: 6px; font-size: 14px; }
+/* Keep a blocked script from presenting inert copy buttons. */
+.gold-shop:has(.impact-hero [data-quote-controls]:disabled) :is(.copy-handle, .impact-profile button) { visibility: hidden; }
+/* The party is at most 316 CSS px wide on desktop and 211 px below the mobile quote. */
+@media (max-width: 980px), (max-resolution: 1.25dppx) {
+  .impact-hero { --server-players: url("assets/images/impact-raiders-456.webp"); }
+}
+@media (max-width: 980px) {
+  .impact-hero { --server-hero-image: url("assets/img/heroes/impact-fight-caves-960.webp"); }
+}
+@media (min-width: 981px) and (max-width: 1140px) {
+  main .impact-hero .impact-hero-actions .btn { padding-inline: 11px; gap: 6px; font-size: 14px; }
+}
+@media (min-width: 981px) {
+  .impact-hero .gold-layout::after {
+    width: max(388px, 160%);
+    height: 630px;
+    background:
+      linear-gradient(90deg, #0b1321b0, #0b132127 32%, #0b132109 52%, #0b13212c 80%, #0b132156),
+      linear-gradient(0deg, #0b1321, #0b132151 25%, #0b132100 59%, #0b132142 82%, #0b1321bb),
+      var(--server-hero-image) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #0004 17%, black 30% 79%, transparent);
+  }
+}
+@media (min-width: 981px) and (max-width: 1050px) {
+  .impact-hero .gold-layout::after {
+    mask-image: linear-gradient(90deg, transparent 9%, #0003 25%, black 36% 74%, transparent);
+  }
+}
+
+/* Keep the summary just below the intro even when the quote grows.
+   On small screens the calculator and encounter remain first. */
+@media (min-width: 981px) {
+  .impact-hero .gold-layout { grid-template-rows: auto 1fr; }
+  .impact-hero .gold-quote-card { grid-row: 1 / span 2; }
+  :lang(es) .impact-hero .gold-intro h1 { font-size: min(4.8vw, 63px); }
+  .impact-server-info { grid-area: 2 / 1; }
+}
+@media (max-width: 980px) {
+  .impact-server-info { grid-area: 4 / 1; }
+}
+.impact-server-info { margin-top: 18px; }
+.impact-server-info h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #edf3fb;
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+.impact-server-info h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #465770, transparent);
+}
+.impact-server-info dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  margin: 14px 0 0;
+  line-height: 1.4;
+}
+.impact-server-info dl > div { padding-left: 14px; }
+.impact-server-info dt {
+  position: relative;
+  font-size: 15px;
+  font-weight: 650;
+  color: #e1e9f6;
+}
+.impact-server-info dt::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: .55em;
+  width: 5px;
+  height: 5px;
+  background: #eeb857;
+  transform: rotate(45deg);
+}
+.impact-server-info dd { margin: 3px 0 0; color: #b8c7dd; font-size: 14px; text-wrap: pretty; }
+@media (max-width: 340px) {
+  .impact-server-info dl { column-gap: 8px; }
+  .impact-server-info dd { font-size: 13px; }
+}
+
+.impact-supply {
+  margin-top: 22px;
+  padding-left: 16px;
+  border-left: 2px solid #c69b50;
+}
+.gold-shop .impact-supply h3 { font-size: 18px; }
+.impact-supply a { display: inline-block; }
+.gold-shop .impact-supply p { margin-top: 6px; font-size: 15px; }
+.impact-reasons h2 + p { max-width: 84ch; color: #dce5f4; font-size: 17px; }
+.impact-scenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px clamp(36px, 5vw, 64px);
+  margin-top: 18px;
+}
+.impact-scenes > div {
+  display: grid;
+  row-gap: inherit;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+.impact-scenes img {
+  display: block;
+  place-self: center;
+  max-width: none;
+  width: calc(100% + 28px);
+  height: clamp(220px, 19vw, 262px);
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse 50% 50%, black 68%, transparent);
+}
+.impact-scenes h3 + p { margin-top: 7px; }
+.impact-reasons .gold-decision {
+  margin-block: 32px 20px;
+  padding-block: 17px;
+  border-block: 1px solid var(--gold-line);
+}
+.impact-reasons .gold-decision strong { white-space: nowrap; }
+.impact-reasons .gold-decision p a { display: inline-block; }
+.impact-reasons .gold-links a { padding-inline: 10px; }
+.impact-reasons [data-buy-example] {
+  justify-content: center;
+  min-width: 134px;
+  border: 1px solid #8b744e;
+  border-radius: 8px;
+  background: #2b2520;
+}
+.impact-reasons [data-buy-example]:hover { background: #403429; text-decoration: none; }
+.impact-reasons .gold-guides-top { margin-bottom: 10px; }
+@media (max-width: 980px) {
+  .impact-scenes { grid-template-columns: 100%; gap: 16px; }
+  .impact-scenes img { height: auto; width: min(100% + 28px, 580px); }
+  .impact-reasons .gold-decision { gap: 15px 12px; margin-block: 24px 18px; }
+  .impact-reasons .gold-decision .gold-links { gap: 4px 8px; }
+  .impact-reasons .gold-links a { justify-content: center; flex: 1 0 auto; padding-inline: 6px; }
+  .impact-reasons .gold-guides-top { gap: 0 16px; }
+}
+
+/* Give the sell offer its own space so the clipboard preview can expand. */
+.gold-trade.impact-sell {
+  background: radial-gradient(ellipse at var(--vault-light, 23% 65%), #1a273b, transparent 54%) no-repeat bottom #0d1727;
+}
+.impact-sell .gold-pair {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 0 clamp(40px, 5.4vw, 80px);
+}
+.impact-sell-intro p { max-width: 56ch; font-size: 17px; }
+.impact-sell-intro strong { color: #f8faff; }
+.impact-vault {
+  display: block;
+  align-self: start;
+  width: calc(100% + 24px);
+  max-width: none;
+  height: auto;
+  margin: 20px 0 -18px -12px;
+  mask-image: radial-gradient(ellipse 51% 53%, black 58%, transparent);
+}
+.impact-offer {
+  align-self: start;
+  grid-area: 1 / 2 / 3;
+  padding: clamp(20px, 2.1vw, 30px);
+  border: 1px solid #425573;
+  border-radius: 14px;
+  background: linear-gradient(130deg, #192941, #111d30);
+}
+.impact-sell .impact-offer h3 { font-size: 24px; letter-spacing: -.025em; }
+.impact-offer .sale-terms strong { color: var(--shop-gold); }
+.impact-offer .seller-quote {
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+.impact-offer .seller-quote > .gold-actions .btn {
+  flex: 1 1 auto;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.impact-offer .seller-quote > p:last-child { text-align: center; margin-top: 11px; }
+.impact-offer .rate-note strong { color: #fff; }
+.impact-offer .gold-links {
+  justify-content: space-between;
+  gap: 0 12px;
+  border-top: 1px solid #364960;
+  padding-top: 8px;
+  margin-top: 18px;
+  margin-bottom: -10px;
+}
+.impact-offer .gold-links a { font-size: 14px; min-height: 44px; }
+.impact-offer .gold-links a::after { content: "↑"; }
+.impact-offer .gold-links a + a::after { content: "↓"; }
+@media (max-width: 980px) {
+  .impact-sell .gold-pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .impact-sell-intro p { max-width: none; font-size: 16px; }
+  .gold-trade.impact-sell { --vault-light: 50% 60%; background-size: 100% 360px; }
+  .impact-offer { grid-area: auto; margin-top: 22px; }
+  .impact-vault { width: min(100%, 520px); margin: 12px auto -18px; }
+}
+@media (max-width: 520px) {
+  .impact-offer { padding: 18px; }
+  .impact-sell .impact-offer h3 { font-size: 21px; }
+  .impact-offer .gold-links a { gap: 4px; }
+}
+@media (max-width: 380px) {
+  .impact-offer .gold-links { justify-content: center; }
+  .impact-offer .gold-links a::after { display: none; }
+}
+
+/* Separate the price example from the interactive FAQ, even with no script. */
+.impact-faq.gold-questions { background: #0e1829; }
+.impact-faq.gold-questions .gold-pair {
+  grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
+  gap: clamp(44px, 6vw, 94px);
+  align-items: start;
+}
+.impact-calc-link, .impact-sale-link, .impact-profile summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  font-size: 15px;
+  min-height: 44px;
+  color: var(--shop-gold);
+  cursor: pointer;
+}
+.impact-calc-link { margin-top: 9px; }
+.impact-calc-link:hover, .impact-sale-link:hover, .impact-profile summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.impact-faq .faq-list summary { min-height: 58px; padding: 15px 4px; }
+.impact-faq .faq-list summary::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+}
+.impact-faq .faq-list details[open] summary::after { content: ""; background-size: 100% 2px, 0 0; }
+.impact-faq .faq-list details[open] summary { color: #ffda93; }
+.impact-faq .faq-list details p { margin: -2px 32px 20px 4px; }
+.impact-faq .faq-list p a { display: inline; padding: 0; }
+.impact-contact.gold-contact {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #0b1423;
+  border-image: linear-gradient(90deg, transparent, #8b6f42 36%, #c19b57 50%, #8b6f42 64%, transparent) 1;
+}
+/* One pair of bank booths frames the scene on screens with room outside the text. */
+@media (min-width: 1610px) {
+  .impact-contact::before, .impact-contact::after {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    width: min(480px, 88vw - 1100px);
+    aspect-ratio: 16 / 15;
+    top: 50%;
+    transform: translateY(-50%);
+    background: url("assets/images/impact-bank-booths.webp") left / 200% auto no-repeat;
+    opacity: .52;
+    pointer-events: none;
+  }
+  .impact-contact::before { left: 0; }
+  .impact-contact::after { right: 0; background-position: right; }
+}
+.impact-contact .gold-pair {
+  isolation: isolate;
+  width: min(1248px, 100% - 48px);
+  grid-template-columns: minmax(0,1.02fr) min(27vw,364px) minmax(0,1fr);
+  gap: 0;
+}
+/* Keep the trade scene at its own aspect ratio when a message or ID help opens. */
+.impact-bank {
+  z-index: -1;
+  width: min(50vw,660px);
+  justify-self: center;
+  margin-block: -56px;
+  mask-image: linear-gradient(90deg,transparent 6%,#0004 20%,black 27%);
+  pointer-events: none;
+}
+.impact-bank img { display: block; width: 100%; height: auto; }
+.impact-trade-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--shop-gold);
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.impact-trade-label::after {
+  content: "";
+  width: 88px;
+  height: 1px;
+  background: linear-gradient(90deg,#d8a851,transparent);
+}
+.impact-contact .impact-invite h2 { font-size: clamp(29px, 2.5vw, 38px); }
+.impact-contact .impact-invite p { max-width: 47ch; font-size: 17px; line-height: 1.55; color: #d7e2f3; }
+.impact-contact-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: 18px;
+  margin-top: 22px;
+}
+.impact-contact.gold-contact .btn { margin-block: 0; }
+.impact-contact .impact-contact-actions .btn--discord { padding-inline: 20px; box-shadow: 0 5px 20px #454fd033, inset 0 1px #ffffff1f; }
+.impact-contact .impact-invite .impact-dm-help { grid-column: 1 / -1; margin-top: 10px; font-size: 14px; color: #c3cfe1; }
+.impact-invite strong, .impact-profile strong { color: #f7faff; }
+.impact-profile {
+  --inset: clamp(16px,1.8vw,24px);
+  position: relative;
+  padding-inline: var(--inset);
+  border: 1px solid #8e774f;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#1a2c43,#122035 60%);
+  box-shadow: 0 12px 32px #02061066, inset 0 0 0 3px #0f1b2c, inset 0 0 0 4px #be9b5233;
+}
+.impact-profile::before, .impact-profile::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, #fcd08a, transparent);
+  width: 62%;
+  height: 1px;
+}
+.impact-profile::after {
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg,#ffe095 50%,#b97924 50%);
+  box-shadow: 0 0 0 2px #172030, 0 0 0 3px #ae8544;
+}
+.impact-profile-row { display: flex; align-items: center; gap: 14px; padding: 18px 0; }
+.impact-profile-row:first-child { padding-top: 22px; }
+.impact-profile-row + .impact-profile-row { border-top: 1px solid #354762; }
+.impact-profile-row img { width: 56px; height: 56px; border-radius: 50%; border: 1px solid #67afc7; box-shadow: 0 0 0 3px #122238; }
+.impact-profile-row span { display: block; color: #bbcde2; font-size: 14px; margin-bottom: 2px; }
+.impact-profile-row strong { user-select: all; font-variant-numeric: tabular-nums; font-size: 19px; letter-spacing: .028em; }
+.impact-profile-row:first-child strong { font-size: 26px; line-height: 1.15; letter-spacing: -.015em; }
+.impact-profile-row .btn.copy-btn {
+  margin-left: auto;
+  width: auto;
+  flex: none;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #0f1d32;
+  border-color: #516d89;
+  border-radius: 8px;
+}
+.impact-id-guide {
+  position: relative;
+  padding: 16px calc(var(--inset) - 4px) 10px calc(var(--inset) + 32px);
+  margin: 0 calc(4px - var(--inset)) 4px;
+  background: #0b1628a6;
+  border-top: 1px solid #354762;
+  border-radius: 0 0 8px 8px;
+}
+.impact-id-guide svg { position: absolute; top: 17px; left: calc(var(--inset) - 4px); }
+.impact-profile .impact-id-guide p { margin-top: 0; font-size: 15px; line-height: 1.55; }
+.impact-id-guide details p { margin-bottom: 10px; }
+@media (max-width: 1210px) {
+  .impact-contact-actions { column-gap: 12px; }
+  .impact-contact .impact-contact-actions .btn--discord { padding-inline: 12px; font-size: 14px; }
+  .impact-contact-actions .impact-sale-link { font-size: 14px; gap: 5px; }
+}
+@media (min-width: 981px) and (max-width: 1160px) {
+  .impact-contact .gold-pair { grid-template-columns: minmax(0,1fr) 25vw minmax(0,1fr); }
+  .impact-bank { width: 46vw; }
+}
+@media (max-width: 980px) {
+  .impact-faq.gold-questions .gold-pair { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .impact-contact .impact-invite p { max-width: none; }
+  .impact-calc-link { margin-top: 2px; }
+  .impact-faq .faq-list summary { font-size: 16px; min-height: 54px; padding: 13px 1px; }
+  .impact-contact .gold-pair { grid-template-columns: minmax(0,1fr) 36%; row-gap: 28px; width: calc(100% - 32px); }
+  .impact-bank { width: min(67vw,460px); }
+  .impact-contact .impact-invite p { font-size: 16px; }
+  .impact-contact .impact-invite h2 { font-size: 30px; }
+  .impact-profile { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .impact-contact.gold-contact { padding-top: 0; }
+  .impact-contact .gold-pair { grid-template-columns: minmax(0,1fr); row-gap: 22px; width: min(460px, 100% - 32px); }
+  .impact-bank { grid-row: 1; width: min(102vw,435px); margin-block: -6px -27px; mask-image: none; }
+  .impact-invite { text-align: center; }
+  .impact-invite .impact-trade-label { display: none; }
+  .impact-contact-actions { justify-content: center; }
+}
+@media (max-width: 600px) {
+  .impact-contact-actions { column-gap: 14px; margin-top: 16px; }
+  .impact-contact .impact-contact-actions .btn--discord { width: auto; }
+  .impact-contact .impact-invite h2 { font-size: clamp(25px,7.6vw,28px); }
+  .impact-profile-row { padding-block: 14px; }
+  .impact-id-guide { padding-left: calc(var(--inset) + 24px); }
+  .impact-id-guide svg { width: 19px; }
+  .impact-profile .impact-id-guide p, .impact-id-guide summary { font-size: 14px; }
+}
+@media (max-width: 600px), (min-width: 981px) and (max-width: 1160px) {
+  .impact-profile-row { gap: 10px; }
+  .impact-profile-row strong { font-size: 16px; }
+  .impact-profile-row img { width: 44px; height: 44px; }
+  .impact-profile-row .btn.copy-btn { font-size: 13px; padding-inline: 8px; gap: 6px; }
+}
+@media (max-width: 384px) {
+  .impact-profile-row .btn.copy-btn { width: 44px; font-size: 0; gap: 0; }
+}
+@media (max-width: 310px) {
+  .impact-profile-row { gap: 6px; }
+  .impact-profile-row strong { font-size: 15px; letter-spacing: normal; }
+}
+@media (min-width: 981px) and (max-height: 450px) {
+  .impact-contact #safety { scroll-margin-top: 120px; }
+}
+@media (max-width: 440px) {
+  .impact-contact-actions { grid-template-columns: minmax(0,1fr); justify-items: center; }
+  .impact-contact .impact-contact-actions .btn--discord { width: 100%; }
+  .impact-contact .impact-invite .impact-dm-help { grid-row: 2; text-align: center; }
+}

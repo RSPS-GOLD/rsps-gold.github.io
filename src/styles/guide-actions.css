@@ -1,0 +1,203 @@
+/* Shared guide controls. Keep the reading action first in each section. */
+main :is(.btn, .guide-card__secondary, .rank-commerce-button, .roat-next-step__gold,
+          .roat-next-step__action, .roat-rank-finder__reset, .money-reset, .starter-reset) {
+  min-height: 48px;
+  min-width: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+main :is(.btn--gold, .rank-commerce-button--primary) {
+  color: #211704;
+  background: #ffd170;
+  border-color: #ffd170;
+  box-shadow: 0 3px 8px #070b142b;
+}
+main .rank-commerce-button--primary :is(.rank-commerce-button__icon, .rank-commerce-button__arrow),
+main .rank-commerce-button--primary:hover .rank-commerce-button__arrow {
+  color: inherit;
+}
+main .rank-commerce-button--secondary { width: 100%; grid-template-columns: 16px minmax(0, 1fr) 16px; }
+main .rank-commerce-button--secondary .rank-commerce-button__label { grid-column: 2; }
+main :is(.btn--gold, .rank-commerce-button--primary):hover {
+  background: #ffda88;
+  border-color: #ffda88;
+  color: #211704;
+  filter: none;
+}
+main :is(.btn--ghost, .guide-card__secondary, .rank-commerce-button--secondary,
+          .roat-rank-finder__reset, .money-reset, .starter-reset) {
+  border: 1px solid #485b78;
+  color: #edf3ff;
+  background: #17233a;
+  box-shadow: none;
+}
+main :is(.btn--ghost, .guide-card__secondary, .rank-commerce-button--secondary,
+          .roat-rank-finder__reset, .money-reset, .starter-reset):hover {
+  border-color: #7d93b9;
+  color: white;
+  background: #243657;
+}
+main :is(.btn, .rank-commerce-button, .guide-card__secondary):active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+main :is(a, button):focus-visible {
+  outline: 3px solid #90bdff;
+  outline-offset: 4px;
+}
+main .hero__actions { align-items: stretch; }
+main .guide-final-cta .hero__actions .btn { margin-top: 0; }
+main .breadcrumbs { padding-block: 12px; flex-wrap: wrap; row-gap: 4px; }
+main .breadcrumbs a { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* Directory and server hubs */
+main :is(.guide-hub-hero, .server-hub__hero) {
+  padding-block: clamp(32px, 4.5vw, 64px);
+  background:
+    radial-gradient(ellipse at 50% 0, #ffcd7614, transparent 68%),
+    linear-gradient(#111d31e6, #0c1525f5);
+}
+main :is(.guide-hub-hero, .server-hub__hero) h1 {
+  margin-bottom: 14px;
+  font-size: clamp(34px, 5vw, 58px);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+main :is(.guide-hub-hero, .server-hub__hero) .hero__lead {
+  color: #c3cee0;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+main :is(.guide-hub-hero, .server-hub__hero) .eyebrow { margin-bottom: 16px; }
+main .impact-library-hero h1 { margin-inline: auto; }
+main #impact-guide-library h2 { text-wrap: balance; }
+main .impact-library-hero .hero__lead a {
+  color: #ffd170;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+main .impact-library-hero .hero__lead a:hover { color: #ffedc2; }
+main .impact-library-hero .guide-article-hero__logo { height: 82px; margin-bottom: 14px; }
+main .section-heading > .kicker {
+  color: var(--server-accent-bright, #ffd170);
+  font-size: 12px;
+  letter-spacing: .13em;
+}
+main :is(#guide-directory, #impact-guide-library > section, .server-hub__library) {
+  padding-block: clamp(32px, 4.2vw, 60px);
+}
+main .guide-card__body li a { color: #ffda88; text-decoration: underline; text-underline-offset: 3px; }
+main .guide-card__actions { gap: 10px; }
+main .guide-card__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px;
+}
+main .server-guide-card__description { color: #b7c6dc; padding-bottom: 18px; }
+main .server-guide-card__footer { color: #ffda88; padding-top: 15px; font-size: 14px; }
+main .related-guide-card__content { padding-bottom: 14px; }
+main .related-guide-card__cta { font-weight: 700; font-size: 14px; }
+
+/* One direct Discord action after the guide content. */
+main .guide-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  margin-block: 24px clamp(32px, 5vw, 72px);
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid #475b80;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #19273f, #151e37 62%, #232e56);
+}
+main .guide-contact h2 {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: clamp(23px, 2.4vw, 30px);
+  line-height: 1.18;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+main .guide-contact p {
+  max-width: 64ch;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #c8d5ea;
+  text-wrap: pretty;
+}
+main .guide-contact p a { color: #ffcf78; text-decoration: underline; text-underline-offset: .2em; }
+.guide-contact__actions { display: flex; flex: none; gap: 10px; }
+main .guide-contact__actions .btn { margin: 0; }
+
+@media (max-width: 900px) {
+  main .guide-contact { flex-direction: column; align-items: flex-start; gap: 16px; }
+  main .server-hub__hero-inner { gap: 12px; text-align: center; }
+  main .server-hub__hero .hero__lead { margin-inline: auto; }
+  main .server-hub__hero .hero__actions { justify-content: center; }
+  main .server-hub__brand-panel {
+    order: -1;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  main .server-hub__brand-panel img,
+  main .impact-library-hero .guide-article-hero__logo { height: 64px; }
+}
+@media (max-width: 700px) {
+  main :is(.guide-hub-hero, .server-hub__hero) .hero__lead { font-size: 16px; }
+  main :is(.guide-hub-hero, .server-hub__hero) .hero__actions { margin-top: 20px; gap: 10px; }
+  main .section-heading { margin-bottom: 22px; }
+  main .section-heading > p:not(.kicker) { font-size: 16px; line-height: 1.55; }
+  main .guide-card__body { padding: 20px; }
+  main .guide-card__logo { min-height: 106px; }
+  main .guide-card__logo img { height: 82px; }
+  main .guide-card__body ul { margin-block: 12px 18px; }
+  main .guide-card__body li { line-height: 1.5; }
+  main .guide-contact__actions { width: 100%; }
+  main .guide-contact__actions .btn { width: auto; flex: 1 1 auto; }
+}
+@media (max-width: 560px) {
+  main .guide-contact__actions { flex-direction: column; }
+  main .server-guide-grid { gap: 12px; }
+  main .server-guide-card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+    min-height: 0;
+    padding: 16px;
+    text-align: left;
+  }
+  .server-guide-hub main .server-guide-card__icon-frame {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+  }
+  .server-guide-hub main .server-guide-card__icon-frame img { max-width: 44px; max-height: 42px; }
+  main .server-guide-card__category { align-self: end; margin-bottom: 4px; }
+  main .server-guide-card__title { margin: 0; font-size: 18px; }
+  main .server-guide-card__description,
+  main .server-guide-card__footer { grid-column: 1 / -1; }
+  main .server-guide-card__description { margin: 12px 0; max-width: none; padding: 0; line-height: 1.5; }
+  main .server-guide-card__footer { justify-content: space-between; padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main :is(.btn, .server-guide-card, .guide-card, .guide-card__logo img, .rank-commerce-button) {
+    transition: none;
+    transform: none;
+  }
+}

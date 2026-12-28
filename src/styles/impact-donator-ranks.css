@@ -1,0 +1,1130 @@
+/* Impact Donator rank guide */
+.rank-guide .announcement__inner {
+  min-height: 35px;
+  justify-content: flex-start;
+  padding-block: 0;
+  color: #9aa8bc;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.rank-guide .guide-layout {
+  grid-template-columns: minmax(210px, 230px) minmax(0, 1fr);
+  max-width: 1120px;
+}
+
+.rank-guide .guide-article > section {
+  scroll-margin-top: 150px;
+}
+
+.rank-overview {
+  padding-block: 54px;
+}
+
+.rank-overview__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+}
+
+.rank-overview__copy {
+  text-align: left;
+}
+
+.rank-overview__copy h1,
+.rank-overview__copy .hero__lead {
+  margin-inline: 0;
+}
+
+.rank-overview__copy h1 {
+  max-width: 720px;
+}
+
+.rank-overview__copy .rank-overview__brand {
+  width: 150px;
+  height: 74px;
+  margin: 0 0 16px;
+}
+
+.rank-overview__copy .hero__actions {
+  justify-content: flex-start;
+  margin-top: 24px;
+}
+
+.rank-overview__spent {
+  max-width: 690px;
+  margin-top: 18px;
+  border-left: 3px solid var(--gold);
+  padding-left: 15px;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.rank-overview__spent strong {
+  color: var(--text);
+}
+
+.rank-overview__visual {
+  margin: 0;
+  text-align: center;
+}
+
+.rank-overview__visual img {
+  display: block;
+  width: min(100%, 380px);
+  height: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.rank-overview__visual figcaption {
+  max-width: 330px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rank-callout {
+  margin-top: 22px;
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  border-radius: 10px;
+  padding: 18px 20px;
+  background: rgba(245, 185, 66, 0.08);
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rank-callout--answer {
+  margin-top: 0;
+  padding: clamp(24px, 4vw, 34px);
+  background:
+    radial-gradient(circle at 100% 0, rgba(245, 185, 66, 0.13), transparent 22rem),
+    rgba(16, 22, 36, 0.88);
+}
+
+.rank-callout--answer h2 {
+  font-size: clamp(25px, 3.2vw, 34px);
+}
+
+.rank-callout--warning {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: rgba(120, 53, 15, 0.18);
+}
+
+.rank-calculator__intro {
+  max-width: 720px;
+}
+
+.rank-calculator__spent-note {
+  margin-top: 16px !important;
+  border-left: 3px solid var(--gold);
+  padding-left: 14px;
+  color: #cbd5e1 !important;
+  font-size: 14px !important;
+}
+
+.rank-calculator__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  margin-top: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  border-radius: 12px;
+  background: rgba(11, 16, 32, 0.94);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.28);
+}
+
+.rank-calculator__commerce[hidden] {
+  display: none;
+}
+
+.rank-calculator__commerce {
+  --commerce-gold: var(--gold);
+  --commerce-gold-strong: var(--gold-hover);
+  --commerce-surface: #101827;
+  --commerce-surface-hover: #151f31;
+  --commerce-neutral: #aab6c8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-top: 14px;
+  border: 1px solid rgba(245, 185, 66, 0.24);
+  border-left: 3px solid rgba(245, 185, 66, 0.76);
+  border-radius: 10px;
+  padding: 20px 22px;
+  background: rgba(11, 16, 30, 0.88);
+}
+
+.rank-calculator__commerce-copy {
+  min-width: 0;
+}
+
+.rank-calculator__commerce .kicker {
+  margin-bottom: 5px;
+  font-size: 9px;
+}
+
+.rank-calculator__commerce h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: clamp(19px, 2.2vw, 23px);
+  line-height: 1.2;
+}
+
+.rank-calculator__commerce-copy > p:not(.kicker) {
+  margin: 0;
+}
+
+#rank-calculator-commerce-summary {
+  overflow-wrap: anywhere;
+  color: #dce4f1;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.rank-calculator__commerce-note {
+  margin-top: 3px !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.rank-calculator__commerce-actions {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 292px);
+  justify-self: end;
+}
+
+.rank-commerce-button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  border: 1px solid;
+  border-radius: 9px;
+  padding: 11px 18px;
+  color: var(--commerce-neutral);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.rank-commerce-button__label {
+  min-width: 0;
+}
+
+.rank-commerce-button__icon,
+.rank-commerce-button__arrow {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.rank-commerce-button__icon {
+  width: 19px;
+  height: 19px;
+  color: var(--commerce-gold);
+}
+
+.rank-commerce-button__arrow {
+  width: 16px;
+  height: 16px;
+  transition:
+    transform 150ms ease,
+    color 150ms ease;
+}
+
+.rank-commerce-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rank-commerce-button--primary {
+  border-color: rgba(245, 185, 66, 0.46);
+  color: #f5f7fb;
+  background:
+    linear-gradient(180deg, rgba(245, 185, 66, 0.065), rgba(255, 255, 255, 0.015)),
+    var(--commerce-surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 209, 102, 0.1),
+    0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.rank-commerce-button--primary .rank-commerce-button__arrow {
+  color: var(--commerce-gold);
+}
+
+.rank-commerce-button--primary:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 209, 102, 0.76);
+  background:
+    linear-gradient(180deg, rgba(245, 185, 66, 0.095), rgba(255, 255, 255, 0.025)),
+    var(--commerce-surface-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 209, 102, 0.14),
+    0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.rank-commerce-button--primary:hover .rank-commerce-button__arrow {
+  transform: translateX(2px);
+  color: var(--commerce-gold-strong);
+}
+
+.rank-commerce-button--primary:active {
+  transform: translateY(0);
+  background:
+    linear-gradient(180deg, rgba(245, 185, 66, 0.045), rgba(255, 255, 255, 0.01)),
+    #0d1422;
+}
+
+.rank-commerce-button--secondary {
+  width: calc(100% - 12px);
+  min-height: 46px;
+  justify-self: end;
+  border-color: rgba(148, 163, 184, 0.22);
+  padding-block: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.rank-commerce-button--secondary:hover {
+  border-color: rgba(245, 185, 66, 0.36);
+  color: #e5eaf2;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rank-commerce-button--secondary:hover .rank-commerce-button__arrow {
+  transform: translateX(2px);
+  color: var(--commerce-gold);
+}
+
+.rank-commerce-button--secondary:active {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rank-commerce-button:focus-visible {
+  outline: 3px solid var(--commerce-gold-strong);
+  outline-offset: 3px;
+}
+
+.rank-calculator__form {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: clamp(22px, 3vw, 30px);
+  background: rgba(7, 10, 18, 0.34);
+}
+
+.rank-calculator__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rank-calculator__field label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.rank-calculator__field input,
+.rank-calculator__field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid #344057;
+  border-radius: 8px;
+  padding: 11px 13px;
+  color: var(--text);
+  background: #0b1120;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  color-scheme: dark;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.rank-calculator__field input::placeholder {
+  color: #68758b;
+  opacity: 1;
+}
+
+.rank-calculator__field input:hover,
+.rank-calculator__field select:hover {
+  border-color: #52627e;
+  background: #0d1425;
+}
+
+.rank-calculator__field input:focus-visible,
+.rank-calculator__field select:focus-visible,
+.rank-calculator__reset:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.rank-calculator__field small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rank-calculator__select-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(138px, auto);
+  gap: 10px;
+  min-width: 0;
+}
+
+.rank-calculator__preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid rgba(245, 185, 66, 0.2);
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: rgba(245, 185, 66, 0.06);
+}
+
+.rank-calculator__preview img {
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.rank-calculator__preview span {
+  display: grid;
+  min-width: 0;
+}
+
+.rank-calculator__preview strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.rank-calculator__preview small {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.rank-calculator__money-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50px;
+}
+
+.rank-calculator__money-input > span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #344057;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: #141b2b;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.rank-calculator__money-input input {
+  border-radius: 8px 0 0 8px;
+}
+
+.rank-calculator__reset {
+  justify-self: start;
+  min-width: 154px;
+}
+
+.rank-calculator__result {
+  min-width: 0;
+  padding: clamp(24px, 3.5vw, 34px);
+  background:
+    radial-gradient(circle at 100% 0, rgba(245, 185, 66, 0.1), transparent 20rem),
+    rgba(16, 22, 36, 0.72);
+}
+
+.rank-calculator__result-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rank-calculator__result-icon {
+  display: grid;
+  flex: 0 0 82px;
+  width: 82px;
+  height: 82px;
+  place-items: center;
+  border: 1px solid rgba(245, 185, 66, 0.24);
+  border-radius: 11px;
+  background: rgba(7, 10, 18, 0.5);
+}
+
+.rank-calculator__result-icon img {
+  display: block;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
+}
+
+.rank-calculator__result-label {
+  margin: 0 0 2px !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.rank-calculator__result-header h3 {
+  margin: 0 0 3px;
+  font-size: 26px;
+}
+
+.rank-calculator__result-header p:last-child {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.rank-calculator__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.rank-calculator__metrics > div {
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 13px;
+  background: rgba(7, 10, 18, 0.42);
+}
+
+.rank-calculator__metrics dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.rank-calculator__metrics dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.rank-calculator__metrics .rank-calculator__cost {
+  grid-column: 1 / -1;
+  border-color: rgba(245, 185, 66, 0.25);
+  background: rgba(245, 185, 66, 0.07);
+}
+
+.rank-calculator__cost dd {
+  color: var(--gold-hover);
+  font-size: 26px;
+}
+
+.rank-calculator__progress-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rank-calculator__progress-heading strong {
+  color: var(--gold);
+}
+
+.rank-calculator__progress {
+  --rank-progress: 0%;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: #080d18;
+}
+
+.rank-calculator__progress > span {
+  display: block;
+  width: var(--rank-progress);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b87917, var(--gold-hover));
+  transition: width 220ms ease;
+}
+
+.rank-calculator__status {
+  margin-top: 18px !important;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 7px 7px 0;
+  padding: 12px 14px;
+  background: rgba(245, 185, 66, 0.075);
+  color: #d7dfec !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+.rank-calculator__status.is-complete {
+  border-left-color: var(--success);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.rank-calculator__status.is-neutral {
+  border-left-color: #64748b;
+  background: rgba(100, 116, 139, 0.08);
+}
+
+.rank-calculator__disclaimer {
+  margin-top: 16px !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+}
+
+.rank-progression {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.rank-progression a {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: rgba(16, 22, 36, 0.76);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.rank-progression a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 185, 66, 0.55);
+  background: rgba(245, 185, 66, 0.08);
+}
+
+.rank-progression img {
+  grid-row: 1 / 4;
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.rank-progression strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.rank-progression span {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rank-progression small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.rank-comparison {
+  width: 100%;
+  margin-top: 24px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(7, 10, 18, 0.5);
+  box-shadow: inset -18px 0 26px -28px rgba(245, 185, 66, 0.9);
+}
+
+.rank-comparison table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.rank-comparison--boss table {
+  min-width: 760px;
+}
+
+.rank-comparison caption {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.rank-comparison th,
+.rank-comparison td {
+  padding: 13px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rank-comparison thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #141b2b;
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rank-comparison tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.rank-comparison tbody tr:hover {
+  background: rgba(245, 185, 66, 0.055);
+}
+
+.rank-comparison tbody tr:last-child th,
+.rank-comparison tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rank-comparison tbody th {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.rank-comparison tbody th a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rank-table-note {
+  margin-top: 12px !important;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.rank-editorial-note {
+  margin: 0 0 24px !important;
+  border-left: 2px solid var(--border);
+  padding-left: 14px;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+}
+
+.rank-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rank-card {
+  min-width: 0;
+  scroll-margin-top: 150px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 20px;
+  background:
+    linear-gradient(180deg, rgba(245, 185, 66, 0.045), transparent 7rem),
+    rgba(16, 22, 36, 0.82);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.rank-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.rank-card__icon {
+  display: block;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.3));
+}
+
+.rank-card__header h3 {
+  margin: 1px 0 3px;
+  font-size: 22px;
+}
+
+.rank-card__step {
+  margin: 0 !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+}
+
+.rank-card__requirement {
+  margin: 0 !important;
+  color: var(--gold) !important;
+  font-size: 12px !important;
+  font-weight: 900;
+}
+
+.rank-card > p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.rank-card__fit {
+  margin-top: 14px !important;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.rank-card__changes {
+  margin-top: 16px;
+  border-radius: 8px;
+  padding: 13px 14px;
+  background: rgba(245, 185, 66, 0.07);
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rank-card details {
+  margin-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+
+.rank-card summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.rank-card details ul {
+  margin: 12px 0 0;
+  padding-left: 19px;
+}
+
+.rank-card details li {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rank-card kbd,
+.rank-benefit-grid kbd {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: rgba(7, 10, 18, 0.7);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86em;
+}
+
+.rank-benefit-grid,
+.rank-profile-grid,
+.rank-mistake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.rank-benefit-grid section,
+.rank-profile-grid section,
+.rank-mistake-grid section,
+.rank-pet-grid section {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 19px;
+  background: rgba(16, 22, 36, 0.7);
+}
+
+.rank-benefit-grid p,
+.rank-profile-grid p,
+.rank-mistake-grid p,
+.rank-pet-grid p,
+.rank-pet-grid li {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.rank-pet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.rank-pet-grid ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.rank-decision-list {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank-decision;
+}
+
+.rank-decision-list li {
+  display: grid;
+  grid-template-columns: 34px minmax(150px, 0.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 13px 15px;
+  background: rgba(255, 255, 255, 0.025);
+  counter-increment: rank-decision;
+}
+
+.rank-decision-list li::before {
+  content: counter(rank-decision);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(245, 185, 66, 0.14);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.rank-decision-list span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.rank-guide :is(a, summary):focus-visible,
+.rank-comparison:focus-visible {
+  outline: 3px solid var(--gold-hover);
+  outline-offset: 3px;
+}
+
+.rank-guide .guide-sources-compact summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--gold-hover);
+}
+
+@media (max-width: 980px) {
+  .rank-guide .guide-layout {
+    grid-template-columns: 1fr;
+    max-width: 800px;
+  }
+
+  .rank-overview__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 0.55fr);
+  }
+
+  .rank-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rank-calculator__panel {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .rank-calculator__select-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .rank-overview {
+    padding-block: 42px;
+  }
+
+  .rank-overview__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-overview__copy {
+    text-align: center;
+  }
+
+  .rank-overview__copy .rank-overview__brand {
+    margin-inline: auto;
+  }
+
+  .rank-overview__copy .hero__actions {
+    justify-content: center;
+  }
+
+  .rank-overview__spent {
+    text-align: left;
+  }
+
+  .rank-overview__visual {
+    width: min(100%, 330px);
+    margin-inline: auto;
+  }
+
+  .rank-progression {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rank-calculator__panel {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-calculator__commerce {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .rank-calculator__commerce-actions {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .rank-commerce-button--secondary {
+    width: 100%;
+  }
+
+  .rank-calculator__form {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .rank-calculator__select-row {
+    grid-template-columns: minmax(0, 1fr) minmax(138px, auto);
+  }
+
+  .rank-card-grid,
+  .rank-benefit-grid,
+  .rank-profile-grid,
+  .rank-mistake-grid,
+  .rank-pet-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-decision-list li {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .rank-decision-list li span {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .rank-guide .announcement {
+    position: relative;
+  }
+
+  .rank-guide .announcement__inner {
+    min-height: 35px;
+    padding-block: 5px;
+    font-size: 11px;
+  }
+
+}
+
+@media (max-width: 460px) {
+  .rank-calculator__select-row,
+  .rank-calculator__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-calculator__metrics .rank-calculator__cost {
+    grid-column: auto;
+  }
+
+  .rank-calculator__reset {
+    width: 100%;
+  }
+
+  .rank-calculator__result-header {
+    align-items: flex-start;
+  }
+
+  .rank-progression {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-card {
+    padding: 18px 16px;
+  }
+
+  .rank-comparison::after {
+    content: "Swipe to compare \2192";
+    position: sticky;
+    left: 0;
+    display: block;
+    width: max-content;
+    padding: 8px 12px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-progression a,
+  .rank-calculator__progress > span,
+  .rank-commerce-button,
+  .rank-commerce-button__arrow {
+    transition: none;
+  }
+
+  .rank-commerce-button:hover,
+  .rank-commerce-button:active,
+  .rank-commerce-button:hover .rank-commerce-button__arrow {
+    transform: none;
+  }
+}

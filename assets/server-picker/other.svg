@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="74" viewBox="0 0 120 74">
+  <title>Other RSPS</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff2b0"/>
+      <stop offset=".34" stop-color="#f8cc65"/>
+      <stop offset=".54" stop-color="#dc8d2c"/>
+      <stop offset=".78" stop-color="#ffda69"/>
+      <stop offset="1" stop-color="#b46924"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".1" y2="1">
+      <stop stop-color="#fff6d5"/>
+      <stop offset=".6" stop-color="#c9ddeb"/>
+      <stop offset="1" stop-color="#91afc7"/>
+    </linearGradient>
+    <g id="name" fill-rule="evenodd" transform="translate(12 2) scale(1.05 1)">
+      <path transform="translate(0)" d="M0 9Q0 0 8 0Q16 0 16 9Q16 18 8 18Q0 18 0 9ZM4 9Q4 15 8 15Q12 15 12 9Q12 3 8 3Q4 3 4 9Z"/>
+      <path transform="translate(19)" d="M0 0H15V5L13 3H9.5V18H5.5V3H2L0 5Z"/>
+      <path transform="translate(38)" d="M0 0H4V7H11V0H15V18H11V10H4V18H0Z"/>
+      <path transform="translate(57)" d="M0 0H13V3H4V7H11V10H4V15H13V18H0Z"/>
+      <path transform="translate(76)" d="M0 0H8Q15 0 15 5.5Q15 9 11 10.5L16 18H11L7 11H4V18H0ZM4 3V8H8Q11 8 11 5.5T8 3Z"/>
+    </g>
+    <path id="letters" fill-rule="evenodd" d="
+      M3 24H21Q33 24 33 34Q33 41 25 44L33 54L40 60L29 59L16 44V41H18Q25 41 25 34Q25 28 19 28H15V56L19 59L3 64L7 57V28Z
+      M58 34L53 29Q50 27 46 28Q38 30 46 35L54 39Q61 42 59 50Q57 59 44 58L35 56L34 46L40 52Q43 54 48 53Q56 51 48 46L40 42Q33 39 35 31Q38 22 50 23L55 24L58 22Z
+      M61 24H78Q91 24 91 35Q90 46 77 46H73V53L78 58L61 57L65 53V28Z
+      M73 28V42H76Q83 42 83 35Q83 28 76 28Z
+      M115 35L109 29Q106 27 102 28Q95 30 102 35L111 40Q119 45 116 54Q113 63 101 60L93 58L90 47L97 53Q100 56 105 55Q113 53 104 47L96 42Q89 37 92 31Q95 22 107 23L112 24L115 22Z"/>
+  </defs>
+  <path fill="#d09745" d="M0 7L9 10V14H6ZM120 7L111 10V14H114Z"/>
+  <use href="#name" fill="url(#steel)" stroke="#040915" stroke-width="2" paint-order="stroke"/>
+  <g transform="translate(3 3) scale(.95 .93)">
+    <use href="#letters" fill="#432110" stroke="#070a10" stroke-width="6" stroke-linejoin="round" transform="translate(0 2)"/>
+    <use href="#letters" fill="url(#gold)" stroke="#713913" stroke-width="2.3" stroke-linejoin="round" paint-order="stroke"/>
+    <path fill="#a96024" d="M10 29L15 28V56L12 58ZM24 34Q24 40 18 41H16L20 44Q28 41 24 34ZM39 34Q39 39 46 41L52 46Q50 42 40 35ZM69 28H73V53L70 55ZM96 34Q96 39 103 42L110 47Q107 41 97 35Z"/>
+    <path fill="#ffefa2" d="M7 28L10 30L7 56ZM65 28L68 30L65 53ZM35 46L40 52L44 54L39 54ZM91 48L96 53L103 56L94 55Z"/>
+    <path fill="#fff3b9" d="M4 24H20L8 26ZM38 29Q42 22 53 24L45 25ZM62 24H78L66 26ZM94 29Q97 23 109 24L101 25Z"/>
+  </g>
+  <path fill="#955928" d="M12 66L49 61H71L108 66L71 66L60 73L49 66Z"/>
+  <path fill="#f3c469" d="M12 66L48 61H54L49 64ZM66 61H72L108 66L71 64Z"/>
+  <path fill="#9be5ff" d="M52 64L60 60L68 64L60 71Z"/>
+  <path fill="#377eac" d="M60 60L68 64L60 71Z"/>
+</svg>

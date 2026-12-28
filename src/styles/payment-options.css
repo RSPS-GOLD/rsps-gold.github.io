@@ -1,0 +1,92 @@
+/* Only the two homepages use this payment comparison. */
+.payment-options {
+  padding-block: 58px;
+  border-block: 1px solid #26354b;
+  background: #0b1321;
+}
+
+.payment-options h2 {
+  font-size: clamp(30px, 3.6vw, 40px);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.payment-intro {
+  margin: 12px 0 0;
+  color: #c3d0e4;
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.payment-list {
+  margin-top: 28px;
+  border-block: 1px solid #324258;
+}
+
+.payment-option {
+  display: grid;
+  grid-template-columns: minmax(264px, 33%) 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 12px clamp(28px, 4vw, 72px);
+  padding-block: 25px;
+}
+
+.payment-option + .payment-option { border-top: 1px solid #28384e; }
+
+.payment-option h3 {
+  font-size: clamp(19px, 1.6vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+
+.payment-marks {
+  display: flex;
+  align-self: start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.payment-marks img {
+  display: block;
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.payment-marks--cards { gap: 14px; }
+.payment-marks--cards img { height: 28px; }
+.payment-marks--cards .payment-eldorado { height: 32px; }
+.payment-marks--cards img[src$="visa-reversed.svg"] { height: 39px; }
+.payment-marks--gold img { height: 44px; }
+
+.payment-copy {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  color: #c4d1e5;
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.payment-copy p { margin: 0; }
+.payment-copy p + p { margin-top: 4px; }
+.payment-copy a {
+  display: inline-block;
+  padding-block: 8px;
+  margin-bottom: -8px;
+  color: #ffd383;
+  font-weight: 600;
+  text-underline-offset: .2em;
+}
+.payment-copy a:hover, .payment-copy a:focus-visible { text-decoration: underline; }
+
+@media (max-width: 719px) {
+  .payment-options { padding-block: 36px; }
+  .payment-list { margin-top: 22px; }
+  .payment-option { grid-template-columns: 1fr; grid-template-rows: auto; gap: 10px; padding-block: 20px; }
+  .payment-copy { grid-area: auto; }
+  .payment-marks--gold img { height: 38px; }
+}

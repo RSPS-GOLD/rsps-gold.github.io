@@ -1,3 +1,5 @@
+import { inventoryStack } from "./stack-quote.mjs";
+import { ORDER_LIMITS } from "../../src/data/site.mjs";
 import {
   extractVisibleFaqs,
   parseAttributes,
@@ -136,13 +138,9 @@ function replaceReputationText(html, key, value) {
     `(<([a-z][\\w:-]*)\\b(?=[^>]*\\bdata-reputation-text=["']${escapedKey}["'])[^>]*>)[\\s\\S]*?(<\\/\\2>)`,
     "gi",
   );
-  let matches = 0;
-  const rendered = html.replace(pattern, (match, opening, tagName, closing) => {
-    matches += 1;
-    const configured = setTagAttribute(opening, "data-reputation-value", value);
-    return `${configured}${escapeHtmlText(value)}${closing}`;
-  });
-  return { html: rendered, matches };
+  return html.replace(pattern, (match, opening, tagName, closing) =>
+    opening + escapeHtmlText(value) + closing
+  );
 }
 
 export function renderReputation(html, page, reputation, textByLanguage) {
@@ -151,13 +149,13 @@ export function renderReputation(html, page, reputation, textByLanguage) {
   let rendered = html;
 
   for (const [key, value] of Object.entries(text)) {
-    rendered = replaceReputationText(rendered, key, value).html;
+    rendered = replaceReputationText(rendered, key, value);
   }
   rendered = rendered.replace(/<a\b[^>]*\bdata-reputation-link=["'][^"']+["'][^>]*>/gi, (tag) => {
     const key = parseAttributes(tag)["data-reputation-link"];
     const profileUrl = reputation?.[key]?.profileUrl;
     return profileUrl
-      ? setTagAttribute(tag, "data-reputation-profile-url", profileUrl)
+      ? setTagAttribute(setTagAttribute(tag, "href", profileUrl), "target", "_blank")
       : tag;
   });
   return rendered;
@@ -316,28 +314,6 @@ export function renderCanonicalAndLanguages(html, page, context) {
   return { html: rendered, canonical, previousCanonical };
 }
 
-function replaceElementContentById(html, tagName, id, value) {
-  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(
-    `(<${tagName}\\b(?=[^>]*\\bid=["']${escapedId}["'])[^>]*>)[\\s\\S]*?(<\\/${tagName}>)`,
-    "i",
-  );
-  return html.replace(pattern, `$1${value}$2`);
-}
-
-function replaceElementContentByClass(html, tagName, className, value, occurrence = 0) {
-  const escapedClass = className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(
-    `(<${tagName}\\b(?=[^>]*\\bclass=["'][^"']*\\b${escapedClass}\\b[^"']*["'])[^>]*>)[\\s\\S]*?(<\\/${tagName}>)`,
-    "gi",
-  );
-  let index = 0;
-  return html.replace(pattern, (match, opening, closing) => {
-    if (index++ !== occurrence) return match;
-    return `${opening}${value}${closing}`;
-  });
-}
-
 function replaceFaqItem(html, question, answer, matcher) {
   return html.replace(
     /<details\b([^>]*)>\s*<summary\b([^>]*)>([\s\S]*?)<\/summary>\s*<p\b([^>]*)>([\s\S]*?)<\/p>\s*<\/details>/gi,
@@ -354,57 +330,18 @@ export function renderPaymentPolicy(html, page, paymentPolicy, helpers = {}) {
   if (!localized) return html;
   let rendered = html;
 
-  // Authored payment summaries reuse the same policy as the homepage.
-  rendered = rendered.replace(/(<p\b[^>]*data-payment-copy="(homepage|faq)\.([a-zA-Z]+)"[^>]*>)[\s\S]*?(<\/p>)/g,
-    (match, opening, group, key, closing) => {
+  // Use explicit copy keys so reorganizing payment rows or changing classes
+  // cannot silently attach the wrong terms to a payment method.
+  rendered = rendered.replace(
+    /(<(p|h2|h3)\b[^>]*data-payment-copy="(homepage|faq)\.([a-zA-Z]+)"[^>]*>)[\s\S]*?(<\/\2>)/g,
+    (_, opening, tag, group, key, closing) => {
       const value = localized[group]?.[key];
       if (typeof value !== "string") throw new Error(`Unknown payment copy: ${group}.${key}`);
       return opening + escapeHtmlText(value) + closing;
-    });
+    },
+  );
 
   if (page.family === "home") {
-    const policy = localized.homepage;
-    rendered = replaceElementContentByClass(rendered, "p", "payment-options__eyebrow", policy.eyebrow);
-    rendered = replaceElementContentById(rendered, "h2", "payment-options-title", policy.heading);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-options__intro", policy.intro);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__category", policy.marketplaceCategory, 0);
-    rendered = replaceElementContentById(rendered, "h3", "payment-option-eldorado-title", policy.marketplaceHeading);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__summary", policy.marketplaceSummary, 0);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__supporting", policy.marketplaceSupporting);
-    if (policy.marketplaceAvailability) {
-      rendered = replaceElementContentByClass(rendered, "p", "payment-option__checkout-note", policy.marketplaceAvailability);
-    }
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__availability", policy.marketplaceProcessor);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__category", policy.directCategory, 1);
-    rendered = replaceElementContentById(rendered, "h3", "payment-option-direct-title", policy.directHeading);
-    rendered = replaceElementContentByClass(rendered, "p", "payment-option__summary", policy.directSummary, 1);
-    rendered = rendered.replace(
-      /(<p\b[^>]*class=["'][^"']*\bdirect-trade-section__security\b[^"']*["'][^>]*>[\s\S]*?<span>)[\s\S]*?(<\/span>)/i,
-      `$1${policy.cryptoSafety}$2`,
-    );
-    rendered = replaceElementContentByClass(
-      rendered,
-      "p",
-      "direct-trade-section__text",
-      policy.runescapeGoldAvailability,
-    );
-    rendered = replaceElementContentByClass(
-      rendered,
-      "p",
-      "direct-trade-section__clarification",
-      policy.runescapeGoldClarification,
-    );
-    rendered = replaceElementContentById(
-      rendered,
-      "h3",
-      "payment-options-notice-title",
-      policy.prePaymentHeading,
-    );
-    rendered = rendered.replace(
-      /(<aside\b[^>]*class=["'][^"']*\bpayment-options__notice\b[^"']*["'][^>]*>[\s\S]*?<div>[\s\S]*?<\/h3>\s*<p\b[^>]*>)[\s\S]*?(<\/p>)/i,
-      `$1${policy.prePaymentNotice}$2`,
-    );
-
     if (localized.faq) {
       const faq = localized.faq;
       const entries = [
@@ -436,7 +373,7 @@ export function renderPaymentPolicy(html, page, paymentPolicy, helpers = {}) {
         rendered,
         question,
         answer,
-        (current) => /payment methods/i.test(current),
+        (current) => current === question || /payment methods/i.test(current),
       );
     }
   }
@@ -451,56 +388,78 @@ export function renderSupportedServersFaq(html, page, answer) {
   return replaceFaqItem(html, null, answer, (current) => matcher.test(current));
 }
 
-function applyRateToText(value, server, formatUsdAmount, language = "en", source = "HTML") {
+const HEADLINE_RATE = "{{headlineRate}}";
+
+function applyRateToText(value, server, formatUsdAmount, { family, language = "en", source = "HTML" }) {
   if (!server.publishedRate) {
-    if (/\bdata-rate-(?:amount|usd)\b|\$\d+(?:\.\d+)?(?:<\/strong>)?\s+(?:per|por)\s+/i.test(value)) {
+    if (value.includes(HEADLINE_RATE) || /\bdata-rate-(?:amount|usd)\b|\$\d+(?:[.,]\d+)?(?:<\/strong>)?\s+(?:per|por)\s+/i.test(value)) {
       throw new Error(`${source}: ${server.id} has no published rate, but its HTML still advertises a price. Remove the authored price and estimate markers before hiding the rate.`);
     }
     return value;
   }
   if (!server.currency.units) throw new Error(`${source}: ${server.id} has a published rate without currency units.`);
+  const price = "$" + formatUsdAmount(server.publishedRate.usd, { fractionDigits: server.publishedRate.fractionDigits, locale: language });
   value = value.replace(/(<strong\b[^>]*\bdata-rate-amount(?:="[^"]*")?[^>]*>)[\s\S]*?(<\/strong>)/g,
-    (_, opening, closing) => setTagAttribute(opening, "data-rate-usd", String(server.publishedRate.usd)) + "$" + formatUsdAmount(server.publishedRate.usd, { fractionDigits: server.publishedRate.fractionDigits }) + closing);
+    (_, opening, closing) => {
+      let tag = setTagAttribute(opening, "data-rate-usd", String(server.publishedRate.usd));
+      if (server.tiers) tag = setTagAttribute(tag, "data-tiers", JSON.stringify(server.tiers));
+      return tag + HEADLINE_RATE + closing;
+    });
   const currentUnits = server.currency.units;
   const templateUnits = server.currency.templateUnits || currentUnits;
-  const unitStyles = ["short", "long"].filter(
-    (style) => currentUnits[style] || templateUnits[style],
-  );
   const unitValues = [...new Set(
-    unitStyles.flatMap((style) => [currentUnits[style], templateUnits[style]]).filter(Boolean),
+    ["short", "long"].flatMap((style) => [currentUnits[style], templateUnits[style]]).filter(Boolean),
   )].sort((left, right) => right.length - left.length);
-  const unitPattern = unitValues
-    .map((unit) => unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|");
+  const unitPattern = unitValues.map(escapeRegExp).join("|");
+  // Featured shops also show other tiers and sales examples. Only marked
+  // prices advertise the best rate. Legacy directory cards and flat-rate
+  // stores still use a literal price followed by a unit.
+  const headline = escapeRegExp(HEADLINE_RATE);
+  const amount = family === "commercial-featured" ? headline : `(?:${headline}|\\$\\d+(?:[.,]\\d+)?)`;
   const pattern = new RegExp(
-    `\\$(\\d+(?:\\.(\\d+))?)(<\\/strong>)?(\\s+)(per|por)(\\s+)(${unitPattern})(\\s+PKP)?`,
+    `${amount}(</strong>)?(\\s+)(?:per|por)(\\s+)(?:${unitPattern})\\b`,
     "gi",
   );
+  const connector = language === "es" ? "por" : "per";
+  return value.replace(pattern, (_, closing = "", before, after) =>
+    `${price}${closing}${before}${connector}${after}${currentUnits.short}`
+  ).replaceAll(HEADLINE_RATE, price);
+}
 
-  return value.replace(
-    pattern,
-    (match, amount, decimalPart, closingStrong, beforeConnector, connector, beforeUnit, unit, suffix) => {
-      const unitStyle = unitStyles.find((style) =>
-        [currentUnits[style], templateUnits[style]]
-          .filter(Boolean)
-          .some((candidate) => candidate.toLowerCase() === unit.toLowerCase()),
-      );
-      if (!unitStyle) return match;
-      const compact = false;
-      const formattedAmount = formatUsdAmount(server.publishedRate.usd, {
-        fractionDigits: server.publishedRate.fractionDigits,
-        compact,
-      });
-      const localizedConnector = language === "es" ? "por" : "per";
-      return `$${formattedAmount}${closingStrong || ""}${beforeConnector}${localizedConnector}${beforeUnit}${currentUnits.short}${suffix || ""}`;
-    },
-  );
+// The first paint reserves exactly the same space as the interactive quote.
+function renderSpawnEstimate(html, server, locale) {
+  if (!server.publishedRate || !html.includes('id="spawnpk-estimate"')) return html;
+  const input = parseAttributes(html.match(/<input\b[^>]*id="spawnpk-amount"[^>]*>/)?.[0] || "");
+  const qty = Number(input.placeholder);
+  if (input.value || !Number.isInteger(qty) || String(qty) !== input.placeholder ||
+      qty < server.minimumUnits || qty > ORDER_LIMITS.maximum) {
+    throw new Error("SpawnPK requires an empty amount and a valid example placeholder");
+  }
+  const rate = server.tiers.findLast(tier => qty >= tier.from).usd;
+  const usd = new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-US", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always",
+  });
+  const money = value => "$" + usd.format(value);
+  const formatted = money(qty * Math.round(rate * 100) / 100);
+  const bagsPerT = 1e12 / server.currency.cashBagValueCoins;
+  const bags = qty * bagsPerT;
+  html = html.replaceAll("{{bagsPerT}}", bagsPerT.toLocaleString(locale, { useGrouping: "always" }));
+  const { size, label: stack } = inventoryStack(bags);
+  return html.replaceAll("{{exampleT}}", qty + "T").replace(/(<p id="spawnpk-estimate"[^>]*?) hidden>([\s\S]*?)<\/p>/, (_, start, body) => {
+    return setTagAttribute(start + ">", "data-bag-value", String(server.currency.cashBagValueCoins)) + body
+      .replace(/(<span id="spawnpk-bag-stack"[^>]*)>/, (_, tag) => tag + ' data-stack-size="' + size + '">' + stack)
+      .replace(/<span id="spawnpk-rate"[^>]*>/, tag => tag + "<span>" + money(rate) + "</span>" + (locale === "es" ? " por 1T" : " per 1T"))
+      .replace(/<strong id="spawnpk-estimate-value"[^>]*>/, tag => tag + qty + "T · " + formatted)
+      .replace(/<span id="spawnpk-bag-total"[^>]*>/, tag =>
+        tag + bags.toLocaleString(locale, { useGrouping: "always" }) + " × " + parseAttributes(tag)["data-bag-label"])
+      + "</p>";
+  });
 }
 
 export function renderPublishedRates(html, page, servers, formatUsdAmount, serverPages = {}) {
   if (page.family === "home") {
     html = html.replace(/<a\b[^>]*data-server-picker=["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi,
-      (tile, id) => servers[id] ? applyRateToText(tile, servers[id], formatUsdAmount, page.language, page.source) : tile);
+      (tile, id) => servers[id] ? applyRateToText(tile, servers[id], formatUsdAmount, page) : tile);
     return html.replace(
       /<article\b[^>]*class=["'][^"']*\bserver-card\b[^"']*["'][^>]*>[\s\S]*?<\/article>/gi,
       (card) => {
@@ -511,14 +470,16 @@ export function renderPublishedRates(html, page, servers, formatUsdAmount, serve
             "i",
           ).test(card);
         });
-        return server ? applyRateToText(card, server, formatUsdAmount, page.language, page.source) : card;
+        return server ? applyRateToText(card, server, formatUsdAmount, page) : card;
       },
     );
   }
   if (!page.family.startsWith("commercial-") || !page.server || !servers[page.server]) {
     return html;
   }
-  return applyRateToText(html, servers[page.server], formatUsdAmount, page.language, page.source);
+  const server = servers[page.server];
+  const rendered = applyRateToText(html, server, formatUsdAmount, page);
+  return page.server === "spawnPk" ? renderSpawnEstimate(rendered, server, page.language) : rendered;
 }
 
 function updateHasPart(webPage, faqId) {
@@ -554,7 +515,9 @@ export function synchronizeJsonLd(html, page, { canonical, previousCanonical, di
 
     const nodes = flattenNodes(value);
     for (const node of nodes) if (node.dateModified === null) delete node.dateModified;
-    for (const node of nodes.filter(item => typeIncludes(item,'WebPage') || typeIncludes(item,'Article'))) {
+    for (const node of nodes) {
+      if (!["WebPage", "CollectionPage", "Article"].some((type) => typeIncludes(node, type))) continue;
+      if (page.language) node.inLanguage = page.language;
       if (page.lastModified) node.dateModified = page.lastModified;
       else delete node.dateModified;
     }
@@ -630,6 +593,27 @@ export function rewriteOptimizedImageSources(html, replacements) {
     const escaped = original.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     rendered = rendered.replace(new RegExp(escaped, "g"), optimized);
   }
+  // An optimized social preview must carry the final image dimensions in both formats.
+  const previews = Object.values(replacements).filter(image => image?.width && image?.height);
+  const social = parseAttributes(rendered.match(/<meta\b[^>]*property="og:image"[^>]*>/i)?.[0] || "").content;
+  const image = previews.find(entry => social?.endsWith(entry.path));
+  if (image) {
+    rendered = rendered.replace(/<meta\b[^>]*property="og:image:(width|height)"[^>]*>/gi,
+      (tag, axis) => setTagAttribute(tag, "content", image[axis]));
+  }
+  rendered = rendered.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi, (tag, source) => {
+    let changed = false;
+    const data = JSON.parse(source, (key, value) => {
+      if (value?.["@type"] !== "ImageObject") return value;
+      const match = previews.find(entry => value.url?.endsWith(entry.path));
+      if (match) {
+        changed = true;
+        return { ...value, width: match.width, height: match.height };
+      }
+      return value;
+    });
+    return changed ? tag.replace(source, () => JSON.stringify(data, null, 2).replaceAll("<", "\\u003c")) : tag;
+  });
   return rendered.replace(/<img\b[^>]*>/gi, (tag) => {
     const attrs = parseAttributes(tag);
     const definition = Object.values(replacements).find((candidate) => {
@@ -674,7 +658,7 @@ export function renderStaticNavigation(html, page) {
   });
   rendered = rendered.replace(/<div\b[^>]*class=["']announcement["'][^>]*>/i, tag => setTagAttribute(setTagAttribute(tag, "role", "region"), "aria-label", spanish ? "Información de contacto" : "Contact information"));
   rendered = rendered.replace(/<button\b[^>]*class=["'][^"']*\blanguage-trigger\b[^"']*["'][^>]*>/gi, tag => setTagAttribute(tag, "aria-label", spanish ? "Español: elegir idioma" : "English: choose language"));
-  rendered = rendered.replace(/<(?:a|button)\b[^>]*class=["'][^"']*\b(?:footer-discord-chip|discord-profile-card__uid-copy|discord-profile-card__copy|discord-profile-action--secondary)\b[^"']*["'][^>]*>/gi,
+  rendered = rendered.replace(/<(?:a|button)\b[^>]*class=["'][^"']*\bfooter-discord-chip\b[^"']*["'][^>]*>/gi,
     tag => tag.replace(/\saria-label=(?:"[^"]*"|'[^']*')/i,''));
   const fallback = '<noscript><style>.site-menu-toggle{display:none!important}.site-header.has-mobile-menu .header__inner{display:flex!important;flex-wrap:wrap}.site-header.has-mobile-menu .nav{position:static;display:flex;flex:1 0 100%;order:3;flex-wrap:wrap;max-height:none;overflow:visible}</style></noscript>';
   return rendered.replace(/<\/head>/i, `${fallback}</head>`);
@@ -683,8 +667,9 @@ export function renderStaticNavigation(html, page) {
 export function rewriteBrandImages(html) {
   return html.replace(/<a\b[^>]*class=["'][^"']*\blogo--(?:image|footer-image)\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, anchor => anchor.replace(/<img\b[^>]*>/gi, tag => {
     tag = setTagAttribute(tag, "src", "/assets/brand/rsps-gold-hub-logo-320.webp");
-    tag = setTagAttribute(tag, "srcset", "/assets/brand/rsps-gold-hub-logo-320.webp 320w, /assets/brand/rsps-gold-hub-logo-640.webp 640w");
-    tag = setTagAttribute(tag, "sizes", "132px");
+    // Both small logos should reuse the same asset, even on high-density phones.
+    tag = setTagAttribute(tag, "srcset", "/assets/brand/rsps-gold-hub-logo-160.webp 160w, /assets/brand/rsps-gold-hub-logo-288.webp 288w, /assets/brand/rsps-gold-hub-logo-320.webp 320w");
+    tag = setTagAttribute(tag, "sizes", "(max-width: 980px) 122px, 136px");
     return setTagAttribute(setTagAttribute(tag, "width", "776"), "height", "305");
   }));
 }

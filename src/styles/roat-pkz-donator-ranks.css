@@ -1,0 +1,525 @@
+/* Roat Pkz Donator ranks guide */
+.roat-donator-ranks-guide {
+  --roat-rank-cyan: #67dce4;
+  --roat-rank-gold: #efbd55;
+  --roat-rank-surface: #0b1523;
+  --roat-rank-surface-2: #101c2c;
+}
+
+.roat-donator-ranks-guide [id] {
+  scroll-margin-top: 122px;
+}
+
+.roat-donator-ranks-guide .guide-article {
+  min-width: 0;
+}
+
+.roat-donator-ranks-guide .guide-article > section + section,
+.roat-donator-ranks-guide .guide-article > section + details,
+.roat-donator-ranks-guide .guide-article > details + section {
+  margin-top: 72px;
+}
+
+.roat-rank-hero .server-article-hero__inner {
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+}
+
+.roat-rank-hero__principle {
+  max-width: 62ch;
+  color: #c8d4e5;
+}
+
+.roat-rank-hero__icons {
+  display: grid;
+  grid-template-columns: repeat(3, 104px);
+  justify-content: center;
+  align-items: center;
+  gap: 22px 10px;
+  padding: 34px 24px;
+  border: 1px solid rgba(103, 220, 228, 0.2);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(67, 164, 181, 0.13), transparent 60%),
+    rgba(7, 14, 25, 0.72);
+}
+
+.roat-rank-hero__icons img,
+.roat-rank-ladder img,
+.roat-rank-table img,
+.roat-rank-card__icon img,
+.roat-tier-focus > img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.roat-rank-hero__icons img {
+  display: block;
+  max-width: 88px;
+  max-height: 72px;
+  width: auto;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+}
+
+.roat-rank-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: roat-rank;
+}
+
+.roat-rank-ladder li {
+  min-width: 0;
+  counter-increment: roat-rank;
+}
+
+.roat-rank-ladder a {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 116px;
+  padding: 14px;
+  border: 1px solid var(--server-border);
+  border-radius: 14px;
+  background: var(--roat-rank-surface);
+  color: #eff7ff;
+  text-decoration: none;
+}
+
+.roat-rank-ladder a:hover {
+  border-color: var(--roat-rank-cyan);
+  background: var(--roat-rank-surface-2);
+}
+
+.roat-rank-ladder a:focus-visible,
+.roat-rank-finder input:focus-visible + span,
+.roat-rank-finder__reset:focus-visible,
+.roat-rank-table-wrap:focus-visible,
+.roat-benefits-matrix summary:focus-visible,
+.roat-donator-ranks-guide .server-table-wrap[tabindex]:focus-visible {
+  outline: 3px solid var(--roat-rank-cyan);
+  outline-offset: 3px;
+}
+
+.roat-rank-ladder__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 80px;
+}
+
+.roat-rank-ladder__icon img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 72px;
+  max-height: 72px;
+}
+
+.roat-rank-ladder strong,
+.roat-rank-ladder small {
+  display: block;
+}
+
+.roat-rank-ladder strong {
+  margin-bottom: 6px;
+  color: #fff;
+}
+
+.roat-rank-ladder small {
+  color: #aebbd0;
+  line-height: 1.45;
+}
+
+.roat-rank-finder {
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid rgba(103, 220, 228, 0.35);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(20, 40, 58, 0.82), rgba(8, 16, 28, 0.96)),
+    var(--roat-rank-surface);
+}
+
+.roat-rank-finder fieldset {
+  min-width: 0;
+  margin: 24px 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.roat-rank-finder legend {
+  margin-bottom: 14px;
+  color: #f4f8ff;
+  font-weight: 800;
+}
+
+.roat-rank-finder__options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.roat-rank-finder__options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #2a4058;
+  border-radius: 10px;
+  background: rgba(7, 15, 27, 0.8);
+  color: #c7d3e4;
+  cursor: pointer;
+}
+
+.roat-rank-finder__options label:has(input:checked) {
+  border-color: var(--roat-rank-cyan);
+  background: rgba(42, 124, 140, 0.18);
+  color: #f7fdff;
+}
+
+.roat-rank-finder__options input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  accent-color: var(--roat-rank-cyan);
+}
+
+.roat-rank-finder__reset {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid #39516d;
+  border-radius: 9px;
+  background: transparent;
+  color: #c9d5e6;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.roat-rank-finder__result {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(239, 189, 85, 0.28);
+  border-radius: 12px;
+  background: rgba(7, 14, 24, 0.9);
+}
+
+.roat-rank-finder__result h3 {
+  margin: 0 0 8px;
+  color: #f6cd72;
+}
+
+.roat-rank-finder__result p:last-child,
+.roat-rank-finder__result ul:last-child {
+  margin-bottom: 0;
+}
+
+.roat-rank-finder__result a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--roat-rank-cyan);
+  font-weight: 800;
+}
+
+.server-table-swipe {
+  display: none;
+  color: #9fb0c7;
+  font-size: 0.84rem;
+}
+
+.roat-rank-table-wrap {
+  overscroll-behavior-inline: contain;
+}
+
+.roat-rank-table {
+  min-width: 1160px;
+}
+
+.roat-rank-table tbody th span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.roat-rank-table tbody th img {
+  width: auto;
+  height: auto;
+  max-width: 26px;
+  max-height: 26px;
+}
+
+.roat-rank-caveat {
+  margin-top: 14px;
+  color: #a9b6ca;
+  font-size: 0.92rem;
+}
+
+.roat-benefits-matrix {
+  border: 1px solid var(--server-border);
+  border-radius: 14px;
+  background: var(--roat-rank-surface);
+  overflow: clip;
+}
+
+.roat-benefits-matrix > summary {
+  min-height: 50px;
+  padding: 15px 18px;
+  color: #eef8ff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.roat-benefits-matrix .server-table-wrap {
+  border: 0;
+  border-top: 1px solid var(--server-border);
+  border-radius: 0;
+}
+
+.roat-benefits-matrix table {
+  min-width: 920px;
+}
+
+.roat-matrix-group th {
+  background: #14263a;
+  color: #89e2e7;
+  text-align: left;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roat-acquisition-grid,
+.roat-rank-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.roat-acquisition-grid article,
+.roat-rank-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--server-border);
+  border-radius: 16px;
+  background: var(--roat-rank-surface);
+}
+
+.roat-acquisition-grid article {
+  display: flex;
+  flex-direction: column;
+}
+
+.roat-acquisition-grid p {
+  flex: 1 1 auto;
+}
+
+.roat-acquisition-grid .btn {
+  align-self: flex-start;
+  min-height: 48px;
+}
+
+.roat-acquisition-grid svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.roat-rank-card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.roat-rank-card {
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 122px;
+}
+
+.roat-rank-card__icon {
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  margin: -4px 0 12px;
+}
+
+.roat-rank-card__icon img {
+  width: auto;
+  height: auto;
+  max-width: 112px;
+  max-height: 88px;
+}
+
+.roat-rank-card h3 {
+  margin: 0 0 12px;
+  color: #f4cc72;
+}
+
+.roat-rank-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 16px;
+}
+
+.roat-rank-card dl div {
+  padding: 10px;
+  border: 1px solid #23384e;
+  border-radius: 9px;
+  background: #08121f;
+}
+
+.roat-rank-card dt {
+  color: #93a6bd;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.roat-rank-card dd {
+  margin: 4px 0 0;
+  color: #eef7ff;
+  font-weight: 800;
+}
+
+.roat-rank-card__limit {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #22364b;
+  color: #aebbd0;
+}
+
+.roat-tier-focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 152px;
+  align-items: center;
+  gap: 28px;
+  padding: clamp(24px, 4vw, 38px);
+  border: 1px solid var(--server-border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #101c2c, #08111e);
+}
+
+.roat-tier-focus--royal {
+  border-color: rgba(68, 216, 239, 0.32);
+}
+
+.roat-tier-focus--divine {
+  border-color: rgba(75, 225, 105, 0.28);
+}
+
+.roat-tier-focus > img {
+  display: block;
+  width: 128px;
+  height: 96px;
+  object-fit: contain;
+}
+
+@media (max-width: 1180px) {
+  .roat-rank-finder__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .roat-rank-hero .server-article-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roat-rank-hero__icons {
+    width: min(100%, 460px);
+  }
+
+  .roat-rank-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .server-table-swipe {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .roat-donator-ranks-guide .announcement {
+    position: relative;
+  }
+
+  .roat-donator-ranks-guide .announcement__inner {
+    min-height: 35px;
+    padding-block: 4px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  .roat-donator-ranks-guide [id],
+  .roat-donator-ranks-guide .roat-rank-card {
+    scroll-margin-top: 82px;
+  }
+
+  .roat-rank-hero__icons {
+    grid-template-columns: repeat(3, 72px);
+    gap: 16px 4px;
+    padding: 22px 12px;
+  }
+
+  .roat-rank-hero__icons img {
+    max-width: 62px;
+    max-height: 58px;
+  }
+
+  .roat-rank-ladder,
+  .roat-rank-card-grid,
+  .roat-acquisition-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roat-rank-ladder a {
+    min-height: 96px;
+  }
+
+  .roat-rank-finder__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roat-tier-focus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roat-tier-focus > img {
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 430px) {
+  .roat-donator-ranks-guide .shell {
+    width: min(100% - 24px, 1120px);
+  }
+
+  .roat-rank-finder,
+  .roat-acquisition-grid article,
+  .roat-rank-card,
+  .roat-tier-focus {
+    padding: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roat-donator-ranks-guide *,
+  .roat-donator-ranks-guide *::before,
+  .roat-donator-ranks-guide *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

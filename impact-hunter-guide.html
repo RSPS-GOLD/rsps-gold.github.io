@@ -13,15 +13,17 @@
     <meta property="og:description" content="Follow the Impact Hunter route from bird snares to grey, red and black chinchompas, with trap limits, maps and Wilderness advice." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://rsps-gold.com/impact-hunter-guide.html" />
-    <meta property="og:image" content="https://rsps-gold.com/assets/rsps-gold-hub-preview.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="RSPS Gold Hub guide preview" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="RSPS Gold Hub" />
+    <meta property="og:image" content="https://rsps-gold.com/assets/impact-hunter/black-chinchompa-wilderness.webp" />
+    <meta property="og:image:width" content="996" />
+    <meta property="og:image:height" content="538" />
+    <meta property="og:image:alt" content="A player hunting black chinchompas in the Impact Wilderness." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Impact RSPS Hunter Guide: 1–99 Levels &amp; Locations" />
     <meta name="twitter:description" content="Follow the Impact Hunter route from bird snares to grey, red and black chinchompas, with trap limits, maps and Wilderness advice." />
-    <meta name="twitter:image" content="https://rsps-gold.com/assets/rsps-gold-hub-preview.png" />
-    <meta name="twitter:image:alt" content="RSPS Gold Hub guide preview" />
+    <meta name="twitter:image" content="https://rsps-gold.com/assets/impact-hunter/black-chinchompa-wilderness.webp" />
+    <meta name="twitter:image:alt" content="A player hunting black chinchompas in the Impact Wilderness." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -46,7 +48,19 @@
             }
           },
           {
+            "@type": "ImageObject",
+            "@id": "https://rsps-gold.com/impact-hunter-guide.html#primaryimage",
+            "url": "https://rsps-gold.com/assets/impact-hunter/black-chinchompa-wilderness.webp",
+            "contentUrl": "https://rsps-gold.com/assets/impact-hunter/black-chinchompa-wilderness.webp",
+            "width": 996,
+            "height": 538,
+            "caption": "A player hunting black chinchompas in the Impact Wilderness."
+          },
+          {
             "@type": "WebPage",
+            "primaryImageOfPage": {
+              "@id": "https://rsps-gold.com/impact-hunter-guide.html#primaryimage"
+            },
             "@id": "https://rsps-gold.com/impact-hunter-guide.html#webpage",
             "url": "https://rsps-gold.com/impact-hunter-guide.html",
             "name": "Impact RSPS Hunter Guide: 1–99 Levels & Locations",
@@ -68,6 +82,9 @@
           },
           {
             "@type": "Article",
+            "image": {
+              "@id": "https://rsps-gold.com/impact-hunter-guide.html#primaryimage"
+            },
             "@id": "https://rsps-gold.com/impact-hunter-guide.html#article",
             "headline": "Impact RSPS Hunter Guide: 1–99 Levels and Locations",
             "description": "An independent Impact RSPS Hunter guide covering bird snares, box traps, Hunter Island creatures, trap limits, chinchompa routes and Wilderness safety.",
@@ -210,7 +227,7 @@
         <nav class="nav guide-header-nav" aria-label="Primary navigation">
           <a href="guides.html">All Guides</a>
           <a href="impact-guide.html" data-action="open-impact-guide">Impact</a>
-          <a href="roat-pkz-guide.html" data-action="open-roat-pkz-guide">Roat Pkz</a>
+          <a href="roat-pkz-guide.html" data-action="open-roat-pkz-guide">Roat PKZ</a>
           <a href="spawnpk-guide.html" data-action="open-spawnpk-guide">SpawnPK</a>
         </nav>
         <a class="btn btn--gold header__cta" href="index.html#servers" data-action="guide-header-gold-prices">View Gold Prices</a>
@@ -301,7 +318,7 @@
                 <li><span>03</span><div><h3>Buy three bird snares</h3><p>This covers the maximum active-snare limit reached during the bird stage.</p></div></li>
                 <li><span>04</span><div><h3>Buy five box traps</h3><p>Keep all five available for the level 80 trap-limit unlock.</p></div></li>
               </ol>
-              <p class="hunter-note">The supplied shop screenshot shows a 7.5K listing for both highlighted items, but confirm the current price and account-mode access before buying. The official Shops page notes that Ironman purchases can depend on prior item acquisition.</p>
+              <p class="hunter-note">Both highlighted items are listed at 7.5K in this screenshot. Check the shop price and your account restrictions before buying. The official Shops page notes that Ironman purchases can depend on prior item acquisition.</p>
               <figure class="hunter-guide__figure">
                 <a class="hunter-guide__image-link" href="assets/impact-hunter/hunter-traps-shop.webp" target="_blank" rel="noopener" aria-label="View the full-size Hunter trap shop screenshot in a new tab">
                   <span class="hunter-guide__image-frame">
@@ -443,8 +460,8 @@
             <section id="level-planner" aria-labelledby="level-planner-title">
               <p class="kicker">PERSONAL ROUTE</p>
               <h2 id="level-planner-title">Hunter Level Planner</h2>
-              <p>Enter a whole Hunter level and select how you want to handle the level 73 Wilderness decision. The complete route above remains available when JavaScript is disabled.</p>
-              <form class="hunter-planner" id="hunter-level-planner" novalidate>
+              <p>From level 73 you can hunt in the Wilderness or stay on the safer route. Compare both options in the <a href="#progression">1–99 Hunter route</a>.</p>
+              <form class="hunter-planner" id="hunter-level-planner" novalidate data-guide-tool hidden>
                 <div class="hunter-planner__field">
                   <label for="hunter-current-level">Current Hunter level</label>
                   <input id="hunter-current-level" name="hunter-current-level" type="number" min="1" max="99" step="1" inputmode="numeric" aria-describedby="hunter-level-help" aria-invalid="false" />
@@ -537,7 +554,7 @@
                   </svg>
                 </a>
               </div>
-              <small>Independent third-party page. Review Impact’s current game rules before purchasing or trading.</small>
+              <small>Independent third-party page.</small>
             </aside>
 
             <section id="faq" class="guide-faq" aria-labelledby="faq-title">

@@ -1,0 +1,117 @@
+/* Shared guide header positioning and context */
+.announcement:has(+ .site-header .guide-header-nav) {
+  position: relative;
+}
+
+@media (min-width: 981px) {
+  /* The announcement scrolls away. Reserve space for only the sticky header. */
+  body:has(.guide-header-nav) :where(main, main [id], main :focus-visible) {
+    scroll-margin-top: 96px;
+  }
+}
+
+.guide-context__hub-link:focus-visible {
+  outline: 3px solid var(--gold-hover, #ffd36d);
+  outline-offset: 3px;
+}
+
+.guide-header-nav a[aria-current="page"] {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.guide-context {
+  border-bottom: 1px solid rgba(122, 153, 190, 0.18);
+  background:
+    linear-gradient(90deg, rgba(12, 22, 36, 0.96), rgba(8, 15, 27, 0.94));
+}
+
+.guide-context__inner {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.guide-context__identity {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.guide-context__label {
+  color: #8999ae;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.guide-context__server {
+  color: var(--text, #f5f7fb);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.guide-context__hub-link {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: #d9e2ef;
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.guide-context__hub-link:hover {
+  color: var(--gold, #f5b942);
+  transform: translateX(-2px);
+}
+
+@media (max-width: 560px) {
+  .guide-context__inner {
+    min-height: 56px;
+    gap: 10px;
+  }
+
+  .guide-context__hub-link {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-header.has-mobile-menu:has(.guide-header-nav) .header__inner {
+    min-height: 64px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .site-header.has-mobile-menu:has(.guide-header-nav) .logo {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .site-header.has-mobile-menu:has(.guide-header-nav) .site-menu-toggle {
+    margin-left: auto;
+    width: 44px;
+    flex-basis: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-context__hub-link {
+    transition: none;
+  }
+
+  .guide-context__hub-link:hover {
+    transform: none;
+  }
+}

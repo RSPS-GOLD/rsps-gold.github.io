@@ -38,10 +38,13 @@ jobs:
         run: npm run build
 
       - name: Install Chromium for regression checks
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Test navigation, calculators and accessibility in Chromium
         run: npm run test:browser
+
+      - name: Check the Pages file list and remove internal diagnostics
+        run: node tools/prepare-pages.mjs
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

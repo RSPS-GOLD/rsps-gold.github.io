@@ -1,3 +1,4 @@
+import { renderStorefront } from './lib/storefront.mjs';
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +13,7 @@ import { contentRevisionHash } from './lib/content-revisions.mjs';
 import {
   assertAuthoredJavaScriptIsEnabled,
   buildSite,
+  readStyleModules,
   renderCompatibilityScript,
 } from "./build.mjs";
 import {
@@ -37,9 +39,9 @@ import {
   site,
 } from "../src/data/site.mjs";
 import {
-  CSS_BLOCKS,
-  COMMERCIAL_CSS_RANGE,
-  createPageCss,
+  authoringStyles,
+  composeStyles,
+  pageStylePlan,
   minifyCss,
   minifyJavaScript,
 } from "./lib/bundles.mjs";
@@ -313,7 +315,7 @@ function dataHookSignatures(html) {
 
 function sourceHtmlInventory(rootDir) {
   return discoverHtmlFiles(rootDir).filter(
-    (file) => !SOURCE_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix)),
+    (file) => file !== "tools/preview.html" && !SOURCE_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix)),
   );
 }
 
@@ -411,6 +413,7 @@ function bundleSourceMarkers(source, type) {
 
 function expectedBundledCssSource(source) {
   return minifyCss(String(source)
+    .replace(/assets\/img\/heroes\/impact-hero-bg\.webp/g, "assets/img/heroes/impact-hero-bg-1600.webp")
     .replace(/\r\n?/g, "\n")
     .trim()
     .replace(/url\((['"]?)assets\//g, "url($1/assets/")
@@ -451,10 +454,12 @@ function rateMatches(text, server, language = "en") {
   const units = Object.values(server.currency.units).filter(Boolean).map(escapeRegExp).join("|");
   const unitSeparator = language === "es" ? "por" : "per";
   const expression = new RegExp(
-    `\\$(\\d+(?:\\.\\d+)?)\\s+${unitSeparator}\\s+(${units})(?:\\s+PKP)?`,
+    `\\$(\\d+(?:[.,]\\d+)?)\\s+${unitSeparator}\\s+(${units})(?:\\s+PKP)?`,
     "gi",
   );
-  return [...String(text).matchAll(expression)];
+  return Array.from(String(text).matchAll(expression), ([label, amount]) => ({
+    label, usd: Number(amount.replace(",", ".")),
+  }));
 }
 
 function faqSchemaRecord(nodes) {
@@ -592,6 +597,7 @@ async function validateWorkflow(report, rootDir) {
     quality.indexOf("npm run validate"),
     quality.indexOf("npm run build"),
     quality.indexOf("npm run test:browser"),
+    quality.indexOf("node tools/prepare-pages.mjs"),
     quality.search(/uses:\s*actions\/upload-pages-artifact@/i),
   ];
   check(
@@ -601,7 +607,7 @@ async function validateWorkflow(report, rootDir) {
       qualityOrder.every((index, position) => position === 0 || index > qualityOrder[position - 1]),
     "WORKFLOW_QUALITY_ORDER",
     workflowFile,
-    "The quality job must check out, set up Node, validate, build, run browser tests and upload in that order.",
+    "The quality job must check out, set up Node, validate, build, run browser tests, prepare Pages and upload in that order.",
   );
   check(
     report,
@@ -685,21 +691,6 @@ function mutationCheck(report, group, code, file, message, probe) {
   check(report, group, passed, code, file, diagnostic);
 }
 
-function cssRangeStatus(source, range) {
-  const css = String(source).replace(/\r\n?/g, "\n");
-  const occurrences = (marker) => css.split(marker).length - 1;
-  const startCount = occurrences(range.start);
-  const endCount = range.end === null ? 1 : occurrences(range.end);
-  return {
-    startCount,
-    endCount,
-    ordered:
-      startCount === 1 &&
-      endCount === 1 &&
-      (range.end === null || css.indexOf(range.end) > css.indexOf(range.start)),
-  };
-}
-
 function validateFocusedMutations(report) {
   mutationCheck(report, "routes", "HOME_ALIAS_LINK_REWRITE_UNSAFE",
     "tools/lib/html-render.mjs", "Normalize only home navigation aliases and preserve language, fragments, queries and raw text.", () => {
@@ -737,7 +728,7 @@ function validateFocusedMutations(report) {
       const fixture =
         `<p>${templateUsername} ${templateUsername.toUpperCase()} ${templateUserId}</p>` +
         `<a href="https://discord.com/users/${templateUserId}">Discord ${templateUserId}</a>` +
-        `<a data-reputation-profile-url="https://www.sythe.org/threads/${templateUsername}-vouches/">Vouches</a>`;
+        `<a href="https://www.sythe.org/threads/${templateUsername}-vouches/">Vouches</a>`;
       const rendered = renderDiscordIdentity(fixture, changed);
       const preservedVouchUrl = `https://www.sythe.org/threads/${templateUsername}-vouches/`;
       const identityOwned = rendered.replace(preservedVouchUrl, "");
@@ -872,7 +863,7 @@ function validateFocusedMutations(report) {
     "content",
     "SPANISH_RATE_MUTATION_UNSAFE",
     "tools/lib/html-render.mjs",
-    "A changed published rate must replace a Spanish template rate that uses the localized “por” connector.",
+    "A changed Spanish headline must preserve other prices that use the same “por” connector.",
     () => {
       const original = SERVERS.impact;
       const templateUnit = original.currency.templateUnits?.short || original.currency.units.short;
@@ -885,17 +876,19 @@ function validateFocusedMutations(report) {
       };
       const changed = { ...original, publishedRate: changedRate };
       const rendered = renderPublishedRates(
-        `<p>Desde <strong>$${originalAmount}</strong> por ${templateUnit}</p>`,
+        `<p>Desde <strong>{{headlineRate}}</strong> por ${templateUnit}</p>` +
+          `<p>Otro tramo cuesta $${originalAmount} por ${templateUnit}</p>`,
         { family: PAGE_FAMILIES.commercialFeatured, server: "impact", language: "es" },
         { impact: changed },
         formatUsdAmount,
       );
       const expectedAmount = formatUsdAmount(changedRate.usd, {
         fractionDigits: changedRate.fractionDigits,
+        locale: "es",
       });
       return (
         rendered.includes(`<strong>$${expectedAmount}</strong> por ${changed.currency.units.short}`) &&
-        !rendered.includes(`<strong>$${originalAmount}</strong>`)
+        rendered.includes(`<p>Otro tramo cuesta $${originalAmount} por ${templateUnit}</p>`)
       );
     },
   );
@@ -917,12 +910,9 @@ function validateFocusedMutations(report) {
           templateUnits,
         },
       };
-      const amount = formatUsdAmount(original.publishedRate.usd, {
-        fractionDigits: original.publishedRate.fractionDigits,
-      });
       const fixture =
-        `<p>$${amount} per ${templateUnits.short}</p>` +
-        `<p>$${amount} per ${templateUnits.long}</p>`;
+        `<p>{{headlineRate}} per ${templateUnits.short}</p>` +
+        `<p>{{headlineRate}} per ${templateUnits.long}</p>`;
       const rendered = renderPublishedRates(
         fixture,
         { family: PAGE_FAMILIES.commercialFeatured, server: "impact", language: "en" },
@@ -1080,18 +1070,17 @@ function validateFocusedMutations(report) {
   mutationCheck(
     report,
     "assets",
-    "CSS_BLOCK_MARKER_VALIDATION_UNSAFE",
-    "tools/validate.mjs",
-    "CSS slicing markers must be unique and ordered so duplicate or inverted boundaries cannot redirect a build-time cut.",
+    "CSS_MODULE_SELECTION_UNSAFE",
+    "tools/lib/bundles.mjs",
+    "Disabling a guide feature must preserve the shared layout and unrelated features.",
     () => {
-      const range = { start: "/* start */", end: "/* end */" };
-      const valid = cssRangeStatus("/* start */\n.rule {}\n/* end */", range);
-      const duplicate = cssRangeStatus(
-        "/* start */\n.rule {}\n/* start */\n/* end */",
-        range,
-      );
-      const inverted = cssRangeStatus("/* end */\n.rule {}\n/* start */", range);
-      return valid.ordered && !duplicate.ordered && !inverted.ordered;
+      const page = pageByOutput["impact-thieving-guide.html"];
+      const { before } = pageStylePlan(page);
+      const filtered = pageStylePlan({
+        ...page, features: { css: page.features.css.filter(name => name !== "impact-thieving") },
+      });
+      return before.includes("impact-hunter") && before.includes("impact-thieving") &&
+        arraysEqual(filtered.before, before.filter(name => name !== "impact-thieving"));
     },
   );
 }
@@ -1147,6 +1136,7 @@ async function runBuilds(report, rootDir, temporaryDirectories) {
 }
 
 function validateHeadingAndHookPreservation(report, page, sourceHtml, generatedHtml) {
+  sourceHtml = renderStorefront(sourceHtml, page);
   const renderedSourceContract = renderStaticNavigation(renderSkipLink(
     renderReputation(
       sourceHtml,
@@ -1380,7 +1370,8 @@ function validateAnalytics(report, page, html) {
 }
 
 function validateReputation(report, page, html) {
-  if (page.family !== PAGE_FAMILIES.home) return;
+  const compact = page.family === PAGE_FAMILIES.commercialFeatured;
+  if (!compact && page.family !== PAGE_FAMILIES.home) return;
   const expected = formatReputationText(page.language, REPUTATION);
   const entries = [
     ...getElementEntries(html, "a"),
@@ -1388,9 +1379,10 @@ function validateReputation(report, page, html) {
     ...getElementEntries(html, "small"),
   ].filter(({ attributes }) => attributes["data-reputation-text"]);
   for (const [key, value] of Object.entries(expected)) {
+    if (compact && !key.endsWith("-label")) continue;
     const matches = entries.filter(
       ({ attributes, content }) => attributes["data-reputation-text"] === key &&
-        attributes["data-reputation-value"] === value && toPlainText(content) === value,
+        toPlainText(content) === value.replace(/\s+/g, " "),
     );
     check(
       report,
@@ -1409,7 +1401,7 @@ function validateReputation(report, page, html) {
       report,
       "content",
       links.length > 0 && links.every(
-        ({ attributes }) => attributes["data-reputation-profile-url"] === value.profileUrl,
+        ({ attributes }) => attributes.href === value.profileUrl && attributes.target === "_blank",
       ),
       "REPUTATION_LINK_DRIFT",
       page.output,
@@ -1439,6 +1431,35 @@ function validateErrorPageReferences(report, page, html) {
       page.output,
       `${reference.tagName}[${reference.attribute}]="${reference.value}" must be root-relative or absolute because the custom error page can be served at a nested missing URL.`,
     );
+  }
+}
+
+function validateSearchPreviews(report, generated, files, buildDir) {
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const page of pages.filter(p => p.indexable)) {
+    const html = generated.get(page.output);
+    if (!html) continue;
+    const unique = (values, used) => {
+      const value = values[0]?.replace(/\s+/g, " ").trim().toLowerCase();
+      if (values.length !== 1 || !value || used.has(value)) return false;
+      used.add(value);
+      return true;
+    };
+    const title = getElementEntries(html, "title").map(t => toPlainText(t.content));
+    check(report, "routes", unique(title, titles), "SEARCH_TITLE", page.output,
+      "Use one descriptive page title that is unique across indexable pages.");
+    check(report, "routes", unique(getMetaValues(html, "description"), descriptions),
+      "SEARCH_DESCRIPTION", page.output, "Provide a unique meta description for this page.");
+    const keys = ["og:title", "og:description", "og:image", "og:image:alt",
+      "twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"];
+    const meta = Object.fromEntries(keys.map(key => [key, getMetaValues(html, key)]));
+    const image = meta["og:image"][0];
+    const local = image && resolveSiteUrl(image, page.output, buildDir);
+    check(report, "routes", keys.every(key => meta[key].length === 1 && meta[key][0].trim())
+      && image.startsWith(site.origin + "/") && image === meta["twitter:image"][0]
+      && !!local && files.has(local.file), "SOCIAL_PREVIEW", page.output,
+      "Provide complete social previews with a shared absolute image URL present in the build.");
   }
 }
 
@@ -1574,23 +1595,39 @@ function validateJsonLdAndFaq(report, page, html) {
   );
 
   const expectedCanonical = canonicalFor(page);
-  for (const webPage of nodes.filter((node) => typeIncludes(node, "WebPage"))) {
+  for (const node of nodes) {
+    const isPage = typeIncludes(node, "WebPage") || typeIncludes(node, "CollectionPage");
+    if (!isPage && !typeIncludes(node, "Article")) continue;
+    if (isPage) {
+      check(
+        report,
+        "routes",
+        node.url === expectedCanonical,
+        "SCHEMA_WEBPAGE_URL_MISMATCH",
+        page.output,
+        "WebPage and CollectionPage URLs must match the canonical manifest URL.",
+      );
+    }
     check(
       report,
       "routes",
-      !webPage.url || webPage.url === expectedCanonical,
-      "SCHEMA_WEBPAGE_URL_MISMATCH",
-      page.output,
-      "WebPage schema URL must match the canonical manifest URL.",
-    );
-    check(
-      report,
-      "routes",
-      !webPage.inLanguage || webPage.inLanguage === page.language,
+      node.inLanguage === page.language,
       "SCHEMA_LANGUAGE_MISMATCH",
       page.output,
-      "WebPage schema language must match the page manifest.",
+      "WebPage, CollectionPage and Article language must match the page manifest.",
     );
+    for (const reference of [node.mainEntity, node.hasPart].flat()) {
+      const id = reference?.["@id"];
+      if (typeof id !== "string" || !id.startsWith(expectedCanonical + "#") || reference["@type"]) continue;
+      check(
+        report,
+        "html",
+        ids.includes(id),
+        "JSON_LD_UNRESOLVED_REFERENCE",
+        page.output,
+        `No JSON-LD node defines the local mainEntity or hasPart reference ${id}.`,
+      );
+    }
   }
 
   const visible = extractVisibleFaqs(html, page.output);
@@ -1866,7 +1903,7 @@ function validateServerData(report, generated) {
           "content",
           localizedMatches.length > 0 &&
             localizedMatches.every(
-              (match) => Number(match[1]) === server.publishedRate.usd,
+              (match) => match.usd === server.publishedRate.usd,
             ) &&
             wrongConnectorMatches.length === 0,
           "SERVER_CARD_RATE",
@@ -1918,7 +1955,7 @@ function validateServerData(report, generated) {
     check(
       report,
       "content",
-      matches.length > 0,
+      matches.some(match => match.usd === server.publishedRate.usd),
       "SERVER_PAGE_RATE_MISSING",
       page.output,
       "Server page must contain its configured published rate and unit.",
@@ -1927,10 +1964,11 @@ function validateServerData(report, generated) {
       check(
         report,
         "content",
-        Number(match[1]) === server.publishedRate.usd,
+        match.usd === server.publishedRate.usd ||
+          server.tiers?.some(tier => tier.usd === match.usd),
         "SERVER_PAGE_RATE_DRIFT",
         page.output,
-        `${match[0]} does not match the configured published rate.`,
+        `${match.label} does not match the configured published rate.`,
       );
     }
   }
@@ -2169,7 +2207,10 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
     check(report, "features", rateProbe.includes('>$' + expectedProbeRate + '</strong>'), "SPAWNPK_RATE_CARD_SYNC", requestPage, "A rate change must update the split rate-card markup from shared data.");
     const requestTemplate = decodeHtmlEntities(requestHtml.match(/<pre\b[^>]*id="spawnpk-order-message"[^>]*>([\s\S]*?)<\/pre>/i)?.[1] || "");
     const inputHandlers = {};
-    const field = { value: "10", setAttribute(name, value) { this[name] = value; }, addEventListener(name, fn) { inputHandlers[name] = fn; } };
+    const field = { value: amountControl?.attributes.value || "", getAttribute: name => amountControl.attributes[name], dispatchEvent(event) { inputHandlers[event.type](); }, setAttribute(name, value) { this[name] = value; }, addEventListener(name, fn) { inputHandlers[name] = fn; } };
+    const exampleAmount = amountControl?.attributes.placeholder;
+    const exampleLabel = { hidden: false };
+    const requestHint = { hidden: false };
     const preview = { textContent: requestTemplate };
     const finalPreview = { textContent: "", hidden: false };
     const finalHelp = { hidden: true };
@@ -2180,12 +2221,20 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
     const bagAttributes = parseAttributes(requestHtml.match(/<span\b[^>]*id="spawnpk-bag-total"[^>]*>/)?.[0] || "");
     const bagTotal = { textContent: "", getAttribute: name => bagAttributes[name] };
     const rateAttributes = parseAttributes(requestHtml.match(/<strong\b[^>]*data-rate-amount[^>]*>/)?.[0] || "");
-    const rateNode = { getAttribute: () => rateAttributes["data-rate-usd"] };
-    check(report, "features", ["spawnpk-final-help", "spawnpk-estimate", "spawnpk-estimate-value", "spawnpk-bag-stack", "spawnpk-bag-total"].every(id => requestHtml.includes(`id="${id}"`)),
+    const rateNode = { getAttribute: name => rateAttributes[name] };
+    check(report, "features", rateAttributes["data-tiers"] === JSON.stringify(SERVERS.spawnPk.tiers),
+      "SPAWNPK_RATE_TIERS", requestPage, "All configured price thresholds must be present in the built calculator.");
+    check(report, "features", ["spawnpk-request-hint", "spawnpk-example-label", "spawnpk-final-help", "spawnpk-estimate", "spawnpk-estimate-value", "spawnpk-bag-stack", "spawnpk-bag-total", "order-notation"].every(id => requestHtml.includes(`id="${id}"`)),
       "SPAWNPK_REQUEST_FEEDBACK_TARGETS", requestPage, "Estimate and final-request feedback must exist in the rendered page.");
     const error = { hidden: true, textContent: decodeHtmlEntities(requestHtml.match(/<p\b[^>]*id="spawnpk-amount-error"[^>]*>([\s\S]*?)<\/p>/i)?.[1] || "") };
-    const controls = { hidden: true };
+    const controls = { disabled: true };
     const buttons = [{ disabled: false }, { disabled: false }];
+    const quoteActions = { classList: { remove() {} } };
+    const selectQuoteElement = rate => selector => ({
+      "[data-rate-amount]": rate,
+      "[data-spawnpk-request-controls]": controls,
+      ".gold-quote-actions": quoteActions,
+    })[selector] ?? null;
     const presets = [...requestHtml.matchAll(/<button\b[^>]*data-spawnpk-amount="([^"]+)"[^>]*>/g)].map(match => ({
       attributes: parseAttributes(match[0]), handlers: {},
       setAttribute(name, value) { this.attributes[name] = value; },
@@ -2197,33 +2246,59 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
     const nodes = { "spawnpk-amount": field, "spawnpk-order-message": preview, "spawnpk-final-message": finalPreview, "spawnpk-final-help": finalHelp, "spawnpk-estimate": estimate, "spawnpk-estimate-value": estimateValue, "spawnpk-amount-error": error, "spawnpk-preview-toggle": previewToggle, "spawnpk-message-panel": previewPanel };
     nodes["spawnpk-bag-stack"] = bagStack;
     nodes["spawnpk-bag-total"] = bagTotal;
+    nodes["spawnpk-rate"] = { textContent: "" };
+    nodes["spawnpk-example-label"] = exampleLabel;
+    nodes["spawnpk-request-hint"] = requestHint;
     try {
-      const runtime = await fs.readFile(path.join(rootDir, "spawnpk-gold.js"), "utf8");
-      new VmScript(runtime).runInNewContext({ document: {
+      const runtime = (await Promise.all(["order-amount.js", "spawnpk-gold.js"].map(
+        file => fs.readFile(path.join(rootDir, file), "utf8")))).join("\n");
+      new VmScript(runtime).runInNewContext({ Event, document: {
         documentElement: { lang: language },
-        querySelector: (selector) => selector === "[data-rate-amount]" ? rateNode : controls, getElementById: (id) => nodes[id],
+        querySelector: selectQuoteElement(rateNode),
+        getElementById: (id) => nodes[id],
         querySelectorAll: (selector) => selector === "[data-spawnpk-amount]" ? presets : buttons,
       } }, { timeout: 1000 });
-      for (const [value, expected] of [["25", "25"], ["2,5", "25"], ["0.0001", "25"], ["1000", "1000"], ["1000.0000", "25"], ["1000.0001", "25"], ["1001", "25"], ["1000000", "25"], ["", null], ["0", null], ["1", null], ["4", null], ["5", "5"], ["-2", "25"], ["1e3", "25"], ["<script>", "25"], ["0005", "5"], ["10", "10"]]) {
+      const exampleOnly = () => field.value === "" && !field["data-validated-amount"] &&
+        error.hidden && !exampleLabel.hidden && !requestHint.hidden && !estimate.hidden &&
+        estimateValue.textContent.startsWith(`${exampleAmount}T · $`) &&
+        previewPanel.hidden && previewToggle.hidden && !preview.textContent &&
+        finalPreview.hidden && !finalPreview.textContent && !finalHelp.hidden &&
+        buttons.every(button => button.disabled);
+      check(report, "features", exampleOnly() && requestTemplate.includes(`${amountLabel} ${exampleAmount}T`),
+        "SPAWNPK_EXAMPLE_ONLY", requestPage, "The example is independent of the unselected order and both copy controls.");
+      for (const [value, expected] of [
+        ["25", "25"], ["1000", "1000"], ["5", "5"], ["0005", "5"], ["10", "10"], ["25T", "25"], ["50t", "50"],
+        ["5.5", "5.5"], ["5,5", "5.5"], ["5.001T", "5.001"], ["1001", "1001"], ["2146.999", "2146.999"],
+        ["2147.000T", "2147"], ["2147", "2147"], ["5,125", "5.125"],
+        ...["5B", "5M", "10TT", "4T", "2,5", "0.0001", "1000.0000", "1000.0001", "2147.001T", "2148", "1000000",
+          "", "0", "1", "4", "-2", "1e3", "<script>", " 50 "].map(input => [input, null]),
+      ]) {
         field.value = "25";
         inputHandlers.input();
         field.value = value;
         inputHandlers.input();
+        if (value === "") {
+          check(report, "features", exampleOnly(), "SPAWNPK_CLEARED_AMOUNT", requestPage,
+            "Clearing a previous order must restore the example without retaining a copyable request.");
+          continue;
+        }
         const valid = expected !== null;
-        check(report, "features", !controls.hidden && error.hidden === valid &&
-          /^[0-9]{0,4}$/.test(field.value) && Number(field.value) <= 1000 &&
+        check(report, "features", !controls.disabled && error.hidden === valid && exampleLabel.hidden && requestHint.hidden &&
+          field.value === value &&
           finalPreview.hidden === !valid && finalHelp.hidden === valid &&
-          finalPreview.textContent === (valid ? preview.textContent : requestTemplate.replace(`${amountLabel} 10T`, `${amountLabel} 25T`)) &&
-          estimate.hidden === !valid && (valid ? estimateValue.textContent.startsWith(`${expected}T · ${language === "es" ? "Desde" : "From"} `) : estimateValue.textContent === "") &&
+          finalPreview.textContent === (valid ? preview.textContent : "") &&
+          estimate.hidden === !valid && (valid ? estimateValue.textContent.startsWith(`${expected}T · $`) : estimateValue.textContent === "") &&
           buttons.every(button => button.disabled === !valid) &&
-          (valid ? preview.textContent === requestTemplate.replace(`${amountLabel} 10T`, `${amountLabel} ${expected}T`) && preview.textContent.includes(`${amountLabel} ${expected}T`) : preview.textContent === error.textContent),
+          (valid ? preview.textContent === requestTemplate.replace(`${amountLabel} ${exampleAmount}T`, `${amountLabel} ${expected}T`) && preview.textContent.includes(`${amountLabel} ${expected}T`) : preview.textContent === error.textContent),
         "SPAWNPK_REQUEST_AMOUNT", requestPage, `Request amount ${JSON.stringify(value)} must produce the correct copy state without a stale quantity.`);
       }
       for (const [quantity, stack, size, totalBags] of [
         ["5", "50000", "small", 50000], ["9", "90000", "small", 90000],
         ["10", "100K", "thousands", 100000], ["25", "250K", "thousands", 250000],
         ["50", "500K", "thousands", 500000], ["999", "9990K", "thousands", 9990000],
-        ["1000", "10M", "millions", 10000000], ["", "", undefined, null],
+        ["1000", "10M", "millions", 10000000], ["5.055", "50550", "small", 50550],
+        ["2146.999", "21M", "millions", 21469990], ["2147", "21M", "millions", 21470000],
+        ["2147.001", "", undefined, null], ["5.0000", "", undefined, null], ["", "100K", "thousands", 100000],
         ["4", "", undefined, null], ["10", "100K", "thousands", 100000],
       ]) {
         field.value = quantity;
@@ -2233,24 +2308,7 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
           bagTotal.textContent === exact && estimate.hidden === (totalBags === null),
           "SPAWNPK_CASH_BAG_STACK", requestPage, `Quantity ${JSON.stringify(quantity)} must show the correct 100M bag conversion, OSRS stack threshold and invalid state.`);
       }
-      for (const [current, start, end, text, blocked] of [
-        ["10", 2, 2, "a", true], ["10", 2, 2, ".", true], ["10", 2, 2, "e", true],
-        ["1000", 4, 4, "1", true], ["100", 3, 3, "1", true], ["100", 3, 3, "0", false],
-        ["1000", 0, 4, "50", false], ["25", 0, 2, "1001", true],
-        ["25", 0, 2, "10000", true], ["25", 0, 2, "2.5", true], ["25", 0, 2, "-2", true],
-        ["25", 0, 2, "1e3", true], ["25", 0, 2, " 50 ", true], ["25", 0, 2, "1000", false],
-      ]) {
-        field.value = current;
-        field.selectionStart = start;
-        field.selectionEnd = end;
-        for (const eventName of ["beforeinput", "paste"]) {
-          let prevented = false;
-          inputHandlers[eventName]({data:text, clipboardData:{getData:()=>text}, preventDefault(){prevented=true;}});
-          check(report, "features", prevented === blocked && field.value === current,
-            "SPAWNPK_NUMERIC_INPUT_GUARD", requestPage, `${eventName} must ${blocked ? "reject" : "allow"} ${JSON.stringify(text)} at the selected range without changing its meaning.`);
-        }
-      }
-      check(report, "features", presets.map(button => button.getAttribute("data-spawnpk-amount")).join(",") === "5,10,25,50", "SPAWNPK_PRESET_AMOUNTS", requestPage, "The storefront must offer its four gold-amount shortcuts.");
+      check(report, "features", presets.map(button => button.getAttribute("data-spawnpk-amount")).join(",") === SERVERS.spawnPk.tiers.map(tier => tier.from).join(","), "SPAWNPK_PRESET_AMOUNTS", requestPage, "Each quantity threshold must be available as a shortcut.");
       const discordLinks = getTagEntries(requestHtml, "a").filter(({ attributes }) => String(attributes.href || "").startsWith("https://discord.com/users/"));
       check(report, "features", discordLinks.length >= 3 && discordLinks.every(({ attributes }) => !attributes.disabled && attributes["aria-disabled"] !== "true"), "SPAWNPK_DIRECT_CONTACT", requestPage, "Direct Discord contact must remain a native link independent of the amount form.");
       check(report, "features", ["spk-safety", "spk-source", "spk-payments"].every(id => requestHtml.includes(`id="${id}"`)) && !/href="#spk-safety">Gold Source/.test(requestHtml), "SPAWNPK_INFORMATION_TARGETS", requestPage, "Payment options, seller identity and gold source must have distinct destinations.");
@@ -2270,24 +2328,25 @@ async function validateSpawnPkFeatures(report, rootDir, buildDir, generated, man
       check(report, "features", !previewPanel.hidden && previewToggle["aria-expanded"] === "true", "SPAWNPK_PREVIEW_OPEN", requestPage, "The message preview must expand accessibly.");
       previewToggle.handlers.click();
       check(report, "features", previewPanel.hidden && previewToggle["aria-expanded"] === "false", "SPAWNPK_PREVIEW_CLOSE", requestPage, "The message preview must collapse accessibly.");
-      // Feed changed shared rates through the renderer and the actual controller.
-      for (const [usd, text] of [[13, language === "es" ? "325 $" : "$325"], [9.5, language === "es" ? "237,50 $" : "$237.50"], [null, null]]) {
-        const renderedRate = usd === null ? "" : renderPublishedRates('<strong data-rate-amount>$9</strong>',
+      // Change only the tier that applies to 25T. The headline must not set small-order prices.
+      for (const [usd, text] of [[13, language === "es" ? "$325,00" : "$325.00"], [9.5, language === "es" ? "$237,50" : "$237.50"], [null, null]]) {
+        const tiers = [{ from: 5, usd: 15 }, { from: 20, usd }, { from: 100, usd: 7 }];
+        const renderedRate = usd === null ? '<strong data-rate-usd="7"></strong>' : renderPublishedRates('<strong data-rate-amount>$9</strong>',
           { family: "commercial-featured", server: "spawnPk", language },
-          { spawnPk: { ...SERVERS.spawnPk, publishedRate: { ...SERVERS.spawnPk.publishedRate, usd, fractionDigits: 2 } } }, formatUsdAmount);
-        const machineRate = parseAttributes(renderedRate.match(/<strong\b[^>]*>/)?.[0] || "")["data-rate-usd"];
+          { spawnPk: { ...SERVERS.spawnPk, tiers } }, formatUsdAmount);
+        const attributes = parseAttributes(renderedRate.match(/<strong\b[^>]*>/)?.[0] || "");
         preview.textContent = requestTemplate;
-        field.value = "10";
-        new VmScript(runtime).runInNewContext({ document: {
+        field.value = "";
+        new VmScript(runtime).runInNewContext({ Event, document: {
           documentElement: { lang: language }, getElementById: id => nodes[id],
-          querySelector: selector => selector === "[data-rate-amount]" ? { getAttribute: () => machineRate } : controls,
+          querySelector: selectQuoteElement({ getAttribute: name => attributes[name] }),
           querySelectorAll: selector => selector === "[data-spawnpk-amount]" ? presets : buttons,
         } }, { timeout: 1000 });
         field.value = "25";
         inputHandlers.input();
         check(report, "features", estimate.hidden === (text === null) &&
-          (text === null ? estimateValue.textContent === "" : estimateValue.textContent === `25T · ${language === "es" ? "Desde" : "From"} ${text}`) &&
-          preview.textContent === requestTemplate.replace(`${amountLabel} 10T`, `${amountLabel} 25T`),
+          (text === null ? estimateValue.textContent === "" : estimateValue.textContent === `25T · ${text}`) &&
+          preview.textContent === requestTemplate.replace(`${amountLabel} ${exampleAmount}T`, `${amountLabel} 25T`),
           "SPAWNPK_ESTIMATE_RATE_SYNC", requestPage, "The indicative total must use the rendered numeric rate, preserve decimals, hide missing rates and stay out of the copied request.");
       }
       const details = { open: false };
@@ -2625,72 +2684,6 @@ async function validateJavaScriptSyntax(report, rootDir, buildDir) {
   }
 }
 
-async function validateCssBlockMarkers(report, rootDir) {
-  const css = await fs.readFile(path.join(rootDir, "styles.css"), "utf8");
-  const ranges = [...CSS_BLOCKS, COMMERCIAL_CSS_RANGE];
-  for (const range of ranges) {
-    const status = cssRangeStatus(css, range);
-    check(
-      report,
-      "assets",
-      status.startCount === 1,
-      "CSS_BLOCK_MARKER_AMBIGUOUS",
-      "styles.css",
-      `CSS range "${range.key}" start marker must occur exactly once; found ${status.startCount}.`,
-    );
-    if (range.end !== null) {
-      check(
-        report,
-        "assets",
-        status.endCount === 1,
-        "CSS_BLOCK_MARKER_AMBIGUOUS",
-        "styles.css",
-        `CSS range "${range.key}" end marker must occur exactly once; found ${status.endCount}.`,
-      );
-    }
-    check(
-      report,
-      "assets",
-      status.ordered,
-      "CSS_BLOCK_RANGE_INVALID",
-      "styles.css",
-      `CSS range "${range.key}" must have one unambiguous start and end in source order.`,
-    );
-  }
-}
-
-async function validateCssFeatureSlicing(report, rootDir) {
-  const css = (await fs.readFile(path.join(rootDir, "styles.css"), "utf8")).replace(
-    /\r\n?/g,
-    "\n",
-  );
-  const target = CSS_BLOCKS[0];
-  const sentinel = ".probe-card .probe-price";
-  const fixture =
-    `.probe-card { color: red; }\n.probe-price { color: blue; }\n` +
-    css.replace(target.start, `${target.start}\n${sentinel} { color: teal; }`);
-  const allFeatures = CSS_BLOCKS.map(({ key }) => key);
-  const enabled = createPageCss(fixture, {
-    family: PAGE_FAMILIES.home,
-    features: { css: allFeatures },
-  });
-  const disabled = createPageCss(fixture, {
-    family: PAGE_FAMILIES.home,
-    features: { css: allFeatures.filter((key) => key !== target.key) },
-  });
-  check(
-    report,
-    "assets",
-    enabled.includes(sentinel) &&
-      !disabled.includes(sentinel) &&
-      disabled.includes(".probe-card{") &&
-      disabled.includes(".probe-price{"),
-    "CSS_BLOCK_TREE_SHAKING_UNSAFE",
-    "tools/lib/bundles.mjs",
-    `Disabling CSS feature "${target.key}" must remove its compound selector while preserving identical class tokens outside the feature range.`,
-  );
-}
-
 async function validateEmittedDiscordIdentity(report, buildDir) {
   const staleUsernames = (DISCORD.templateUsernames || []).filter(
     (value) => value && value !== DISCORD.username,
@@ -2785,7 +2778,15 @@ async function validateManifestAndBudgets(
     "Build-manifest public page count is incorrect.",
   );
 
-  const rawCssBytes = (await fs.stat(path.join(rootDir, "styles.css"))).size;
+  const styles = await readStyleModules(rootDir);
+  const compatibilityCss = composeStyles(styles, authoringStyles);
+  const rawCssBytes = Buffer.byteLength(compatibilityCss);
+  check(
+    report, "assets",
+    (await fs.readFile(path.join(buildDir, "styles.css"), "utf8")).trim() === compatibilityCss,
+    "CSS_COMPATIBILITY_DRIFT", "styles.css",
+    "The compatibility stylesheet must contain the full authoring cascade.",
+  );
   const rawJsBytes = (await fs.stat(path.join(rootDir, "script.js"))).size;
   const compatibilityScript = await fs.readFile(path.join(buildDir, "script.js"), "utf8");
   check(
@@ -2858,7 +2859,7 @@ async function validateManifestAndBudgets(
     );
 
     const sourceReferences = sourceBundleReferences(
-      sourceTemplates.get(page.output) || "",
+      renderStorefront(sourceTemplates.get(page.output) || "", page),
       page,
       rootDir,
     );
@@ -2894,6 +2895,16 @@ async function validateManifestAndBudgets(
     if (cssExists) {
       const css = await fs.readFile(path.join(buildDir, cssPath));
       const cssText = css.toString("utf8");
+      const plan = pageStylePlan(page);
+      check(
+        report, "assets",
+        arraysEqual(record.css.modules?.before || [], plan.before) &&
+          arraysEqual(record.css.modules?.after || [], plan.after) &&
+          cssText.startsWith(expectedBundledCssSource(composeStyles(styles, plan.before))) &&
+          cssText.trimEnd().endsWith(expectedBundledCssSource(composeStyles(styles, plan.after))),
+        "CSS_MODULE_ORDER", page.output,
+        "The bundle must include the declared CSS modules in order around the page-local styles.",
+      );
       check(
         report,
         "assets",
@@ -3180,11 +3191,12 @@ async function validateGeneratedSite(report, rootDir, buildResult) {
     }
   }
 
+  validateSearchPreviews(report, generated, fileSet, buildDir);
   for (const page of pages) {
     const html = generated.get(page.output);
     const source = sources.get(page.output);
     if (!html || !source) continue;
-    check(report, 'content', revisions[page.output]?.hash === contentRevisionHash(source),
+    check(report, 'content', revisions[page.output]?.hash === contentRevisionHash(source, page),
       'CONTENT_REVISION_STALE', page.source, 'Main content changed. Run npm run stamp -- <output> for substantive changes or add --minor for corrections.');
     check(report, 'content', !page.lastModified || /^\d{4}-\d{2}-\d{2}$/.test(page.lastModified),
       'CONTENT_REVISION_DATE', page.source, 'Revision dates must be a verified ISO date or omitted.');
@@ -3253,8 +3265,6 @@ async function validateGeneratedSite(report, rootDir, buildResult) {
   );
   await validateGeneratedSiteMetadata(report, rootDir, buildDir);
   await validateSitemap(report, buildDir);
-  await validateCssBlockMarkers(report, rootDir);
-  await validateCssFeatureSlicing(report, rootDir);
   await validateJavaScriptSyntax(report, rootDir, buildDir);
   await validateEmittedDiscordIdentity(report, buildDir);
   await validateManifestAndBudgets(
@@ -3281,7 +3291,13 @@ export async function validateSite({ rootDir = projectRoot } = {}) {
     await validatePackageMetadata(report, root);
     await validateWorkflow(report, root);
     try {
-      await promisify(execFile)(process.execPath, ["--test", path.join(root, "tools/tests/hardening.test.mjs")],
+      const testDir = path.join(root, "tools", "tests");
+      const testFiles = (await fs.readdir(testDir, { withFileTypes: true }))
+        .filter(entry => entry.isFile() && entry.name.endsWith(".test.mjs"))
+        .map(entry => path.join(testDir, entry.name))
+        .sort(comparePaths);
+      if (!testFiles.length) throw new Error("No backend regression tests found.");
+      await promisify(execFile)(process.execPath, ["--test", ...testFiles],
         { cwd: root, timeout: 60_000, maxBuffer: 2_000_000 });
       check(report, "build", true, "BACKEND_REGRESSION_SUITE", null, "Backend regression tests passed.");
     } catch (error) {

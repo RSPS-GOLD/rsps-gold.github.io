@@ -1,0 +1,425 @@
+/* From the server directory to the two Discord messages. */
+.trade-band {
+  padding-block: clamp(44px, 4.6vw, 68px);
+  background: #101b2d;
+}
+.trade-band h2 {
+  font-size: clamp(30px, 3.6vw, 40px);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.trade-band h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.015em; }
+.trade-band p:not(.directory-kicker), .trade-notes p {
+  color: #c6d3e6;
+  line-height: 1.58;
+  margin: 8px 0 0;
+  text-wrap: pretty;
+}
+:is(.trade-band, .trade-notes) p a {
+  color: #ffda8b;
+  text-decoration: underline;
+  text-decoration-color: #c298567a;
+  text-underline-offset: 4px;
+}
+:is(.trade-band, .trade-notes) p a:hover { color: #ffecbb; text-decoration-color: currentColor; }
+:is(.trade-band,.trade-notes,.payment-options,.home-footer) :is(summary,a,button):focus-visible {
+  outline: 3px solid #ffda88;
+  outline-offset: 3px;
+}
+.trade-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 24px;
+}
+.trade-links a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #ffd488;
+  font-weight: 650;
+  font-size: 15px;
+}
+.trade-links a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* The gold bag is a decorative item from the SpawnPK catalogue. */
+.sell-gold {
+  background:
+    linear-gradient(90deg, #0b111dfc 10%, #0c1423ed 45%, #0f1522a8 72%, #0b1221e6),
+    url("/assets/rsps-adventure-background.webp") center 60% / cover;
+  border-bottom: 1px solid #374054;
+}
+.sell-gold .shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.seller-info h2 + p:not(.directory-kicker) { margin-top: 18px; }
+.seller-info p a { white-space: nowrap; }
+.seller-info p:not(.directory-kicker) { font-size: 17px; }
+.seller-bag {
+  justify-self: center;
+  width: min(82%, 254px);
+  height: auto;
+  background: radial-gradient(ellipse 48% 6% at 50% 91%, #050911e0, transparent),
+              radial-gradient(closest-side, #ffbb4829, transparent);
+}
+
+/* One sequence, with the action after all three steps on narrow screens. */
+.buying-guide .shell {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 6%;
+}
+.buying-guide header { align-self: end; }
+.buying-guide .step-actions { align-self: start; }
+.buying-steps {
+  grid-area: 1 / 2 / 3;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: order;
+}
+.buying-steps li {
+  position: relative;
+  padding-left: 64px;
+  counter-increment: order;
+}
+.buying-steps li:not(:last-child) { padding-bottom: 30px; }
+.buying-steps li::before {
+  content: counter(order);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #a88951;
+  background: #27262a;
+  color: #ffda8b;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.buying-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 48px;
+  bottom: 4px;
+  left: 21px;
+  width: 1px;
+  background: #81683e;
+}
+.buying-steps p:not(.directory-kicker) { margin-top: 5px; }
+
+.trade-notes { padding-block: 32px; background: #1c212c; border-bottom: 1px solid #3b414b; }
+.trade-notes .shell { display: flex; align-items: center; gap: clamp(24px, 4vw, 68px); }
+.trade-notes h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+  color: #ffdc92;
+  font-size: 22px;
+  letter-spacing: -.02em;
+}
+.trade-notes p { margin: 0; }
+
+.trade-faq { background: #0e1727; }
+.faq-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: clamp(36px, 5vw, 80px);
+  margin-top: 36px;
+}
+.faq-list h3 { margin-bottom: 18px; color: #ffda90; }
+.faq-list details { border-top: 1px solid #334259; }
+.faq-list details:last-child { border-bottom: 1px solid #334259; }
+.faq-list summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+  min-height: 64px;
+  padding: 15px 2px;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: "";
+  flex: 0 0 16px;
+  height: 16px;
+  color: #bdcce3;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.faq-list details[open] summary::after { background-size: 100% 2px, 0 0; }
+.faq-list summary:hover, .faq-list details[open] summary { color: #ffe2a4; }
+.faq-list details p:not(.directory-kicker) { margin: 0 30px 20px 2px; }
+.minimum-orders {
+  width: 100%;
+  margin-bottom: 14px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.minimum-orders caption { padding: 0 2px 12px; color: #c6d3e6; text-align: left; }
+.minimum-orders :is(th, td) {
+  padding: 0 2px;
+  border-bottom: 1px solid #25364c;
+}
+.minimum-orders thead th { padding-bottom: 6px; font-size: 14px; color: #bbcbe1; }
+.minimum-orders :is(th, td):not(:first-child) { text-align: right; padding-left: 8px; }
+.minimum-orders td:last-child { font-weight: 700; }
+.minimum-orders a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffda8b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.minimum-orders a:hover { color: #ffecbb; }
+
+/* A warm edge above the messages and a cool wash behind the Discord profile. */
+.trade-contact {
+  background:
+    linear-gradient(90deg, transparent, #44506a 12%, #d7b376 29%, #3f526c 48%, #44768a 77%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 34% 64% at 27% 0, #c58a3c12, transparent),
+    radial-gradient(ellipse 47% 130% at 81% 44%, #19648652, transparent),
+    linear-gradient(163deg, #151e32, #0e192b 50%, #0b1322);
+}
+/* Fade the curves out in the margins of the 1120px content area. */
+@media (min-width: 1280px) {
+  .trade-contact { position: relative; isolation: isolate; }
+  .trade-contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 50% 122% at -22% 123%, transparent 72%, #879fda40 72.14%, #344f912d 72.32%, transparent 83%),
+      radial-gradient(ellipse 53% 132% at 118% -39%, transparent 81%, #80d6f041 81.14%, #3f95ad29 81.32%, transparent 94%);
+    mask-image: linear-gradient(90deg, #000, transparent calc(50% - 560px) calc(50% + 560px), #000);
+  }
+}
+.contact-desk {
+  display: grid;
+  justify-content: space-between;
+  align-items: center;
+  grid-template-columns: 48% 43%;
+}
+.contact-invite header p:not(.directory-kicker) {
+  font-size: 16px;
+  margin: 12px 0 0;
+  max-width: 49ch;
+}
+.trade-contact h2 {
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.3;
+}
+.message-options { margin-top: 19px; }
+.message-options > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  padding-block: 13px 18px;
+  border-top: 1px solid #38495f;
+}
+.message-options > div:last-child { padding-bottom: 0; }
+.message-options h3 { font-size: 19px; }
+.message-options p[id] {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  user-select: all;
+}
+.message-options p span { color: #ffdb93; white-space: nowrap; }
+.trade-contact .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  color: #e1eafa;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 7px 11px;
+  background: #101d31;
+  border: 1px solid #536b8d;
+}
+.message-options .copy-btn { grid-area: 1 / 2; }
+.trade-contact .copy-btn::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 17px;
+  mask: url("assets/copy-icon.svg") center/contain no-repeat;
+  background: currentColor;
+}
+.trade-contact .copy-btn:hover { background: #233651; color: #fff; border-color: #90accf; }
+.trade-contact .copy-btn.is-copied { color: #92f5ce; border-color: #78d9c0; }
+.trade-contact .copy-btn.is-copied::before {
+  mask: none;
+  background: currentColor;
+  clip-path: polygon(0 54%, 10% 43%, 36% 69%, 89% 13%, 100% 24%, 36% 91%);
+}
+.discord-account {
+  --pad: clamp(18px, 1.7vw, 26px);
+  padding: var(--pad) var(--pad) 13px;
+  background: radial-gradient(ellipse at top left, #1b354b, transparent 62%), #121e32;
+  border: 1px solid #4a6583;
+  border-radius: 14px;
+  box-shadow: 0 10px 32px #0309185e;
+}
+.account-name, .account-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.account-name img { width: 54px; height: 54px; border-radius: 50%; border: 1px solid #477c95; }
+.account-name div { margin-right: auto; }
+.account-name h3, .account-number p:not(.directory-kicker) {
+  margin: 0 0 3px;
+  color: #c4d4ed;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.account-name strong, .account-number strong { user-select: all; }
+.account-name strong { font-size: 25px; line-height: 1.25; }
+.account-number {
+  margin-top: 20px;
+  border-block: 1px solid #394f6a;
+  padding-block: 16px;
+}
+.account-number strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.account-check {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 2px 11px;
+  margin-top: 16px;
+}
+.account-check p:not(.directory-kicker) { margin: 0; font-size: 15px; line-height: 1.5; }
+.account-check strong { color: #fff; }
+.account-check details { grid-column: 2; }
+.account-check summary {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: #ffd17a;
+  font-weight: 650;
+  font-size: 14px;
+}
+.account-check summary::-webkit-details-marker { display: none; }
+.account-check summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.account-check summary:hover { color: #ffe5b4; }
+.account-check details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.discord-account .btn { width: 100%; margin-top: 18px; }
+@media (max-width: 1079px) {
+  .contact-desk {
+    width: min(950px, 100% - 48px);
+    grid-template-columns: minmax(0, 1fr) minmax(344px, 43%);
+    gap: 36px;
+  }
+}
+@media (max-width: 920px) {
+  .discord-account { padding: 18px 18px 10px; }
+  .account-name, .account-number { gap: 8px; }
+  .account-name img { width: 42px; height: 42px; }
+  .discord-account .copy-btn { font-size: 13px; gap: 5px; padding-inline: 7px; }
+}
+@media (max-width: 789px) {
+  .contact-desk { grid-template-columns: minmax(0,1fr); width: min(510px, 100% - 32px); gap: 26px; }
+  .contact-invite header { text-align: center; }
+  .contact-invite header .directory-kicker { display: none; }
+  .contact-invite header p:not(.directory-kicker) { margin: 8px auto 0; text-wrap: balance; }
+  .message-options { margin-top: 15px; }
+  .message-options > div { gap: 8px; padding-block: 14px 18px; }
+  .message-options h3 { font-size: 18px; }
+  .message-options .copy-btn { font-size: 13px; padding-inline: 9px; }
+}
+@media (max-width: 380px) {
+  .contact-desk { gap: 22px; }
+  .trade-contact h2 { font-size: clamp(26px, 8.3vw, 30px); }
+  .message-options > div { padding-block: 9px 14px; gap: 4px; }
+  .message-options > div:last-child { padding-bottom: 0; }
+  .discord-account .copy-btn { font-size: 0; gap: 0; min-width: 44px; }
+  .account-number { padding-block: 14px; }
+  .account-number strong { font-size: 16px; }
+  .account-name strong { font-size: 23px; }
+}
+
+.footer.home-footer { background: #090f19; backdrop-filter: none; }
+.home-footer .shell { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 28px; }
+.home-footer .footer-intro p { max-width: 42ch; margin: 14px 0 0; color: #a7b7d0; font-size: 14px; }
+.home-footer nav { justify-items: start; align-content: start; font-weight: 500; color: #c2cde1; gap: 0; }
+.home-footer nav h2 { font-size: 17px; margin-bottom: 10px; color: #fff; }
+.home-footer nav a { display: inline-flex; align-items: center; min-height: 32px; }
+
+@media (max-width: 980px) {
+  main > :is(.trade-band,.trade-notes,.payment-options), #selling-message { scroll-margin-top: 10px; }
+  .trade-links { gap: 6px 18px; }
+  .seller-info p:not(.directory-kicker) { font-size: 16px; }
+}
+@media (max-width: 799px) {
+  .buying-guide .shell, .faq-groups { grid-template-columns: minmax(0,1fr); }
+  .buying-guide .shell { grid-template-rows: auto; }
+  .buying-steps { grid-area: auto; margin-top: 28px; }
+  .buying-steps li { padding-left: 56px; }
+  .buying-steps li:not(:last-child) { padding-bottom: 24px; }
+  .trade-notes .shell { display: block; }
+  .trade-notes p { margin-top: 12px; }
+}
+@media (max-width: 719px) {
+  .trade-band { padding-block: 36px; }
+  .sell-gold .shell { display: block; position: relative; }
+  .sell-gold { background-image: linear-gradient(90deg, #0b111dfc, #0c1423bf), url("/assets/rsps-adventure-background.webp"); }
+  .seller-info h2, .seller-info .directory-kicker { padding-right: 88px; }
+  .seller-info h2 + p:not(.directory-kicker) { margin-top: 20px; }
+  .seller-bag { position: absolute; top: -10px; right: 0; width: 80px; }
+  .faq-groups { margin-top: 26px; }
+  .faq-list h3 { font-size: 18px; margin-bottom: 12px; }
+  .faq-list summary { padding-block: 14px; min-height: 56px; }
+  .home-footer .shell { grid-template-columns: 1fr 1fr; gap: 26px 16px; }
+  .footer-intro { grid-column: 1 / -1; }
+  .home-footer nav a { min-height: 40px; }
+}
+@media (max-width: 550px) {
+  .trade-links { flex-direction: column; }
+  .trade-links .btn { width: 100%; }
+}
+@media (max-width: 380px) {
+  .seller-info h2, .seller-info .directory-kicker { padding-right: 66px; }
+  .seller-bag { width: 62px; top: 0; }
+}

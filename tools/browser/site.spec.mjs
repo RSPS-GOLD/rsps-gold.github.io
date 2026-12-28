@@ -5,7 +5,10 @@ import { pages } from '../../src/data/pages.mjs';
 import { minifyCss } from '../lib/bundles.mjs';
 
 test('CSS minification preserves every parsed selector in the authoring corpus', async ({page}) => {
-  const files = (await fs.readdir('.')).filter(file => file.endsWith('.css'));
+  const files = [
+    ...(await fs.readdir('.')).filter(file => file.endsWith('.css') && file !== 'styles.css'),
+    ...(await fs.readdir('src/styles')).filter(file => file.endsWith('.css')).map(file => 'src/styles/' + file),
+  ];
   for (const file of files) {
     const source = await fs.readFile(file,'utf8');
     const result = await page.evaluate(({source, compact}) => {
@@ -31,6 +34,25 @@ test('all generated pages load without broken resources, console errors or overf
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),entry.output).toBe(true);
   }
   expect(errors).toEqual([]);
+});
+
+test('reduced motion switches to the narrow header without animating its layout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/roat-pkz-gold.html', '/es/roat-pkz-gold.html', '/impact-gold.html']) {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(path);
+    await page.setViewportSize({ width: 320, height: 700 });
+    const metrics = await page.evaluate(() => {
+      const box = document.querySelector('.site-menu-toggle').getBoundingClientRect();
+      const logo = document.querySelector('.header__inner .logo img');
+      return {
+        fits: box.width > 0 && box.left >= 0 && box.right <= innerWidth,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        transition: getComputedStyle(logo).transitionProperty,
+      };
+    });
+    expect(metrics, path).toEqual({ fits: true, overflow: 0, transition: 'none' });
+  }
 });
 
 test('static headers stay in place while delayed scripts load, with working menus', async ({page}) => {
@@ -76,14 +98,17 @@ test('SpawnPK calculator handles limits, estimates and real clipboard copying in
     expect(quoteBox.y).toBeLessThan(sellerBox.y);
     expect(await page.locator('.spk-button').first().evaluate(node => getComputedStyle(node).minHeight)).toBe('48px');
     const input = page.locator('#spawnpk-amount');
-    for (const amount of ['5','10','1000']) {
+    for (const [amount, usd] of [['5', 45], ['10', 90], ['20', 160], ['51', 382.50], ['1000', 7000]]) {
       await input.fill(amount);
       await expect(input).toHaveAttribute('aria-invalid','false');
       await expect(page.locator('#spawnpk-order-message')).toContainText(`${amount}T`);
-      const total = (await page.locator('#spawnpk-estimate-value').textContent()).split('·')[1].replace(/\D/g,'');
-      expect(total).toBe({'5':'45','10':'90','1000':'9000'}[amount]);
+      const total = await page.locator('#spawnpk-estimate-value').textContent();
+      const currency = new Intl.NumberFormat(url.startsWith('/es/') ? 'es-ES' : 'en-US', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always',
+      });
+      expect(total).toBe(`${amount}T · $${currency.format(usd)}`);
       const bags = (await page.locator('#spawnpk-bag-total').textContent()).split('×')[0].replace(/\D/g,'');
-      expect(bags).toBe({'5':'50000','10':'100000','1000':'10000000'}[amount]);
+      expect(bags).toBe(String(Number(amount) * 10_000));
       await page.locator('[data-copy-target="spawnpk-order-message"]').first().click();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`${amount}T`);
     }
@@ -94,9 +119,10 @@ test('SpawnPK calculator handles limits, estimates and real clipboard copying in
   }
 });
 
-test('representative pages have no serious accessibility violations', async ({page}) => {
+test('all generated pages have no serious accessibility violations', async ({page}) => {
   const failures = [];
-  for (const url of ['/', '/es/', '/spawnpk-gold.html','/es/spawnpk-gold.html','/spawnpk-starter-guide.html','/roat-pkz-starter-guide.html','/guides.html','/impact-gold.html']) {
+  test.setTimeout(240_000);
+  for (const {pathname:url} of pages) {
     await page.goto(url);
     await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => (await window.axe.run()).violations.filter(v => ['serious','critical'].includes(v.impact)).map(v => ({id:v.id,nodes:v.nodes.map(n => n.target)})));

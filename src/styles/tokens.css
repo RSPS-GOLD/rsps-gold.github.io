@@ -1,0 +1,13 @@
+:root {
+  --background: #070a12;
+  --secondary: #0b1020;
+  --card: #101624;
+  --border: #273044;
+  --gold: #f5b942;
+  --gold-hover: #ffd166;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --success: #22c55e;
+  --discord: #5865f2;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+}

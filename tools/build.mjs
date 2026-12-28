@@ -1,3 +1,4 @@
+import { renderStorefront } from './lib/storefront.mjs';
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +21,16 @@ import { pages, translationClusters } from "../src/data/pages.mjs";
 import guideImages from "../src/data/optimized-guide-images.json" with { type: "json" };
 import { renderRevisionDate } from './lib/content-revisions.mjs';
 import { parseAttributes, resolveLocalUrl } from "../scripts/lib/html.mjs";
-import { createPageCss, createPageJs } from "./lib/bundles.mjs";
+import {
+  authoringStyles,
+  composeStyles,
+  createPageCss,
+  createPageJs,
+  memoizeMinifier,
+  minifyCss,
+  minifyJavaScript,
+  pageStylePlan,
+} from "./lib/bundles.mjs";
 import {
   extractInlineHeadStyles,
   extractInlineRuntimeScripts,
@@ -53,28 +63,25 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 const OPTIMIZED_IMAGES = Object.freeze({
   ...guideImages,
+  "assets/eldorado-logo.png": {
+    path: "assets/eldorado-logo-168.webp", width: 168, height: 168,
+  },
+  "assets/sythe-logo.png": {
+    path: "assets/sythe-logo-288.webp", width: 288, height: 108,
+  },
+  "assets/spawnpk-logo.png": {
+    path: "assets/spawnpk-sales/spk-5cc3c74a1cf3.webp", width: 240, height: 135,
+  },
   "assets/spawnpk-sales/spk-a6cdeb9f88b8.webp": {
     path: "assets/spawnpk-sales/cash-bag-396.webp", width: 396, height: 404,
   },
   "assets/spawnpk-sales/spk-ea3e6a08cea4.webp": {
     path: "assets/spawnpk-sales/unholy-behemoth-720.webp", width: 720, height: 469,
-    variants: [{ path: "assets/spawnpk-sales/unholy-behemoth-480.webp", width: 480 }],
-    sizes: "(max-width: 680px) 80vw, 360px",
-  },
-  "assets/spawnpk-sales/spk-5edd029b92ba.webp": {
-    path: "assets/spawnpk-sales/bloodrend-720.webp", width: 720, height: 912,
-    variants: [{ path: "assets/spawnpk-sales/bloodrend-480.webp", width: 480 }],
-    sizes: "(max-width: 680px) 40vw, 180px",
-  },
-  "assets/spawnpk-sales/spk-468ea26acabd.webp": {
-    path: "assets/spawnpk-sales/webweaver-720.webp", width: 720, height: 854,
-    variants: [{ path: "assets/spawnpk-sales/webweaver-480.webp", width: 480 }],
-    sizes: "(max-width: 680px) 40vw, 180px",
-  },
-  "assets/spawnpk-sales/spk-cd400b427902.webp": {
-    path: "assets/spawnpk-sales/tumekens-shadow-720.webp", width: 720, height: 678,
-    variants: [{ path: "assets/spawnpk-sales/tumekens-shadow-480.webp", width: 480 }],
-    sizes: "(max-width: 680px) 80vw, 360px",
+    variants: [
+      { path: "assets/spawnpk-sales/unholy-behemoth-320.webp", width: 320 },
+      { path: "assets/spawnpk-sales/unholy-behemoth-480.webp", width: 480 },
+    ],
+    sizes: "(max-width: 600px) 23vw, 176px",
   },
 
   "assets/rsps-adventure-background.png": {
@@ -91,11 +98,6 @@ const OPTIMIZED_IMAGES = Object.freeze({
     path: "assets/rsps-gold-hub-logo.webp",
     width: 776,
     height: 305,
-  },
-  "assets/add-a6d9-discord-button.png": {
-    path: "assets/discord-contact-button-v2.webp",
-    width: 1536,
-    height: 1024,
   },
   "assets/a6d9-avatar.png": {
     path: "assets/discord-profile-avatar.webp",
@@ -144,14 +146,14 @@ const OPTIMIZED_IMAGES = Object.freeze({
     variants: [
       { path: "assets/runex-logo-240.webp", width: 240 },
     ],
-    sizes: "(max-width: 600px) 44vw, 280px",
+    sizes: "190px",
   },
   "assets/ferox-logo.png": {
     path: "assets/ferox-logo.webp",
     width: 448,
     height: 284,
     variants: [{ path: "assets/ferox-logo-240.webp", width: 240 }],
-    sizes: "(max-width: 600px) 44vw, 280px",
+    sizes: "190px",
   },
   "assets/near-reality-logo.png": {
     path: "assets/near-reality-logo.webp",
@@ -161,12 +163,12 @@ const OPTIMIZED_IMAGES = Object.freeze({
       { path: "assets/near-reality-logo-240.webp", width: 240 },
       { path: "assets/near-reality-logo-480.webp", width: 480 },
     ],
-    sizes: "(max-width: 600px) 44vw, 280px",
+    sizes: "190px",
   },
   "assets/payment-icons/rs3-logo.png": {
-    path: "assets/payment-icons/rs3-logo.webp",
-    width: 624,
-    height: 220,
+    path: "assets/spawnpk-sales/payment-rs3.webp",
+    width: 288,
+    height: 102,
   },
 });
 
@@ -254,14 +256,28 @@ function createSitemap() {
   return lines.join("\n");
 }
 
-function addHomepageImagePreload(html, page) {
-  if (page.family !== "home") return html;
-  const preload =
-    '    <link rel="preload" as="image" href="/assets/images/wide_bright_medieval_fantasy_runescape_style_vill.webp" type="image/webp" fetchpriority="high" />';
-  return html.replace(/<\/head>/i, `${preload}\n  </head>`);
+function addHeroPreload(html, page) {
+  const home = page.family === "home";
+  if (page.family === "commercial-featured") {
+    // Desktop paints the scene as its largest image. Let CSS choose the player art by density.
+    const scene = {
+      impact: "impact-fight-caves",
+      roatPkz: "roatpkz-hero-bg-1600",
+      spawnPk: "spawnpk-wilderness",
+    }[page.server];
+    if (!scene) throw new Error(`Missing hero image for ${page.server}`);
+    return html.replace(/<\/head>/i, `    <link rel="preload" as="image" media="(min-width: 981px)" href="/assets/img/heroes/${scene}.webp" type="image/webp" fetchpriority="high" />\n  </head>`);
+  }
+  if (!home) return html;
+  // Match the hero media rules so the browser only prioritizes the visible scene.
+  const links = [
+    '    <link rel="preload" as="image" media="(max-width: 980px)" href="/assets/rsps-adventure-background.webp" type="image/webp" fetchpriority="high" />',
+    '    <link rel="preload" as="image" media="(min-width: 981px)" href="/assets/images/rsps-market.webp" type="image/webp" fetchpriority="high" />',
+  ];
+  return html.replace(/<\/head>/i, links.join("\n") + "\n  </head>");
 }
 
-async function extractPageStylesheets(html, page, rootDir) {
+async function extractPageStylesheets(html, page, rootDir, readSource) {
   const files = [];
   const rendered = html.replace(/\s*<link\b[^>]*>\s*/gi, (tag) => {
     const attributes = parseAttributes(tag);
@@ -274,16 +290,14 @@ async function extractPageStylesheets(html, page, rootDir) {
     files.push(resolved.file);
     return "\n";
   });
-  const chunks = [];
-  for (const file of [...new Set(files)]) {
-    chunks.push(
-      `/* Page stylesheet: ${file} */\n${(await fs.readFile(path.join(rootDir, file), "utf8")).replace(/\r\n?/g, "\n").trim()}`,
-    );
-  }
-  return { html: rendered, css: chunks.join("\n\n"), files: [...new Set(files)] };
+  const unique = [...new Set(files)];
+  const chunks = await Promise.all(unique.map(async file =>
+    `/* Page stylesheet: ${file} */\n${(await readSource(file)).replace(/\r\n?/g, "\n").trim()}`
+  ));
+  return { html: rendered, css: chunks.join("\n\n"), files: unique };
 }
 
-async function extractPageScripts(html, page, rootDir) {
+async function extractPageScripts(html, page, rootDir, readSource, minify) {
   const files = [];
   const rendered = html.replace(
     /\s*<script\b[^>]*\bsrc\s*=\s*["'][^"']+["'][^>]*><\/script>\s*/gi,
@@ -298,34 +312,26 @@ async function extractPageScripts(html, page, rootDir) {
       return "\n";
     },
   );
-  const chunks = [];
-  for (const file of [...new Set(files)]) {
-    chunks.push(
-      `/* Page runtime: ${file} */\n${(await fs.readFile(path.join(rootDir, file), "utf8")).replace(/\r\n?/g, "\n").trim()}`,
-    );
-  }
-  return { html: rendered, js: chunks.join("\n\n"), files: [...new Set(files)] };
+  const unique = [...new Set(files)];
+  const chunks = await Promise.all(unique.map(async file =>
+    `/* Page runtime: ${file} */\n${minify(await readSource(file))}`
+  ));
+  return { html: rendered, js: chunks.join("\n\n"), files: unique };
 }
 
-async function copyRootRuntimeFiles(rootDir, outputDir) {
-  const entries = await fs.readdir(rootDir, { withFileTypes: true });
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, "en"))) {
-    if (!entry.isFile()) continue;
-    const isPageCss = entry.name.endsWith(".css") && entry.name !== "styles.css";
-    const isPageJs = entry.name.endsWith(".js") && entry.name !== "script.js";
-    if (!isPageCss && !isPageJs) continue;
-    await fs.copyFile(path.join(rootDir, entry.name), path.join(outputDir, entry.name));
-  }
+export async function readStyleModules(rootDir) {
+  const directory = path.join(rootDir, "src", "styles");
+  const files = (await fs.readdir(directory)).filter(file => file.endsWith(".css")).sort();
+  return new Map(await Promise.all(files.map(async file => [
+    path.basename(file, ".css"),
+    await fs.readFile(path.join(directory, file), "utf8"),
+  ])));
 }
 
-async function copyStaticFiles(rootDir, outputDir, discord) {
+async function copyStaticFiles(rootDir, outputDir, discord, styles, globalJs) {
   await copyTree(path.join(rootDir, "assets"), path.join(outputDir, "assets"));
-  await copyRootRuntimeFiles(rootDir, outputDir);
-  await fs.copyFile(path.join(rootDir, "styles.css"), path.join(outputDir, "styles.css"));
-  const compatibilityScript = renderCompatibilityScript(
-    await fs.readFile(path.join(rootDir, "script.js"), "utf8"),
-    discord,
-  );
+  await writeText(path.join(outputDir, "styles.css"), composeStyles(styles, authoringStyles));
+  const compatibilityScript = renderCompatibilityScript(globalJs, discord);
   await writeText(path.join(outputDir, "script.js"), compatibilityScript);
   await fs.writeFile(path.join(outputDir, ".nojekyll"), "", "utf8");
 }
@@ -356,26 +362,19 @@ async function writeSiteMetadata(rootDir, outputDir) {
   );
 }
 
-async function sourceDigest(rootDir) {
-  const rootRuntimeFiles = (await fs.readdir(rootDir, { withFileTypes: true }))
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        ((entry.name.endsWith(".css") && entry.name !== "styles.css") ||
-          (entry.name.endsWith(".js") && entry.name !== "script.js")),
-    )
-    .map((entry) => entry.name);
+async function sourceMetadata(rootDir, styles, sources, runtimeFiles) {
   const assetInputs = (await discoverFiles(path.join(rootDir, "assets"))).map(
     (relative) => `assets/${relative}`,
   );
   const inputs = [...new Set([
     "styles.css",
-    "src/styles/error-page.css",
+    ...Array.from(styles.keys(), name => "src/styles/" + name + ".css"),
     "script.js",
     "src/templates/site.webmanifest.json",
-    "src/styles/discord-identity.css",
-    "src/styles/home-server-picker.css",
+    "tools/lib/storefront.mjs",
+    "tools/lib/stack-quote.mjs",
     "src/data/site.mjs",
+    "src/data/server-directory.mjs",
     "src/data/pages.mjs",
     "src/data/optimized-guide-images.json",
     "src/data/content-revisions.json",
@@ -386,7 +385,7 @@ async function sourceDigest(rootDir) {
     "tools/lib/files.mjs",
     "tools/lib/html-render.mjs",
     ...pages.map(({ source }) => source),
-    ...rootRuntimeFiles,
+    ...runtimeFiles,
     ...assetInputs,
   ])].sort();
   const textExtensions = new Set([
@@ -400,22 +399,32 @@ async function sourceDigest(rootDir) {
     ".webmanifest",
     ".xml",
   ]);
-  const parts = [];
-  for (const input of inputs) {
-    const bytes = await fs.readFile(path.join(rootDir, input));
+  const sizes = new Map();
+  async function digestPart(input) {
+    const bytes = await (sources.get(input) ?? fs.readFile(path.join(rootDir, input)));
+    if (input.startsWith("assets/")) sizes.set(input, Buffer.byteLength(bytes));
     const digestInput = textExtensions.has(path.extname(input).toLowerCase())
       ? bytes.toString("utf8").replace(/\r\n?/g, "\n")
       : bytes;
-    parts.push(`${input}\0${sha256(digestInput)}\n`);
+    return `${input}\0${sha256(digestInput)}\n`;
   }
-  return sha256(parts.join(""));
+  // Bound simultaneous asset reads and preserve the sorted digest order.
+  const parts = [];
+  const batchSize = 8;
+  for (let i = 0; i < inputs.length; i += batchSize) {
+    parts.push(...await Promise.all(inputs.slice(i, i + batchSize).map(digestPart)));
+  }
+  return { sourceDigest: sha256(parts.join("")), optimizedAssets: optimizedAssetStats(sizes) };
 }
 
-async function optimizedAssetStats(rootDir) {
+function optimizedAssetStats(sizes) {
   const stats = {};
   for (const [original, optimized] of Object.entries(OPTIMIZED_IMAGES)) {
-    const originalBytes = (await fs.stat(path.join(rootDir, original))).size;
-    const optimizedBytes = (await fs.stat(path.join(rootDir, optimized.path))).size;
+    const originalBytes = sizes.get(original);
+    const optimizedBytes = sizes.get(optimized.path);
+    if (originalBytes === undefined || optimizedBytes === undefined) {
+      throw new Error(`Missing asset in image pair: ${original} / ${optimized.path}`);
+    }
     stats[original] = {
       output: optimized.path,
       originalBytes,
@@ -433,35 +442,47 @@ export async function buildSite({
 } = {}) {
   const root = path.resolve(rootDir);
   const output = await recreateDirectory(root, outputDir);
-  await copyStaticFiles(root, output, DISCORD);
+  const styles = await readStyleModules(root);
+  // Reuse the same text for both languages, the compatibility files and the manifest.
+  // Each build starts fresh. Binary assets are only held for one digest batch.
+  const sources = new Map([...styles].map(([name, css]) => [`src/styles/${name}.css`, css]));
+  function readSource(file) {
+    if (!sources.has(file)) sources.set(file, fs.readFile(path.join(root, file), "utf8"));
+    return sources.get(file);
+  }
+  const globalJs = await readSource("script.js");
+  await copyStaticFiles(root, output, DISCORD, styles, globalJs);
   await writeSiteMetadata(root, output);
-
-  const globalCss = await fs.readFile(path.join(root, "styles.css"), "utf8");
-  const errorPageCss = await fs.readFile(
-    path.join(root, "src", "styles", "error-page.css"),
-    "utf8",
-  );
-  const discordIdentityCss = await fs.readFile(
-    path.join(root, "src", "styles", "discord-identity.css"),
-    "utf8",
-  );
-  const globalJs = await fs.readFile(path.join(root, "script.js"), "utf8");
-  const serverPickerCss = await fs.readFile(path.join(root, 'src/styles/home-server-picker.css'), 'utf8');
   const manifestPages = {};
+  const minifyStyles = memoizeMinifier(minifyCss);
+  const minifyScript = memoizeMinifier(minifyJavaScript);
+  const emitted = new Map();
+
+  async function emitBundle(type, source) {
+    const content = normalizeGeneratedText(source);
+    const hash = contentHash(content);
+    const relative = `assets/build/${type}/site.${hash}.${type}`;
+    if (!emitted.has(relative)) {
+      await writeText(path.join(output, relative), content);
+      emitted.set(relative, content);
+    } else if (emitted.get(relative) !== content) {
+      throw new Error(`Bundle hash collision at ${relative}`);
+    }
+    return { path: relative, bytes: Buffer.byteLength(content), hash };
+  }
 
   for (const page of pages) {
-    let html = (await fs.readFile(path.join(root, page.source), "utf8")).replace(/\r\n?/g, "\n");
-    // Reputation must be materialized while its progressive-enhancement script
-    // is still present. Extracted runtime is deliberately opaque to renderers.
+    let html = (await readSource(page.source)).replace(/\r\n?/g, "\n");
+    html = renderStorefront(html, page);
     html = renderReputation(html, page, REPUTATION, reputationTextByLanguage);
     html = renderAnalytics(html, ANALYTICS);
     html = renderSkipLink(html, page, UI_COPY);
     html = renderStaticNavigation(html, page);
-    const pageStyles = await extractPageStylesheets(html, page, root);
+    const pageStyles = await extractPageStylesheets(html, page, root, readSource);
     html = pageStyles.html;
     const inlineStyles = extractInlineHeadStyles(html);
     html = inlineStyles.html;
-    const pageScripts = await extractPageScripts(html, page, root);
+    const pageScripts = await extractPageScripts(html, page, root, readSource, minifyScript);
     html = pageScripts.html;
     const inlineScripts = extractInlineRuntimeScripts(html);
     html = inlineScripts.html;
@@ -503,35 +524,22 @@ export async function buildSite({
     html = rewriteOptimizedImageSources(jsonLdResult.html, OPTIMIZED_IMAGES);
     html = rewriteBrandImages(html);
 
-    const combinedPageCss = [
-      page.family === 'home' ? serverPickerCss : '',
-      pageStyles.css,
-      inlineStyles.css,
-      html.includes("discord-image-cta") ? discordIdentityCss : "",
-    ].filter(Boolean).join("\n\n");
-    const authoringCss = page.family === "error" ? errorPageCss : globalCss;
-    const css = normalizeGeneratedText(createPageCss(authoringCss, page, combinedPageCss));
-    const cssHash = contentHash(css);
-    const cssRelative = `assets/build/css/site.${cssHash}.css`;
-    await writeText(path.join(output, cssRelative), css);
-    html = rewriteGlobalStylesheet(html, `/${cssRelative}`);
+    const plan = pageStylePlan(page);
+    const localCss = [pageStyles.css, inlineStyles.css].filter(Boolean).join("\n\n");
+    const css = await emitBundle("css", createPageCss(styles, plan, localCss, minifyStyles));
+    html = rewriteGlobalStylesheet(html, `/${css.path}`);
 
     let jsRecord = null;
     if (page.features.js.length) {
-      const combinedPageJs = [pageScripts.js, inlineScripts.js].filter(Boolean).join("\n\n");
-      const js = normalizeGeneratedText(createPageJs(globalJs, page, DISCORD, combinedPageJs));
-      const jsHash = contentHash(js);
-      const jsRelative = `assets/build/js/site.${jsHash}.js`;
-      await writeText(path.join(output, jsRelative), js);
-      const rewrittenScript = rewriteGlobalScript(html, `/${jsRelative}`);
+      const js = await emitBundle("js",
+        createPageJs(globalJs, page, DISCORD, pageScripts.js, inlineScripts.js, minifyScript));
+      const rewrittenScript = rewriteGlobalScript(html, `/${js.path}`);
       if (!rewrittenScript.replaced) {
         throw new Error(`${page.source}: manifest expects JavaScript but source has no script.js`);
       }
       html = rewrittenScript.html;
       jsRecord = {
-        path: jsRelative,
-        bytes: Buffer.byteLength(js),
-        hash: jsHash,
+        ...js,
         features: page.features.js,
         sources: pageScripts.files,
       };
@@ -542,7 +550,7 @@ export async function buildSite({
       }
     }
 
-    html = addHomepageImagePreload(html, page);
+    html = addHeroPreload(html, page);
     await writeText(path.join(output, page.output), html);
     manifestPages[page.output] = {
       pathname: page.pathname,
@@ -552,23 +560,32 @@ export async function buildSite({
       server: page.server,
       faqCount: jsonLdResult.faqCount,
       css: {
-        path: cssRelative,
-        bytes: Buffer.byteLength(css),
-        hash: cssHash,
+        ...css,
         features: page.features.css,
         sources: pageStyles.files,
+        modules: plan,
       },
       js: jsRecord,
     };
   }
 
   await writeText(path.join(output, "sitemap.xml"), createSitemap());
+  // Keep compatibility URLs for the page runtimes, never unrelated local scripts.
+  const runtimeFiles = new Set(Object.values(manifestPages).flatMap(
+    page => [...page.css.sources, ...(page.js?.sources ?? [])],
+  ));
+  for (const file of runtimeFiles) {
+    if (path.basename(file) === file) {
+      await fs.copyFile(path.join(root, file), path.join(output, file));
+    }
+  }
+  const { sourceDigest, optimizedAssets } = await sourceMetadata(root, styles, sources, runtimeFiles);
   const manifest = {
     version: 1,
-    sourceDigest: await sourceDigest(root),
+    sourceDigest,
     publicPageCount: pages.filter(({ indexable }) => indexable).length,
     pages: manifestPages,
-    optimizedAssets: await optimizedAssetStats(root),
+    optimizedAssets,
   };
   await writeText(path.join(output, "build-manifest.json"), JSON.stringify(manifest, null, 2));
 

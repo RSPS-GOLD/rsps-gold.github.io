@@ -1,56 +1,80 @@
-export const CSS_BLOCKS = Object.freeze([
-  {
-    key: "roat-pkz-money-making",
-    start: "/* Roat Pkz money-making guide */",
-    end: "\n* {",
-  },
-  {
-    key: "impact-donator-ranks",
-    start: "/* Impact Donator rank guide */",
-    end: "/* Impact money-making guide */",
-  },
-  {
-    key: "impact-money-making",
-    start: "/* Impact money-making guide */",
-    end: "/* Progressive mobile navigation for legacy site headers */",
-  },
-  {
-    key: "impact-slayer",
-    start: "/* Impact Slayer progression guide */",
-    end: "/* Impact Hunter 1–99 guide */",
-  },
-  {
-    key: "impact-hunter",
-    start: "/* Impact Hunter 1–99 guide */",
-    end: "/* Impact Thieving 1–99 guide */",
-  },
-  {
-    key: "impact-thieving",
-    start: "/* Impact Thieving 1–99 guide */",
-    end: "/* Roat Pkz starter guide */",
-  },
-  {
-    key: "roat-pkz-starter",
-    start: "/* Roat Pkz starter guide */",
-    end: "/* Roat Pkz Donator ranks guide */",
-  },
-  {
-    key: "roat-pkz-donator-ranks",
-    start: "/* Roat Pkz Donator ranks guide */",
-    end: "/* Shared guide header positioning and context */",
-  },
-  {
-    key: "payment-options",
-    start: "/* Compact homepage payment options */",
-    end: null,
-  },
-].map((block) => Object.freeze(block)));
+import { minify_sync } from "terser";
 
-export const COMMERCIAL_CSS_RANGE = Object.freeze({
-  key: "commercial-range",
-  start: ".server-hero-card,\n.rate-card {",
-  end: "/* Guide hub and long-form article layout */",
-});
+// The source preview imports this entire cascade in order. A page gets each
+// layer with no feature names, or with at least one matching feature.
+const layers = [
+  ["tokens"],
+  ["roat-pkz-money-making", "roat-pkz-money-making"],
+  ["base"],
+  ["language-switcher", "language-switcher"],
+  ["components"],
+  ["commercial-hero", "commerce"],
+  ["commercial-links", "commercial-standard"],
+  // The Impact hub combines directory cards with the article hero logo.
+  ["guide-cards", "guide-index", "impact-guide-hub"],
+  ["guide-layout", "guide-article", "impact-guide-hub"],
+  ["commercial-contact", "commercial-standard"],
+  ["shared-layout"],
+  ["server-guides", "roat-pkz-guides", "spawnpk-guides", "roat-pkz-guide-hub", "spawnpk-guide-hub"],
+  ["guide-faq", "guide-faq"],
+  ["discord-cta"],
+  ["impact-donator-ranks", "impact-donator-ranks"],
+  ["impact-money-making", "impact-money-making"],
+  ["money-calculator", "impact-money-making"],
+  ["impact-money-methods", "impact-money-making"],
+  ["money-responsive", "impact-money-making"],
+  ["navigation"],
+  ["guide-directory", "server-guide-hub"],
+  ["impact-slayer", "impact-slayer"],
+  ["impact-hunter", "impact-hunter"],
+  ["impact-thieving", "impact-thieving"],
+  ["roat-pkz-starter", "roat-pkz-starter"],
+  ["roat-pkz-donator-ranks", "roat-pkz-donator-ranks"],
+  ["guide-context", "guide-header"],
+  ["related-guides", "guide-article"],
+  ["payment-options", "payment-options"],
+  ["reputation", "reputation"],
+];
+
+export const authoringStyles = Object.freeze(layers.map(([name]) => name));
+
+export function pageStylePlan(page) {
+  const enabled = new Set(page.features.css);
+  const before = [];
+  const after = [];
+  if (page.family === "error") return { before: ["error-page"], after };
+
+  const stackShop = page.family === "commercial-featured";
+  for (const [name, ...features] of layers) {
+    if (features.length && !features.some(feature => enabled.has(feature))) continue;
+    before.push(name);
+    if (stackShop && name === "commercial-hero") before.push(page.server, "gold-shop");
+  }
+
+  if (enabled.has("commerce") || page.family === "home") after.push("discord-identity", "storefront-common");
+  if (enabled.has("commerce")) after.push("storefront");
+  if (page.family === "commercial-standard") after.push("standard-shop");
+  if (stackShop || page.family === "home") after.push("discord-art");
+  if (stackShop) after.push("stack-calculator");
+  if (stackShop && page.server !== "spawnPk") after.push("stack-order");
+  if (page.family === "home") after.push("home-server-picker", "home-buttons", "server-directory", "home-trading");
+  if (page.family === "guide-article") after.push("guide-reading");
+  // Roat uses the calculator after local overrides. Impact includes both
+  // modules at their original positions among the money-making styles.
+  if (enabled.has("shared-money-calculator") && !enabled.has("impact-money-making")) {
+    after.push("money-calculator", "money-responsive");
+  }
+  if (page.family.startsWith("guide-")) after.push("guide-actions");
+  return { before, after };
+}
+
+export function composeStyles(modules, names) {
+  return names.map(name => {
+    const source = modules.get(name);
+    if (!source?.trim()) throw new Error("Missing stylesheet module: " + name);
+    return source.trim().replace(/\r\n?/g, "\n");
+  }).join("\n\n");
+}
 
 function isPreservedBundleComment(comment) {
   return /^\/\*!/.test(comment) ||
@@ -60,6 +84,8 @@ function isPreservedBundleComment(comment) {
 export function minifyCss(source) {
   const input = String(source).replace(/\r\n?/g, "\n");
   let output = "";
+  // Testing the growing output on every whitespace run repeatedly flattens it.
+  let last = "";
   let quote = "";
   let escaped = false;
   let pendingSpace = false;
@@ -71,11 +97,14 @@ export function minifyCss(source) {
       output += character;
       if (escaped) escaped = false;
       else if (character === "\\") escaped = true;
-      else if (character === quote) quote = "";
+      else if (character === quote) {
+        quote = "";
+        last = character;
+      }
       continue;
     }
     if (character === '"' || character === "'") {
-      if (pendingSpace && output && !/[{}:;,>~(]$/.test(output)) output += " ";
+      if (pendingSpace && last && !/[{}:;,>~(]/.test(last)) output += " ";
       pendingSpace = false;
       quote = character;
       output += character;
@@ -87,8 +116,9 @@ export function minifyCss(source) {
       const comment = input.slice(index, end + 2);
       if (isPreservedBundleComment(comment)) {
         output = output.replace(/[ \t]+$/g, "");
-        if (output && !output.endsWith("\n")) output += "\n";
+        if (last && last !== "\n") output += "\n";
         output += `${comment}\n`;
+        last = "\n";
         pendingSpace = false;
       } else {
         pendingSpace = true;
@@ -100,110 +130,65 @@ export function minifyCss(source) {
       pendingSpace = true;
       continue;
     }
-    if (pendingSpace && output &&
-        !/[{}:;,>~(\n]$/.test(output) && !/[{};,>~)]/.test(character)) {
+    if (pendingSpace && last &&
+        !/[{}:;,>~(\n]/.test(last) && !/[{};,>~)]/.test(character)) {
       output += " ";
     }
     pendingSpace = false;
     output += character;
+    last = character;
   }
   if (quote) throw new Error("Unterminated CSS string");
   return output.trim();
 }
 
-// JavaScript whitespace is syntactic around ASI, regex literals and template
-// expressions. Removing only indentation outside strings/templates is less
-// aggressive than a parser-backed minifier, but is deterministic and safe.
+// Instantiate per build. The exact input includes all local overrides and
+// generated values, even when two pages share a feature list or file name.
+export function memoizeMinifier(minify) {
+  const results = new Map();
+  return source => {
+    if (!results.has(source)) results.set(source, minify(source));
+    return results.get(source);
+  };
+}
+
+// Only shorten local names and compact statements within each script. Page
+// runtimes share globals, so avoid cross-script inlining and dead-code removal.
 export function minifyJavaScript(source) {
-  const input = String(source).replace(/\r\n?/g, "\n");
-  let output = "";
-  let template = false;
-  let escaped = false;
-  let lineStart = true;
-  for (const character of input) {
-    if (!template && lineStart && (character === " " || character === "\t")) continue;
-    output += character;
-    if (template) {
-      if (escaped) escaped = false;
-      else if (character === "\\") escaped = true;
-      else if (character === "`") template = false;
-    } else if (character === "`") {
-      template = true;
-    }
-    lineStart = character === "\n";
-  }
-  if (template) throw new Error("Unterminated JavaScript template literal");
-  return output.trim();
+  return minify_sync(String(source), {
+    compress: {
+      defaults: false,
+      booleans: true,
+      conditionals: true,
+      if_return: true,
+      join_vars: true,
+      sequences: true,
+    },
+    mangle: { toplevel: false },
+    format: { comments: /^!|@license|@preserve/i },
+  }).code;
 }
 
 const JS_FEATURES = {
-  "impact-rank-calculator": ["initImpactRankCalculator"],
-  "impact-profit-calculator": ["initImpactProfitCalculator"],
+  "copy-buttons": ["initCopyButtons"],
+  "commercial-faq": ["initCommercialFaq"],
+  "order-amount": ["initAmountPaste"],
+  "impact-rank-calculator": ["initAmountPaste", "normalizeDecimal", "initImpactRankCalculator"],
+  "impact-profit-calculator": ["initAmountPaste", "normalizeDecimal", "initImpactProfitCalculator"],
   "impact-slayer-tier-helper": ["initImpactSlayerTierHelper"],
   "impact-slayer-directory": ["initImpactSlayerDirectory"],
   "impact-hunter-planner": ["initImpactHunterPlanner"],
   "impact-thieving-planner": ["initImpactThievingPlanner"],
   "roat-pkz-command-directory": ["initRoatCommandDirectory"],
-  "roat-pkz-method-finder": ["initRoatMoneyMakingGuide"],
-  "roat-pkz-profit-calculator": ["initRoatMoneyMakingGuide"],
+  // Both features use the same function, which calls normalizeDecimal.
+  "roat-pkz-method-finder": ["normalizeDecimal", "initRoatMoneyMakingGuide"],
+  "roat-pkz-profit-calculator": ["initAmountPaste", "normalizeDecimal", "initRoatMoneyMakingGuide"],
   "roat-pkz-rank-finder": ["initRoatDonatorRankFinder"],
+  "spawnpk-rank-calculator": ["initAmountPaste"],
+  "spawnpk-profit-calculator": ["initAmountPaste"],
 };
 
-const FEATURE_FUNCTIONS = [
-  "initImpactRankCalculator",
-  "initImpactProfitCalculator",
-  "initImpactSlayerTierHelper",
-  "initImpactSlayerDirectory",
-  "initImpactHunterPlanner",
-  "initImpactThievingPlanner",
-  "initRoatCommandDirectory",
-  "initRoatMoneyMakingGuide",
-  "initRoatDonatorRankFinder",
-];
-
-function removeDelimitedBlock(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  if (start < 0) throw new Error(`Missing bundle start marker: ${startMarker}`);
-  const end = endMarker ? source.indexOf(endMarker, start + startMarker.length) : source.length;
-  if (end < 0) throw new Error(`Missing bundle end marker: ${endMarker}`);
-  return source.slice(0, start) + source.slice(end);
-}
-
-function extractDelimitedBlock(source, startMarker, endMarker, searchFrom = 0) {
-  const start = source.indexOf(startMarker, searchFrom);
-  if (start < 0) throw new Error(`Missing shared CSS start marker: ${startMarker}`);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (end < 0) throw new Error(`Missing shared CSS end marker: ${endMarker}`);
-  return { css: source.slice(start, end), start };
-}
-
-function extractSharedMoneyCalculatorCss(source) {
-  const featureStart = source.indexOf("/* Impact money-making guide */");
-  if (featureStart < 0) throw new Error("Missing Impact money-making CSS marker");
-  const calculator = extractDelimitedBlock(
-    source,
-    ".money-calculator {",
-    "\n.money-measure {",
-    featureStart,
-  );
-  const tablet = extractDelimitedBlock(
-    source,
-    "@media (max-width: 760px) {",
-    "@media (max-width: 600px) {",
-    calculator.start,
-  );
-  const mobile = extractDelimitedBlock(
-    source,
-    "@media (max-width: 600px) {",
-    "/* Progressive mobile navigation for legacy site headers */",
-    tablet.start,
-  );
-  return [calculator.css, tablet.css, mobile.css].join("\n\n");
-}
-
-function isCommercialFamily(family) {
-  return family === "home" || family.startsWith("commercial-");
-}
+const FEATURE_FUNCTIONS = new Set(Object.values(JS_FEATURES).flat());
 
 function rewriteCssAssetUrls(source) {
   return source
@@ -219,44 +204,13 @@ function rewriteCssAssetUrls(source) {
     );
 }
 
-export function createPageCss(globalCss, page, inlineCss = "") {
-  const normalizedGlobalCss = String(globalCss).replace(/\r\n?/g, "\n");
-  let bundled = normalizedGlobalCss;
-
-  if (page.family === "error") {
-    if (inlineCss.trim()) {
-      bundled += `\n\n/* Page-local styles extracted at build time. */\n${inlineCss.trim()}\n`;
-    }
-    return minifyCss(rewriteCssAssetUrls(bundled));
-  }
-
-  const enabled = new Set(page.features.css);
-  const sharedMoneyCalculator =
-    enabled.has("shared-money-calculator") && !enabled.has("impact-money-making")
-      ? extractSharedMoneyCalculatorCss(normalizedGlobalCss)
-      : "";
-
-  for (const block of CSS_BLOCKS) {
-    if (!enabled.has(block.key)) {
-      bundled = removeDelimitedBlock(bundled, block.start, block.end);
-    }
-  }
-
-  if (!isCommercialFamily(page.family)) {
-    bundled = removeDelimitedBlock(
-      bundled,
-      COMMERCIAL_CSS_RANGE.start,
-      COMMERCIAL_CSS_RANGE.end,
-    );
-  }
-
-  if (inlineCss.trim()) {
-    bundled += `\n\n/* Page-local styles extracted at build time. */\n${inlineCss.trim()}\n`;
-  }
-  if (sharedMoneyCalculator) {
-    bundled += `\n\n/* Shared calculator styles selected from the authoring stylesheet. */\n${sharedMoneyCalculator}\n`;
-  }
-  return minifyCss(rewriteCssAssetUrls(bundled));
+export function createPageCss(modules, plan, inlineCss = "", minify = minifyCss) {
+  const bundled = [
+    composeStyles(modules, plan.before),
+    inlineCss.trim(),
+    composeStyles(modules, plan.after),
+  ].filter(Boolean).join("\n\n");
+  return minify(rewriteCssAssetUrls(bundled));
 }
 
 function removeFunction(source, name) {
@@ -269,7 +223,11 @@ function removeFunction(source, name) {
 }
 
 function removeInitializerCall(source, name) {
-  return source.replace(new RegExp(`^\\s*${name}\\(\\);\\r?\\n`, "m"), "");
+  const call = new RegExp(`^[ \\t]*${name}\\(\\);\\r?\\n`, "gm");
+  if (source.match(call)?.length !== 1) {
+    throw new Error(`Expected one standalone initializer for ${name}`);
+  }
+  return source.replace(call, "");
 }
 
 function removeDataRange(source, startMarker, endMarker) {
@@ -289,7 +247,7 @@ function selectedFunctionNames(page) {
   return selected;
 }
 
-export function createPageJs(globalJs, page, discord, inlineJs = "") {
+export function createPageJs(globalJs, page, discord, pageJs = "", inlineJs = "", minify = minifyJavaScript) {
   let bundled = String(globalJs).replace(/\r\n?/g, "\n");
   const selected = selectedFunctionNames(page);
   const includesLanguage = page.features.js.includes("language-switcher");
@@ -302,10 +260,9 @@ export function createPageJs(globalJs, page, discord, inlineJs = "") {
   if (!includesLanguage) {
     bundled = removeDataRange(
       bundled,
-      "  function getBrowserStorage(name) {",
+      "  function languageStorage(",
       "  var impactSlayerTaskTiers = [",
     );
-    bundled = bundled.replace(/^\s*var languageMenuCloseTimer;\r?\n/m, "");
     bundled = removeInitializerCall(bundled, "initLanguageSwitcher");
   }
 
@@ -334,13 +291,11 @@ export function createPageJs(globalJs, page, discord, inlineJs = "") {
   for (const name of FEATURE_FUNCTIONS) {
     if (!selected.has(name)) {
       bundled = removeFunction(bundled, name);
-      bundled = removeInitializerCall(bundled, name);
+      if (name.startsWith("init")) bundled = removeInitializerCall(bundled, name);
     }
   }
 
   bundled = bundled.replace(/(["'])assets\//g, "$1/assets/");
-  if (inlineJs.trim()) {
-    bundled += `\n\n/* Page-local runtime extracted at build time. */\n${inlineJs.trim()}\n`;
-  }
-  return minifyJavaScript(bundled);
+  // Keep each page script independently verifiable against its source.
+  return [minify(bundled), pageJs, inlineJs && minify(inlineJs)].filter(Boolean).join("\n");
 }

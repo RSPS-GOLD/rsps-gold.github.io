@@ -48,6 +48,7 @@
 
     const showPrompt = () => {
       const target = selectedTarget();
+      input.setAttribute("aria-invalid", "false");
       error.textContent = "";
       remaining.textContent = `${money.format(target.minimum)} remaining`;
       status.textContent = `Enter your current total to calculate progress toward ${target.name}.`;
@@ -62,9 +63,11 @@
         return;
       }
 
-      const amount = Number(raw);
-      if (!Number.isFinite(amount) || amount < 0) {
-        error.textContent = "Enter a valid total of $0 or more.";
+      const amount = Number(raw.replace(",", "."));
+      const valid = /^(?:\d+(?:[.,]\d{1,2})?|[.,]\d{1,2})$/.test(raw) && amount <= Number.MAX_SAFE_INTEGER / 100;
+      input.setAttribute("aria-invalid", String(!valid));
+      if (!valid) {
+        error.textContent = "Enter $0 or more with up to two decimal places and no thousands separators.";
         remaining.textContent = "Unable to calculate";
         status.textContent = "The current total must be a non-negative number.";
         next.textContent = "";
@@ -106,7 +109,8 @@
 
     input.addEventListener("input", update);
     targetSelect.addEventListener("change", update);
-    showPrompt();
+    update();
+    calculator.hidden = false;
   }
 
 })();

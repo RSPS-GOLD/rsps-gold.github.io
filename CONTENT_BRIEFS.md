@@ -12,7 +12,7 @@ must not become an unsupported public popularity or market-size claim.
 - Identity: Impact RSPS at `impact.gg`.
 - Primary intent: buy Impact RSPS gold.
 - Secondary language: Impact gold price, Impact gold rates, Impact GP, Impact stock, sell Impact gold.
-- Pricing model: the lowest possible rate is from $1 per 1B. Final price varies with amount, demand, available stock, and market conditions.
+- Impact purchases start at 5B. The $1 per 1B rate starts at 100B and applies to the whole order.
 - Buyer input: “Impact,” the exact amount, and a request for current price and stock.
 - Order-message example: “Hi, I want to buy Impact RSPS gold. Amount: 50B. What is the current price and stock?”
 - Supply model: gold comes from other Impact players and is later made available to buyers; player-driven supply explains price and stock variation.
@@ -24,13 +24,14 @@ must not become an unsupported public popularity or market-size claim.
 ## Roat Pkz
 
 - Identity: Roat Pkz, the PvP-focused server represented by `roatpkz.com`.
-- Primary intent: buy Roat Pkz gold / PK Points.
-- Secondary language: Roat PKZ gold, PKP, PK Points, Roatz.
+- The sales page covers buying Roat PKZ gold and requesting a separate offer to sell PKP at `#sell`.
+- Use Roat PKZ, RoatPKZ, PKP and PK Points where they clarify how players trade. Guides answer questions about earning points, kits and ranks.
 - Currency model: PK Points (PKP) are the main currency. The official wiki lists other currencies with narrower uses.
+- Roat PKZ purchases start at 5M PKP. The rate drops from $3.50 to $3 per million at 50M.
 - Buyer input: “Roat Pkz,” PK Points/PKP, exact quantity, and full unit.
 - Unique value: explains why “gold” maps to PKP and why another point type cannot be substituted.
-- FAQ focus: PKP meaning, other currencies, amount notation, current quote.
-- Metadata: “Buy Roat Pkz PK Points (PKP) | Request a Quote”; H1 “Buy Roat Pkz PK Points.”
+- The FAQ explains buyer prices, availability, payment, seller payouts, point types and tax.
+- Keep “Buy Roat PKZ Gold (PKP)” as the English H1. Separate the purchase price from “Sell PKP” in the title and show the minimum and volume threshold in the description.
 - Related links: Impact first, SpawnPK second, then other relevant currencies.
 
 ## SpawnPK
@@ -39,7 +40,7 @@ must not become an unsupported public popularity or market-size claim.
 - Primary intent: buy SpawnPK gold.
 - Secondary language: SpawnPK gold price, SpawnPK Cash Bags, SpawnPK trills, SpawnPK gold stock, sell SpawnPK gold.
 - Currency model: SpawnPK gold is the underlying coin value. Each Cash Bag represents 100M coins and is a storage or transfer format for the same value, not a separate currency. Requests are expressed by total value in trillions, written as `trills` or `T`.
-- Price: owner-confirmed minimum rate from $9 per 1T; the final quote varies with order size, available player supply and demand.
+- SpawnPK purchases start at 5T for $45. The price per T drops at 20T, 50T and 100T. Use the tiers in `src/data/site.mjs` for buyer quotes.
 - Buyer input: “SpawnPK,” the exact amount in T, and a request for the current rate and stock.
 - Unique value: addresses a trillion-scale economy, Cash Bags, custom equipment, PvP and tournaments, raids, bonds, player supply, buying and selling.
 - FAQ focus: rate factors, `1T`, Cash Bags, stock, buyer motivations, player supply, sell offers, account access and third-party risk.

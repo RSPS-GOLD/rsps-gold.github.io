@@ -1,0 +1,341 @@
+.guide-inline-link {
+  margin: 0 0 22px;
+}
+
+.guide-inline-link a,
+.section-resource-link a {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(245, 185, 66, 0.25);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: rgba(245, 185, 66, 0.07);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.guide-inline-link a:hover,
+.section-resource-link a:hover {
+  background: rgba(245, 185, 66, 0.14);
+  color: var(--gold-hover);
+}
+
+.section-resource-link {
+  margin: 18px 0 0;
+}
+
+.contact-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-section::before {
+  content: "";
+  position: absolute;
+  inset: calc(35% - 120px) 0 auto;
+  height: 460px;
+  background: linear-gradient(transparent, #f5b9420d 26%, #f5b94218 50%, #f5b9420d 74%, transparent);
+  pointer-events: none;
+}
+
+.contact-section .shell {
+  position: relative;
+}
+
+.contact-heading {
+  max-width: 780px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+#contact .hero__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.discord-card {
+  max-width: 780px;
+  margin: 0 auto;
+  border-color: rgba(245, 185, 66, 0.35);
+  padding: 32px;
+  box-shadow: 0 0 36px rgba(245, 185, 66, 0.18);
+}
+
+.discord-card strong {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(44px, 8vw, 64px);
+  line-height: 1;
+}
+
+.discord-username-link {
+  display: inline-block;
+  color: var(--gold);
+  font-size: clamp(44px, 8vw, 64px);
+  line-height: 1;
+  font-weight: 900;
+  transition:
+    color 160ms ease,
+    text-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.discord-username-link:hover {
+  color: var(--gold-hover);
+  text-shadow: 0 0 24px rgba(245, 185, 66, 0.25);
+  transform: translateY(-1px);
+}
+
+.discord-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.instructions {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.instructions ul {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.faq-list {
+  display: grid;
+  gap: 14px;
+}
+
+.faq-list details {
+  position: relative;
+  overflow: clip;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--secondary) 88%, white) 0%,
+      color-mix(in srgb, var(--secondary) 82%, var(--background)) 100%
+    );
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.faq-list details::before {
+  content: "";
+  position: absolute;
+  inset: 0 18px auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--gold) 28%, transparent),
+    transparent
+  );
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.faq-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  min-height: 72px;
+  padding: 20px 26px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.faq-list summary::marker,
+.faq-list summary::-webkit-details-marker {
+  display: none;
+  content: "";
+}
+
+.faq-list summary::before,
+.faq-list summary::after {
+  grid-column: 2;
+  grid-row: 1;
+  width: 30px;
+  height: 30px;
+}
+
+.faq-list summary::before {
+  content: "";
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--secondary) 90%, var(--background));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.faq-list summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    transform 200ms ease,
+    color 200ms ease;
+}
+
+.faq-list summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gold) 72%, transparent);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+
+.faq-list details > p {
+  max-width: 75ch;
+  margin: 0;
+  padding: 18px 26px 22px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+@media (hover: hover) {
+  .faq-list details:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--gold) 32%, var(--border));
+    box-shadow:
+      0 16px 36px rgba(0, 0, 0, 0.28),
+      0 0 24px color-mix(in srgb, var(--gold) 8%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+}
+
+.faq-list details[open] {
+  border-color: color-mix(in srgb, var(--gold) 48%, var(--border));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--secondary) 94%, var(--gold)) 0%,
+      color-mix(in srgb, var(--secondary) 78%, var(--background)) 100%
+    );
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.3),
+    0 0 28px color-mix(in srgb, var(--gold) 9%, transparent),
+    inset 3px 0 0 color-mix(in srgb, var(--gold) 76%, transparent);
+}
+
+.faq-list details[open]::before {
+  opacity: 1;
+}
+
+.faq-list details[open] summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 18%, var(--border));
+}
+
+.faq-list details[open] summary::before {
+  border-color: color-mix(in srgb, var(--gold) 62%, var(--border));
+  background: color-mix(in srgb, var(--gold) 10%, var(--secondary));
+}
+
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+  color: var(--gold-hover);
+}
+
+.faq-list details[open] > p {
+  animation: faq-answer-reveal 200ms ease-out both;
+}
+
+@keyframes faq-answer-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .faq-list {
+    gap: 10px;
+  }
+
+  .faq-list details {
+    border-radius: 10px;
+  }
+
+  .faq-list summary {
+    grid-template-columns: minmax(0, 1fr) 28px;
+    gap: 14px;
+    min-height: 62px;
+    padding: 16px 18px;
+    font-size: 15px;
+  }
+
+  .faq-list summary::before,
+  .faq-list summary::after {
+    width: 28px;
+    height: 28px;
+  }
+
+  .faq-list summary::before {
+    border-radius: 7px;
+  }
+
+  .faq-list summary::after {
+    font-size: 18px;
+  }
+
+  .faq-list details > p {
+    max-width: none;
+    padding: 15px 18px 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-list details,
+  .faq-list details::before,
+  .faq-list summary::before,
+  .faq-list summary::after {
+    transition: none;
+  }
+
+  .faq-list details:hover {
+    transform: none;
+  }
+
+  .faq-list details[open] > p {
+    animation: none;
+  }
+}

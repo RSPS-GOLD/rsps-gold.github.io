@@ -1,0 +1,40 @@
+main .server-quote-hero:not(.impact-hero,.roat-hero,.spawnpk-hero) {
+  background: radial-gradient(ellipse at 18% 0, #253d5c45, transparent 68%),
+    linear-gradient(115deg, #0b1525e0, #111b30ed);
+}
+.server-quote-card > .server-hero-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  margin: 0;
+}
+.server-quote-card > .server-hero-logo img {
+  display: block;
+  width: min(80%,190px);
+  height: 78px;
+  object-fit: contain;
+}
+main .section .kicker { font-size: 12px; line-height: 1.45; font-weight: 750; letter-spacing: .11em; color: #ffd170; }
+main .section .steps-grid { gap: 14px; }
+main .section .step-card { background: #131e31; border: 1px solid #344561; border-radius: 14px; text-align: left; }
+main .section .step-card > span:first-child {
+  display: grid; place-items: center; color: #ffda88; width: 36px; height: 36px;
+  background: #302c29; border: 1px solid #584931; border-radius: 10px; margin: 0 0 16px;
+}
+main .section .step-card h3 { margin: 0 0 6px; line-height: 1.28; font-size: 18px; font-weight: 700; }
+main .section .step-card p { margin: 0; color: #c0cde1; line-height: 1.55; font-size: 15px; }
+main :is(.section-heading,.contact-heading) > p:not(.kicker) { color: #c3cfe1; }
+main .contact-section .contact-heading { margin-bottom: 24px; }
+main .contact-section .contact-heading h2 { letter-spacing: -.025em; }
+@media (max-width:700px) {
+  main .section .steps-grid { grid-template-columns: 1fr; gap: 10px; }
+  main .section .steps-grid .step-card { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; padding: 16px; min-height: 0; }
+  main .section .step-card > span:first-child { grid-row: 1/span 2; margin: 0; width: 32px; height: 32px; }
+  main .section .step-card > p { grid-column: 2; }
+  main .section .step-card h3 { font-size: 17px; }
+  main .section .section-heading { margin-bottom: 20px; }
+}
