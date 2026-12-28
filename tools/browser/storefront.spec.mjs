@@ -625,3 +625,26 @@ for (const javaScriptEnabled of [true, false]) {
     });
   });
 }
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe('Native shop FAQ with JavaScript ' + (javaScriptEnabled ? 'on' : 'off'), () => {
+    test.use({ javaScriptEnabled });
+    test('the latest question stays open even before the first toggle event fires', async ({page}) => {
+      for (const entry of pages.filter(p => p.family === 'home' || p.family.startsWith('commercial-'))) {
+        await page.goto(entry.pathname);
+        const questions = page.locator('.faq-list details');
+        const active = await questions.evaluateAll(items => {
+          const last = items.length - 1;
+          // Choose two questions in the same task, including across FAQ columns.
+          items[0].querySelector('summary').click();
+          items[last].querySelector('summary').click();
+          return items.filter(item => item.open).map(item => item === items[last]);
+        });
+        expect(active, entry.pathname).toEqual([true]);
+        await questions.nth(1).locator('summary').press('Space');
+        await expect(questions.nth(1)).toHaveJSProperty('open', true);
+        await expect(page.locator('.faq-list details[open]')).toHaveCount(1);
+      }
+    });
+  });
+}

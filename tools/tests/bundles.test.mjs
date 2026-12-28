@@ -63,7 +63,9 @@ test("shared bundles follow the controls actually rendered on each page", async 
       assert.equal(js.includes(probe), expected, page.output + " " + probe);
 
     check("navigator.clipboard", classes.has("copy-btn"));
-    check(".faq-list details", classes.has("faq-list"));
+    check(".faq-list details", false);
+    assert.equal(tags.some(tag => tag.name === "details" && tag.attributes.name === "shop-faq"),
+      classes.has("faq-list"), page.output);
     check(".setRangeText(", amountInput || ids.has("impact-profit-calculator") || ids.has("pet-calculator") || ids.has("roat-ticket-price"));
     check(".site-menu-toggle", true);
     check("rspshub:interaction", true);
