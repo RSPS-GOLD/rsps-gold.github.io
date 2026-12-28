@@ -46,11 +46,20 @@ Browsers revalidate HTML on every visit. Hashed bundles can be reused for one
 year and shared media for one day. Give a replacement image or font a new
 filename if it needs to change immediately.
 
+## Security headers
+
+The first block in `cloudflare/_headers` applies to all pages. The local test
+server loads the same policy. Only site scripts can run. The two hashes in
+`style-src` allow the navigation and language fallback styles inside
+`noscript`. When changing either fallback, update its SHA-256 hash using the
+exact CSS text in the generated HTML and retest with JavaScript disabled.
+HSTS covers the apex for one day. It does not apply to mail or other subdomains.
+
 ## Verification and recovery
 
 Check the workflow result and the deployed commit in Cloudflare. The final
 step runs `node tools/verify-production.mjs` against the exact prepared files.
-It checks every page in the local sitemap, indexing directives, both homepages'
+It checks every page in the local sitemap, indexing directives, security headers, both homepages'
 and the three bilingual calculators' bundles, redirects with query strings,
 and the custom 404 response for unknown and private files. Only failed checks
 are retried, after waits of 10, 20, 30 and 60 seconds. Server and request

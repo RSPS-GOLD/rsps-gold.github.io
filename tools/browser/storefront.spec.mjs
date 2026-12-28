@@ -141,6 +141,22 @@ test('homepage downloads only the player art needed at each layout size', async 
   }
 });
 
+test('mobile homepage tab order follows the server cards before reviews', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', '/es/']) {
+    await page.goto(path);
+    for (const width of [320, 980]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.locator('.hero-sell').press('Tab');
+      await expect(page.locator('[data-server-picker]').first()).toBeFocused();
+      await page.locator('.picker-help').press('Tab');
+      await expect(page.locator('.hero-reputation__badge').first()).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.locator('.picker-help')).toBeFocused();
+    }
+  }
+});
+
 test('mobile chooser, server directory and navigation agree in both languages', async ({ page }) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const path of ['/', '/es/']) {

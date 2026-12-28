@@ -3,7 +3,7 @@ import test from 'node:test';
 import { verifyProduction } from '../verify-production.mjs';
 
 const origin = 'https://rsps-gold.com';
-const html = { 'content-type': 'text/html; charset=utf-8' };
+const html = { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'", 'strict-transport-security': 'max-age=86400' };
 const missing = ['/__deployment-check-missing.html', '/build-manifest.json', '/CNAME'];
 const redirects = new Map([
   ['www', origin + '/impact-gold.html'], ['/es', '/es/'], ['/index.html', '/'], ['/es/index.html', '/es/'],
@@ -17,6 +17,7 @@ const spanish = '/assets/build/js/site.1234.js';
 
 function fixture() {
   const files = new Map();
+  files.set('/_headers', "/*\n  Content-Security-Policy: default-src 'none'\n  Strict-Transport-Security: max-age=86400\n/assets/*\n  Cache-Control: public");
   for (const path of pages) {
     const script = path === '/es/spawnpk-gold.html' ? spanish : js;
     const bundles = '<link href="' + css + '" rel="stylesheet"><script src="' + script + '"></script>';
@@ -94,6 +95,21 @@ test('a late edge can converge after a minute without retrying valid responses',
   assert.deepEqual(waits, [10_000, 20_000, 30_000]);
   assert.equal(calls.get('/spawnpk-gold.html'), 4);
   assert.equal(calls.get('/'), 1);
+});
+
+test('a missing policy on a real page or custom 404 fails the release check', async () => {
+  const { files, overrides, run } = fixture();
+  overrides.set('/impact-gold.html', () => new Response(files.get('/impact-gold.html'), {
+    headers: { ...html, 'content-security-policy': "default-src *" },
+  }));
+  overrides.set('/CNAME', () => new Response(files.get('/404.html'), {
+    status: 404, headers: { ...html, 'strict-transport-security': 'max-age=0' },
+  }));
+  await assert.rejects(run(), error => {
+    assert.match(error.message, /impact-gold\.html .*content-security-policy/);
+    assert.match(error.message, /CNAME .*strict-transport-security/);
+    return true;
+  });
 });
 
 test('persistent failures identify the response source and stop after five attempts', async () => {
