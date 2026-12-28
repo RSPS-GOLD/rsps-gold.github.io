@@ -1150,6 +1150,79 @@
   outline-offset: 3px;
 }
 
+.starter-pets {
+  scroll-margin-top: 132px;
+  margin-bottom: 24px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid rgba(240, 167, 47, 0.35);
+  border-radius: 14px;
+  background: var(--starter-surface-raised);
+  color: #c1cee0;
+  line-height: 1.55;
+}
+
+.starter-pets [hidden] { display: none !important; }
+.starter-pets p { margin: 12px 0; }
+.starter-pets h3 { color: #fff; margin: 0; font-size: 24px; line-height: 1.2; }
+.starter-pets strong { color: #fff; }
+.starter-pets .kicker { margin-top: 0; color: var(--starter-accent-bright); }
+.starter-pets a:not(.btn) { color: var(--starter-accent-bright); text-decoration: underline; }
+.starter-pets .starter-pets__hint { font-size: 14px; color: #acbbce; }
+.starter-pets__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.starter-pets label {
+  display: grid;
+  gap: 6px;
+  color: #e7eef9;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.starter-pets :is(select, input[inputmode]) {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #556b83;
+  border-radius: 7px;
+  background: #07111e;
+  padding: 10px;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.starter-pets :is(select, input):focus-visible {
+  outline: 3px solid var(--starter-accent-bright);
+  outline-offset: 2px;
+}
+
+.starter-pets .starter-pets__check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+.starter-pets__check input { width: 19px; height: 19px; accent-color: var(--starter-accent); }
+.starter-pets input[aria-invalid="true"] { border-color: #ffaaa4; }
+#pet-error { color: #ffaaa4; }
+#pet-result:not(:empty) {
+  border-left: 3px solid var(--starter-accent);
+  padding: 12px 14px;
+  background: #07111e;
+  color: #ffda88;
+  font-weight: 700;
+}
+
+.starter-pets__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.starter-pets__actions .btn { white-space: normal; }
+
 .starter-section--checklist {
   border: 1px solid rgba(240, 167, 47, 0.28);
   border-radius: 16px;

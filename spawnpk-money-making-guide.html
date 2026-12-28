@@ -285,7 +285,7 @@
                 <a href="#merching">Merching</a>
                 <a href="#pvm">PvM</a>
                 <a href="#raids">Raids</a>
-                <a href="#profit-calculator">Calculator</a>
+                <a href="#profit-calculator">Profit calculator</a>
               </nav>
             </div>
             <div class="money-hero__visual" aria-label="Progression spectrum from first bank to specialized methods">
@@ -328,19 +328,25 @@
               <p class="kicker">DIRECT ANSWER</p>
               <h2>Start with voting and an easy daily</h2>
               <p>
-                That combination gives most accounts useful time-gated value before they commit supplies or risk. Afterward,
-                choose a repeatable route that fits your bank, equipment, experience and acceptable loss.
+                Vote before you start. Time an easy daily in a starter kit, then compare it with a raid once you have spare gear.
+                Use the <a href="#profit-calculator" data-action="spawnpk-money-calculator">SpawnPK money making calculator</a> to subtract costs and divide by hours played.
               </p>
+              <p class="money-note"><strong>Illustrative arithmetic only.</strong> We have logged zero sessions for these two examples. The figures below show how to calculate net profit. Use your own sale prices and times to compare routes.</p>
               <div class="money-stage-grid">
-                <article><span>NEW</span><h3>Pick a daily</h3><p>Vote, choose an easy daily and check whether a seasonal task rewards the same activity.</p></article>
-                <article><span>SMALL BANK</span><h3>Build consistency</h3><p>Use a daily you can finish, Slayer and beginner PvM without risking the core bank.</p></article>
-                <article><span>ESTABLISHED</span><h3>Specialize</h3><p>Move into stronger PvM, raids or carefully tested Trading Post activity.</p></article>
-                <article><span>HIGH RISK</span><h3>Control replacement</h3><p>Enter Wilderness and PvP routes only with known loss and escape plans.</p></article>
+                <article>
+                  <span>STARTER KIT · EXAMPLE</span>
+                  <h3><a href="#dailies">Easy daily</a></h3>
+                  <p>Suppose you sell rewards for 6B and spend 1B on supplies in 30 minutes. That leaves 5B for half an hour. Count a daily reward only once.</p>
+                  <p><strong>10B per hour = 0.01T or 100 Cash Bags per hour.</strong></p>
+                </article>
+                <article>
+                  <span>RAID GEAR · EXAMPLE</span>
+                  <h3><a href="#raids">Tombs of Amascut</a></h3>
+                  <p>Suppose your split sells for 60B. Subtract 15B in supplies and 5B in losses. The 40B net took two hours, including a failed attempt.</p>
+                  <p><strong>20B per hour = 0.02T or 200 Cash Bags per hour.</strong></p>
+                </article>
               </div>
-              <p class="money-note">
-                Profit below always means <strong>estimated net value</strong>, not gross loot. Rare drops, listed prices and
-                event hype are not guaranteed income.
-              </p>
+              <p class="money-note">One 100M Cash Bag holds 0.0001T. Include banking, restocking and failed runs in your time. <a href="#method-log">Log several sessions</a> and separate rare drops before choosing a route.</p>
             </section>
 
             <section id="method-finder" class="money-section money-section--finder">
@@ -742,8 +748,8 @@
             <section id="profit-calculator" class="money-section money-calculator">
               <div class="money-section__heading">
                 <p class="kicker">NET-PROFIT CALCULATOR</p>
-                <h2>Measure what remains after every cost</h2>
-                <p>Subtract supplies, fees, deaths, entry and item costs from your total sales. Divide the profit by successful runs or hours played. Use the same currency throughout, with optional K, M or B suffixes.</p>
+                <h2>SpawnPK money making calculator</h2>
+                <p>Enter coins or amounts ending in K, M, B or T. Include the costs of failed attempts. Enter total time in hours (0.5 for 30 minutes) to see net T and equivalent 100M Cash Bags per hour.</p>
               </div>
               <div class="money-calculator__layout" data-guide-tool hidden>
                 <form class="money-calculator__form" data-money-calculator novalidate>
@@ -771,16 +777,16 @@
                   <fieldset>
                     <legend>Sample size</legend>
                     <label for="money-runs">Successful runs or kills
-                      <input id="money-runs" data-calc="runs" inputmode="decimal" autocomplete="off" placeholder="10" />
+                      <input id="money-runs" data-calc="runs" inputmode="numeric" autocomplete="off" placeholder="10" />
                     </label>
                     <label for="money-hours">Measured hours
-                      <input id="money-hours" data-calc="hours" inputmode="decimal" autocomplete="off" placeholder="1.5" />
+                      <input id="money-hours" data-calc="hours" aria-describedby="money-calc-error" inputmode="decimal" autocomplete="off" placeholder="1.5" />
                     </label>
                     <label for="money-failures">Failed attempts
                       <input id="money-failures" data-calc="failures" inputmode="numeric" autocomplete="off" placeholder="0" />
                     </label>
                   </fieldset>
-                  <p class="money-calculator__error" data-calc-error aria-live="polite"></p>
+                  <p id="money-calc-error" class="money-calculator__error" data-calc-error aria-live="polite"></p>
                   <button class="money-reset" type="reset">Reset calculator</button>
                 </form>
                 <div class="money-calculator__result is-neutral" data-calc-result aria-live="polite">
@@ -791,11 +797,15 @@
                     <div><dt>Total net</dt><dd data-calc-output="net">—</dd></div>
                     <div><dt>Net per successful run</dt><dd data-calc-output="per-run">—</dd></div>
                     <div><dt>Net per hour</dt><dd data-calc-output="per-hour">—</dd></div>
+                    <div><dt>Net T per hour</dt><dd data-calc-output="per-hour-t">—</dd></div>
+                    <div><dt>100M Cash Bags per hour</dt><dd data-calc-output="per-hour-bags">—</dd></div>
                     <div><dt>Break-even gross</dt><dd data-calc-output="break-even">—</dd></div>
                     <div><dt>Net margin</dt><dd data-calc-output="margin">—</dd></div>
                     <div><dt>Merch margin after fees</dt><dd data-calc-output="merch">—</dd></div>
                   </dl>
                   <p data-calc-summary>Enter gross value and any known costs. Blank optional fields count as zero.</p>
+                  <p data-calc-surplus hidden>Keep enough for your next run. <a href="spawnpk-gold.html#spk-sell" data-action="spawnpk-profit-sell">Get an offer for my surplus</a></p>
+                  <p data-calc-shortfall hidden>Need to replace supplies? <a href="spawnpk-gold.html#spawnpk-amount" data-action="spawnpk-profit-buy">Check SpawnPK gold prices</a></p>
                   <p class="money-calculator__disclaimer">The calculator stays in this browser tab, does not transmit data and does not supply market prices.</p>
                 </div>
               </div>

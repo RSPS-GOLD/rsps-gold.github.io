@@ -83,6 +83,8 @@ function serverOptions(language, compact) {
         <span class="server-picker__copy"><strong>${title}${label}</strong><span class="${tone}">${price}</span></span>
         <span class="choice-arrow" aria-hidden="true">›</span></a>`;
     }
+    const order = scene && id !== 'spawnPk' && server.tiers && minimumOrder(server, es);
+    const minimum = order ? (es ? `Mín. ${order.quantity} por $${order.minimum}` : `Min. ${order.quantity} for $${order.minimum}`) : '';
     const backdrop = scene
       ? `<img class="rate-scene" src="/assets/server-directory/${id}.webp" width="640" height="300" loading="lazy" decoding="async" alt="">
          <img class="rate-players" src="/assets/server-directory/${id}-players.webp" width="${scene.width}" height="${scene.height}" loading="lazy" decoding="async" alt="">`
@@ -93,8 +95,8 @@ function serverOptions(language, compact) {
     return `<article class="server-card rate-row"${scene ? ' data-rate-scene' : ''}><a ${link} data-action="choose-rate" data-event-label="${name}"
         data-directory-server="${id}">
       <span class="rate-art">${backdrop}${logo}</span>
-      <h3>${title}${label}</h3>
-      <p>${escape(entry[language])}</p>
+      <h3>${escape(entry.title?.[language] ?? title)}${label}</h3>
+      <p>${minimum ? minimum + '<br>' : ''}${escape(entry[language])}</p>
       <span class="rate-footer">
         ${coin}<span class="${server.publishedRate ? 'rate-amount' : 'rate-quote'}">${price}</span>
       </span>
@@ -212,6 +214,31 @@ function sellerQuote(page) {
   </div>`;
 }
 
+// Examples use the same units and price source as the editable estimate.
+function quoteExample(server) {
+  const examples = {
+    alora: [1.5, '1.2B for gear + 300M for supplies'],
+    orion: [2.2, '3B for an upgrade − 800M in your bank'],
+    ferox: [0.75, '750M Ferox coins'],
+    runex: ['500M', '“Can I get a quote for 500M RuneX GP including fees?”'],
+    nearReality: ['250M', '1B for gear − 750M in your bank = 250M NRGP'],
+  };
+  if (server.id === 'other') return '<p class="quote-example">Server · currency · amount<br>Include the unit, e.g. 250M. We’ll check whether we can supply it.</p>';
+  if (!examples[server.id]) return '';
+  const [value, description] = examples[server.id];
+  let price = '';
+  let label = value + (server.id === 'nearReality' ? ' NRGP' : ' GP');
+  if (server.publishedRate) {
+    label = value + server.currency.units.short.slice(1);
+    const total = server.publishedRate.usd * value;
+    price = ` = ${label} · from $${formatUsdAmount(total, { fractionDigits: 2, compact: Number.isInteger(total) })} before fees, subject to the minimum order.`;
+  }
+  return `<div class="quote-example" data-example-panel>
+      <p>${escape(description + price)}</p>
+      <button type="button" data-quote-example="${value}" hidden>Use ${label}</button>
+    </div>`;
+}
+
 function quote(page) {
   const server = SERVERS[page.server];
   const custom = server.capability === 'case-by-case';
@@ -235,6 +262,7 @@ function quote(page) {
   const contact = escape(DISCORD.username);
   return `<section class="server-quote" data-server-quote data-quote-config="${escape(JSON.stringify(config))}">
     <h2 id="server-quote-title" tabindex="-1">${title}</h2>
+    ${quoteExample(server)}
     <fieldset data-quote-controls disabled aria-labelledby="server-quote-title">
       ${custom ? `<label>Server<input type="text" data-quote-server autocomplete="off" placeholder="Name of your server" aria-describedby="quote-error" required></label>
       <label>Currency<input type="text" data-quote-currency autocomplete="off" placeholder="Currency name" aria-describedby="quote-error" required></label>` : ''}
@@ -310,8 +338,12 @@ export function renderStorefront(html, page) {
   const prefix = page.language === 'es' ? '../' : '';
   if (page.family.startsWith('guide-')) {
     const { header, aside } = guideContact(page);
-    if (page.server === 'impact') {
-      html = html.replace('id="rank-calculator-commerce"', `id="rank-calculator-commerce" data-minimum-b="${SERVERS.impact.minimumUnits}" data-order-limits="${escape(JSON.stringify(ORDER_LIMITS))}"`);
+    const server = SERVERS[page.server];
+    if (server?.tiers) {
+      const unit = server.currency.units.short.slice(1).toLowerCase();
+      const attributes = `data-minimum-${unit}="${server.minimumUnits}" data-order-limits="${escape(JSON.stringify(ORDER_LIMITS))}"`;
+      html = html.replace(/id="(?:rank-calculator-commerce|impact-profit-calculator|rank-finder|pet-calculator)"/g,
+        id => `${id} ${attributes}`);
     }
     html = html.replace(/<a [^>]*data-action="guide-header-gold-prices"[^>]*>[^<]*<\/a>/, () => header);
     html = insert(html, '</main>', aside + '\n</main>', page);

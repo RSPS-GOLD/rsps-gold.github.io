@@ -140,6 +140,13 @@
   color: var(--muted);
 }
 
+#guide-directory .guide-card__body li a {
+  color: #ffda88;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#guide-directory .guide-card__body li a:hover { color: #fff; }
+
 .guide-card__body li + li {
   margin-top: 6px;
 }

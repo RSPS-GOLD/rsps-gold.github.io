@@ -1376,3 +1376,24 @@
     transform: none;
   }
 }
+
+.toa-hero__links.toa-levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0 24px;
+}
+
+.toa-hero__links.toa-levels a {
+  justify-content: center;
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toa-invocation-grid article[id] {
+  scroll-margin-top: 150px;
+}
+
+.toa-invocation-grid article:target {
+  outline: 2px solid #f1c96e;
+  outline-offset: 3px;
+}

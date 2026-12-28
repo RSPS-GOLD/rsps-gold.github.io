@@ -89,7 +89,11 @@
     invalidLink = raw !== null && !quantity;
     amount.value = quantity ? quantity.number : "";
   }
-  var linkedAmount = document.location ? new URLSearchParams(document.location.search).get("amount") : null;
+  var params = document.location ? new URLSearchParams(document.location.search) : null;
+  if (params && params.get("ref") === "spawnpk-pets") {
+    template += es ? " Estoy ahorrando para una mascota de SpawnPK." : " I’m saving for a SpawnPK pet.";
+  }
+  var linkedAmount = params ? params.get("amount") : null;
   if (linkedAmount !== null) readLinkedAmount(linkedAmount);
 
   function updateRequest() {

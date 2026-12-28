@@ -424,10 +424,15 @@
               <h2 id="monster-locations-title">Impact Slayer monster and location directory</h2>
               <p>The official Slayer page does not publish a complete assignment table. This directory includes only monsters, boss relationships and routes that the live page or its linked official sources identify. Use the Enchanted Gem for the current location of any assignment not covered here.</p>
 
+              <p id="slayer-directory-help">A level selects your active task tier. Only Bloodvelds, Hellhounds and Vorkath have a documented tier here. Choose All to include routes with unknown requirements. Check your Enchanted Gem for the exact room.</p>
               <form class="slayer-directory-filters" id="slayer-directory-filters" hidden>
                 <div class="slayer-filter-field slayer-filter-field--search">
                   <label for="slayer-monster-search">Search monster, location, teleport or tier</label>
                   <input id="slayer-monster-search" type="search" autocomplete="off" placeholder="Try Bloodveld, Taverley or Wilderness" />
+                </div>
+                <div class="slayer-filter-field">
+                  <label for="slayer-directory-level">Slayer level (1–99)</label>
+                  <input id="slayer-directory-level" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="e.g. 72" aria-describedby="slayer-directory-help" />
                 </div>
                 <fieldset>
                   <legend>Task tier</legend>
@@ -471,42 +476,42 @@
                       <th scope="col">Tier</th>
                       <th scope="col">Level</th>
                       <th scope="col">Verified location</th>
-                      <th scope="col">How to get there</th>
-                      <th scope="col">Combat approach</th>
+                      <th scope="col">Teleport and route</th>
+                      <th scope="col">Bring or check</th>
                       <th scope="col">Risk</th>
                       <th scope="col">Notes</th>
                     </tr>
                   </thead>
                   <tbody id="slayer-directory-body">
                     <tr data-tier="hard" data-risk="non-wilderness" data-barrage="true" data-boss="false" data-search="bloodvelds hard enchanted gem teleport tree catacombs burst barrage">
-                      <th scope="row">Bloodvelds</th><td><span class="slayer-badge slayer-badge--hard">Hard</span></td><td>Tier unlock: 65</td><td>Use the live task location</td><td>Enchanted Gem or Teleport Tree search</td><td>Magic where grouping works</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Official hard-task example; exact room is not documented.</td>
+                      <th scope="row">Bloodvelds</th><td><span class="slayer-badge slayer-badge--hard">Hard</span></td><td>Tier unlock: 65</td><td>Use the live task location</td><td>Enchanted Gem or Teleport Tree search</td><td>Bring burst or barrage runes for grouped spawns</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Official hard-task example; exact room is not documented.</td>
                     </tr>
                     <tr data-tier="hard" data-risk="non-wilderness" data-barrage="true" data-boss="false" data-search="hellhounds hard enchanted gem teleport tree catacombs burst barrage">
-                      <th scope="row">Hellhounds</th><td><span class="slayer-badge slayer-badge--hard">Hard</span></td><td>Tier unlock: 65</td><td>Use the live task location</td><td>Enchanted Gem or Teleport Tree search</td><td>Magic where grouping works</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Official hard-task example; exact room is not documented.</td>
+                      <th scope="row">Hellhounds</th><td><span class="slayer-badge slayer-badge--hard">Hard</span></td><td>Tier unlock: 65</td><td>Use the live task location</td><td>Enchanted Gem or Teleport Tree search</td><td>Bring burst or barrage runes for grouped spawns</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Official hard-task example; exact room is not documented.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="wilderness" data-barrage="false" data-boss="false" data-search="ents wilderness corporeal beast corp teleport east">
                       <th scope="row">Ents</th><td>Unspecified</td><td>Not documented</td><td>Wilderness east of Corporeal Beast</td><td>Teleport Tree: Corporeal Beast, then travel east</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--wild">Wilderness</span></td><td>Carry only risk you can replace.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="non-wilderness" data-barrage="false" data-boss="false" data-search="wild dogs brimhaven dungeon 34 woodcutting axe vine">
-                      <th scope="row">Wild dogs</th><td>Unspecified</td><td>Not documented</td><td>Brimhaven Dungeon</td><td>Teleport Tree: Brimhaven; run west and cut the vine</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Requires 34 Woodcutting and an axe to enter.</td>
+                      <th scope="row">Wild dogs</th><td>Unspecified</td><td>Not documented</td><td>Brimhaven Dungeon</td><td>Teleport Tree: Brimhaven; run west and cut the vine</td><td>Axe and 34 Woodcutting</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Cut the vine west of the entrance.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="non-wilderness" data-barrage="false" data-boss="false" data-search="baby green dragons brimhaven dungeon 34 woodcutting axe vines stairs">
-                      <th scope="row">Baby green dragons</th><td>Unspecified</td><td>Not documented</td><td>Brimhaven Dungeon</td><td>Cut the first vine, then the north vine; use the first stairs and run southeast</td><td>Confirm protection in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Documented alternative for a green-dragon assignment.</td>
+                      <th scope="row">Baby green dragons</th><td>Unspecified</td><td>Not documented</td><td>Brimhaven Dungeon</td><td>Teleport Tree → Brimhaven Dungeon. Cut the first and north vines, take the first stairs and run southeast.</td><td>Bring an axe and check protection in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Documented alternative for a green-dragon assignment.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="wilderness" data-barrage="false" data-boss="false" data-search="green dragons wilderness easts wests single unsafe">
                       <th scope="row">Green dragons</th><td>Unspecified</td><td>Not documented</td><td>East or west Wilderness spawns</td><td><code>::easts</code> or <code>::wests</code></td><td>Confirm protection in game</td><td><span class="slayer-risk slayer-risk--wild">Wilderness</span></td><td>Both commands are documented as unsafe single-combat teleports.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="non-wilderness" data-barrage="false" data-boss="false" data-search="magic axes taverley dungeon">
-                      <th scope="row">Magic axes</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Use the Home Teleport Tree and dungeon map</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Use <code>::hop</code> if the current dungeon supports it and the spawn is occupied.</td>
+                      <th scope="row">Magic axes</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Home Teleport Tree → Taverley Dungeon. Check the dungeon map.</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Use <code>::hop</code> if the current dungeon supports it and the spawn is occupied.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="wilderness" data-barrage="false" data-boss="false" data-search="magic axes wilderness resource area lockpick larrans keys">
-                      <th scope="row">Magic axes</th><td>Unspecified</td><td>Not documented</td><td>Hut north of the Wilderness Resource Area</td><td>Bring a lockpick and navigate through the Wilderness</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--wild">Wilderness</span></td><td>Alternative route with Larran’s key potential.</td>
+                      <th scope="row">Magic axes</th><td>Unspecified</td><td>Not documented</td><td>Hut north of the Wilderness Resource Area</td><td>Check the Wilderness route with your Enchanted Gem</td><td>Bring a lockpick for the hut</td><td><span class="slayer-risk slayer-risk--wild">Wilderness</span></td><td>Alternative route with Larran’s key potential.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="non-wilderness" data-barrage="false" data-boss="false" data-search="scorpions taverley dungeon">
-                      <th scope="row">Scorpions</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Use the Home Teleport Tree and official dungeon map</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Verify the assigned room with the gem.</td>
+                      <th scope="row">Scorpions</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Home Teleport Tree → Taverley Dungeon. Check the dungeon map.</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Verify the assigned room with the gem.</td>
                     </tr>
                     <tr data-tier="unspecified" data-risk="non-wilderness" data-barrage="false" data-boss="false" data-search="chaos druids taverley dungeon">
-                      <th scope="row">Chaos druids</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Use the Home Teleport Tree and official dungeon map</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Verify the assigned room with the gem.</td>
+                      <th scope="row">Chaos druids</th><td>Unspecified</td><td>Not documented</td><td>Taverley Dungeon</td><td>Home Teleport Tree → Taverley Dungeon. Check the dungeon map.</td><td>Confirm in game</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Verify the assigned room with the gem.</td>
                     </tr>
                     <tr data-tier="elite" data-risk="non-wilderness" data-barrage="false" data-boss="true" data-search="vorkath elite boss blue dragons teleport tree slayer helm salve">
                       <th scope="row"><a href="https://impactmmo.wiki/w/index.php?stable=1&amp;title=Vorkath" target="_blank" rel="noopener noreferrer">Vorkath</a></th><td><span class="slayer-badge slayer-badge--elite">Elite</span></td><td>Tier unlock: 85</td><td>Vorkath encounter</td><td>Use Teleport Tree search and confirm the current entry</td><td>Melee or ranged; learn all three attack styles</td><td><span class="slayer-risk slayer-risk--nonwild">Non-Wilderness</span></td><td>Verified elite task; also counts toward Blue dragons.</td>

@@ -229,6 +229,73 @@
   font-weight: 800;
 }
 
+.roat-rank-budget {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #35495f;
+}
+
+.roat-rank-budget h3 {
+  margin: 0;
+}
+
+.roat-rank-budget__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr));
+  gap: 14px;
+  margin: 16px 0 10px;
+}
+
+.roat-rank-budget__fields label {
+  font-weight: 700;
+  color: #e9f5ff;
+}
+
+.roat-rank-budget__fields :is(input, select) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #425a72;
+  border-radius: 9px;
+  background: #07101d;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.roat-rank-budget__fields :is(input, select):focus-visible {
+  outline: 3px solid var(--roat-rank-cyan);
+  outline-offset: 2px;
+}
+
+.roat-rank-budget__fields input[aria-invalid="true"] {
+  border-color: #ffad9d;
+}
+
+.roat-rank-budget__fields input:disabled {
+  opacity: 0.55;
+}
+
+.roat-rank-budget .roat-rank-budget__total {
+  margin: 18px 0 8px;
+  color: #f6cd72;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.roat-rank-budget [data-ticket-quote]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--roat-rank-cyan);
+  font-weight: 800;
+  text-underline-offset: 0.2em;
+}
+
 .server-table-swipe {
   display: none;
   color: #9fb0c7;

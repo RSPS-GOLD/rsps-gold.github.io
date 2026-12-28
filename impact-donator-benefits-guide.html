@@ -336,10 +336,16 @@
                   <div class="rank-calculator__field">
                     <label for="price-per-impax">Price per Impax (GP)</label>
                     <div class="rank-calculator__money-input">
-                      <input id="price-per-impax" name="pricePerImpax" type="text" inputmode="text" value="12m" autocomplete="off" spellcheck="false" aria-describedby="price-per-impax-help" />
+                      <input id="price-per-impax" name="pricePerImpax" type="text" inputmode="text" placeholder="e.g. 12m" autocomplete="off" spellcheck="false" aria-describedby="price-per-impax-help" />
                       <span aria-hidden="true">GP</span>
                     </div>
-                    <small id="price-per-impax-help">Defaults to 12m GP. Enter a number or use “m” for millions, up to a maximum of 100m.</small>
+                    <small id="price-per-impax-help">Enter your in-game price in GP or millions (M), up to 100M.</small>
+                  </div>
+
+                  <div class="rank-calculator__field">
+                    <label for="rank-bank-gp">GP available for Impax (optional)</label>
+                    <input id="rank-bank-gp" type="text" placeholder="e.g. 1b" autocomplete="off" spellcheck="false" aria-describedby="rank-bank-help" />
+                    <small id="rank-bank-help">Enter GP, M or B to subtract your balance from the quote. Blank counts as zero.</small>
                   </div>
 
                   <button class="btn btn--ghost rank-calculator__reset" type="reset">Reset Calculator</button>
@@ -382,7 +388,7 @@
                   <p class="kicker">NEXT STEP</p>
                   <h3 id="rank-calculator-commerce-title">Need GP for your target rank?</h3>
                   <p id="rank-calculator-commerce-summary">Your current estimate will appear here.</p>
-                  <p class="rank-calculator__commerce-note">Compare available Impact Gold options or see ways to earn GP in game.</p>
+                  <p class="rank-calculator__commerce-note">Buying GP alone gives no rank progress. You still need to spend Impax in game.</p>
                 </div>
                 <div class="rank-calculator__commerce-actions">
                   <a class="rank-commerce-button rank-commerce-button--primary" href="impact-gold.html" data-action="impact-guide-to-gold" target="_blank" rel="noopener">

@@ -338,6 +338,14 @@
   line-height: 1.6;
 }
 
+.money-stage-grid p + p { margin-top: 0.75rem; }
+.money-answer a,
+.money-calculator__result a {
+  color: var(--money-gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .money-note {
   margin: 1.25rem 0 0;
   padding: 1rem 1.1rem;
@@ -1037,6 +1045,16 @@
   font-weight: 800;
 }
 
+.money-calculator input[aria-invalid="true"],
+.money-input:has(input[aria-invalid="true"]) {
+  border-color: #ffaaa4;
+}
+
+.money-input:focus-within {
+  outline: 3px solid var(--money-gold-bright);
+  outline-offset: 2px;
+}
+
 .money-calculator__error {
   min-height: 1.25rem;
   margin: 0;
@@ -1086,6 +1104,7 @@
 }
 
 .money-calculator__result dd {
+  overflow-wrap: anywhere;
   margin: 0;
   color: #f4f7fb;
   font-weight: 850;

@@ -275,6 +275,7 @@
                 <a href="#dailies">Dailies</a>
                 <a href="#voting">Voting</a>
                 <a href="#first-upgrades">First upgrades</a>
+                <a href="#spawnpk-pets">Compare pets</a>
               </nav>
             </div>
             <div class="starter-hero__visual" aria-label="First-session progression: secure, event, daily, vote and upgrade">
@@ -760,6 +761,61 @@
                 <h2>What should I buy next?</h2>
                 <p>Start with the problem you are trying to solve. If you plan to buy gold for an upgrade, check our <a href="spawnpk-gold.html#rates">SpawnPK gold prices and minimum order</a> before deciding on your budget.</p>
               </div>
+              <div class="starter-pets" id="spawnpk-pets">
+                <p class="kicker">SPAWNPK PETS</p>
+                <h3 id="pet-title">What would you buy next?</h3>
+                <p>Check recent trades and current listings in the Trading Post. Enter your own prices in T (trillions). This tool has no live market feed.</p>
+                <form id="pet-calculator" aria-labelledby="pet-title" autocomplete="off" novalidate>
+                  <label data-guide-tool hidden>Choose a pet
+                    <select id="pet-choice" aria-controls="pet-notes">
+                      <option value="yoshi" data-pet-name="Yoshi">Yoshi · Loot banking</option>
+                      <option value="krampus" data-pet-name="Cursed krampus">Cursed krampus · PK</option>
+                      <option value="fairy" data-pet-name="Trickster fairy">Trickster fairy · PvM</option>
+                    </select>
+                  </label>
+                  <div id="pet-notes" aria-live="polite">
+                    <div data-pet="yoshi">
+                      <p><strong>Yoshi · Loot banking</strong> saves trips by banking eligible drops. It cannot bank drops at Nex or in the Revenant and Blood Slayer caves. Price the regular Yoshi directly.</p>
+                    </div>
+                    <div data-pet="krampus">
+                      <p><strong>Cursed krampus · Seasonal PK</strong> raises the PvP ice spell hit cap by 5. Its style-switch bonus lasts five seconds and requires switching within six seconds of your last attack.</p>
+                      <p><strong>Winter 2026 fusion</strong> requires 5 Krampus pets, 2 Cursed demon pets, 25 Cursed totems and 500 Bloodchanting stones.</p>
+                    </div>
+                    <div data-pet="fairy">
+                      <p><strong>Trickster fairy · Seasonal PvM</strong> adds 10% PvM damage and can speed up attacks. It halves the Grand looting bag’s drop rate bonus. Wilderness auto-banking depends on the blood orb you risk.</p>
+                      <p><strong>Winter 2026 fusion</strong> requires 5 Yuletide trickster pets, 250 Treasure fairy pets and 500 Bloodchanting stones.</p>
+                    </div>
+                  </div>
+                  <div data-guide-tool hidden>
+                    <div class="starter-pets__fields">
+                      <label>Finished pet price (T)<input id="pet-price" inputmode="decimal" required aria-describedby="pet-help pet-error" /></label>
+                      <label>Available gold (T)<input id="pet-bank" inputmode="decimal" placeholder="0" aria-describedby="pet-help pet-error" /></label>
+                    </div>
+                    <label class="starter-pets__check" id="pet-fuse-option" hidden><input type="checkbox" id="pet-fuse" aria-controls="pet-ingredients" /> Compare buying with fusion</label>
+                    <div id="pet-ingredients" hidden>
+                      <p>Check that the recipe is active. Add up each stack at today’s price. Count each item once and include any fees with the items you need to buy.</p>
+                      <div class="starter-pets__fields">
+                        <label>Missing ingredients and fees (T)<input id="pet-missing" inputmode="decimal" aria-describedby="pet-help pet-error" /></label>
+                        <label>Resale value of owned ingredients (T)<input id="pet-owned" inputmode="decimal" aria-describedby="pet-help pet-error" /></label>
+                      </div>
+                    </div>
+                    <p class="starter-pets__hint" id="pet-help">Use a decimal point and up to four decimal places. Blank available gold counts as zero.</p>
+                    <p id="pet-error" role="alert"></p>
+                    <p id="pet-result" role="status"></p>
+                    <div id="pet-quote" hidden>
+                      <a id="pet-rates" href="spawnpk-gold.html?ref=spawnpk-pets#spawnpk-amount" data-action="spawnpk-pet-prices">Check SpawnPK gold prices</a>
+                      <p id="pet-message"></p>
+                      <div class="starter-pets__actions">
+                        <button class="btn btn--ghost copy-btn" type="button" data-action="copy-spawnpk-pet-quote" data-copy-target="pet-message" data-copy-success="Copied!" data-copy-fallback="pet-copy-help">Copy request</button>
+                        <a class="btn btn--discord" href="https://discord.com/users/640265737050652672" data-action="spawnpk-pet-discord" target="_blank" rel="noopener noreferrer">Open Discord profile</a>
+                      </div>
+                      <p id="pet-copy-help" hidden>Select the request above and copy it manually.</p>
+                    </div>
+                    <button type="reset" class="starter-reset">Reset pet calculator</button>
+                  </div>
+                </form>
+                <p class="starter-pets__hint">Check seasonal availability in game. Recipes and effects follow the <a href="https://spawnpk.net/updates/december-14th-2026-winter-event-2026" rel="noopener noreferrer" target="_blank">14 December 2026 winter update</a> and <a href="https://spawnpk.net/updates/december-17th-2026-winter-event-patch-notes" rel="noopener noreferrer" target="_blank">17 December balance changes</a>. The comparison excludes raffle tickets.</p>
+              </div>
               <div class="starter-buy-grid">
                 <article><span>IF YOU DIE OR BANK OFTEN</span><h3>Buy stability first</h3><p>Keep supplies and replacement gear. A stronger item has no value if one loss ends the route.</p></article>
                 <article><span>IF KILLS ARE TOO SLOW</span><h3>Improve the damage loop</h3><p>Compare a weapon upgrade with Swift Gloves. Choose the larger activity-specific improvement.</p></article>
@@ -853,7 +909,7 @@
               <summary>Official sources, verification and disclaimer</summary>
               <div class="guide-sources-compact__content">
                 <p>
-                  Research completed 26 July 2026 using the
+                  The pet comparison uses the December 2026 updates linked above. Original route research completed 26 July 2026 using the
                   <a href="https://spawnpk.net/forums/index.php?/topic/26343-official-spawnpk-guide-index/" target="_blank" rel="noopener noreferrer">Official SpawnPK Guide Index</a>,
                   the older
                   <a href="https://spawnpk.net/forums/index.php?/topic/28268-2021-starter-guide-trained-and-pker-text-only/" target="_blank" rel="noopener noreferrer">Trained and PKer starter guide</a>,

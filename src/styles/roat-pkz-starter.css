@@ -428,6 +428,59 @@
   font-size: 14px !important;
 }
 
+.roat-kit-example {
+  margin: 24px 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--server-border-strong);
+  border-radius: 16px;
+  background: #0b1624;
+}
+
+.roat-kit-example h3 {
+  margin-top: 0;
+}
+
+.roat-kit-example dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+}
+
+.roat-kit-example dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #111f31;
+}
+
+.roat-kit-example dt {
+  color: #f3f7ff;
+  font-weight: 750;
+}
+
+.roat-kit-example dd {
+  margin: 0;
+  color: #c4d2e2;
+}
+
+.roat-kit-example dd:last-child {
+  margin-top: auto;
+  color: #f7ce74;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.roat-kit-example > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #7ce0ed;
+  font-weight: 750;
+  text-underline-offset: 0.2em;
+}
+
 .roat-kits-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);

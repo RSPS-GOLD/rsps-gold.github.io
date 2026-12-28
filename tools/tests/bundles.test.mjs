@@ -64,7 +64,7 @@ test("shared bundles follow the controls actually rendered on each page", async 
 
     check("navigator.clipboard", classes.has("copy-btn"));
     check(".faq-list details", classes.has("faq-list"));
-    check(".setRangeText(", amountInput || ids.has("impact-profit-calculator"));
+    check(".setRangeText(", amountInput || ids.has("impact-profit-calculator") || ids.has("pet-calculator") || ids.has("roat-ticket-price"));
     check(".site-menu-toggle", true);
     check("rspshub:interaction", true);
     assert.equal(css.includes("commercial-hero"),

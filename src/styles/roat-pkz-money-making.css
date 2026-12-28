@@ -273,10 +273,28 @@
   color: #f7d27a;
 }
 
-.roat-source-status--legacy {
-  border-color: rgba(170, 181, 197, 0.33);
-  background: rgba(170, 181, 197, 0.08);
-  color: #c5cfdb;
+.roat-model-net {
+  display: block;
+  color: var(--roat-money-cyan);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.roat-model-net--loss {
+  color: #ffc0b7;
+}
+
+.roat-model-sum {
+  font-variant-numeric: tabular-nums;
+}
+
+.roat-method-card__content small {
+  color: #afbed2;
+}
+
+.roat-method-card__content small a {
+  color: var(--roat-money-cyan);
+  text-underline-offset: 0.2em;
 }
 
 .roat-route-grid {
@@ -389,10 +407,6 @@
   scroll-margin-top: 112px;
 }
 
-.roat-method-card--legacy {
-  border-color: rgba(170, 181, 197, 0.24);
-}
-
 .roat-method-card__art {
   display: grid;
   min-height: 280px;
@@ -463,13 +477,8 @@
   color: #fff;
 }
 
-.roat-route-compare ul {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.roat-route-compare li + li {
-  margin-top: 0.35rem;
+.roat-route-compare p {
+  margin: 0.55rem 0;
 }
 
 .roat-method-facts {

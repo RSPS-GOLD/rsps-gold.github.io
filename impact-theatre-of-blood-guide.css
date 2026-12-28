@@ -1023,3 +1023,28 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+.tob-hero__links.tob-loadouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+.tob-loadouts a {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.tob-loadouts small {
+  color: #f1c96e;
+}
+
+.tob-setup-card[id] {
+  scroll-margin-top: 150px;
+}
+
+.tob-setup-card:target {
+  border-color: #f1c96e;
+}

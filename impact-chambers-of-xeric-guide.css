@@ -1231,3 +1231,11 @@
     transform: none;
   }
 }
+
+#void-setup {
+  scroll-margin-top: 150px;
+}
+
+#void-setup:target {
+  border-color: #f1c96e;
+}
