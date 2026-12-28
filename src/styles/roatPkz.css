@@ -94,7 +94,8 @@
   .roat-prices { padding: 0; border: 0; background: none; margin-top: 10px; }
   .roat-market #rates .roat-prices [data-price-example] { min-height: 50px; white-space: normal; gap: 6px; }
   .roat-shop #rates [data-price-example]::after { flex-shrink: 0; }
-  .roat-shop #rates table :is(td, th):last-child { padding-left: 4px; width: 43%; }
+  .roat-shop #rates .roat-prices table th:nth-child(2) { white-space: normal; }
+  .roat-shop #rates .roat-prices table :is(td, th):last-child { padding-left: 4px; width: 43%; }
   .roat-goals li { align-items: start; gap: 12px; }
   .roat-goals img { width: 46px; height: 46px; padding: 3px; }
   .roat-market .roat-goals h3 { font-size: 18px; }
