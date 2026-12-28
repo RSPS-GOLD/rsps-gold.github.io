@@ -1,5 +1,5 @@
 import { inventoryStack } from "./stack-quote.mjs";
-import { ORDER_LIMITS } from "../../src/data/site.mjs";
+import { ORDER_LIMITS, SITE_NAME } from "../../src/data/site.mjs";
 import {
   extractVisibleFaqs,
   parseAttributes,
@@ -499,6 +499,33 @@ function updateHasPart(webPage, faqId) {
   webPage.hasPart = [...retained, faqReference];
 }
 
+function connectPageGraph(scripts, canonical) {
+  const url = new URL("/", canonical).href;
+  const siteId = url + "#website";
+  const nodes = scripts.flatMap(script => script.nodes);
+  const webPage = nodes.find(node => typeIncludes(node, "WebPage") && node.isPartOf?.["@id"] === siteId);
+  if (!webPage) return;
+  const graph = scripts.find(script => script.nodes.includes(webPage)).value["@graph"];
+  if (!Array.isArray(graph)) return;
+
+  // Reuse authored entities, including localized descriptions and existing breadcrumb IDs.
+  function siteEntity(type, id) {
+    const existing = nodes.find(node => node["@id"] === id);
+    if (existing) return existing;
+    const entity = { "@type": type, "@id": id, name: SITE_NAME, url };
+    graph.push(entity);
+    return entity;
+  }
+  const website = siteEntity("WebSite", siteId);
+  const organization = siteEntity("Organization", url + "#organization");
+  website.publisher ??= { "@id": organization["@id"] };
+  const breadcrumbs = nodes.find(node => typeIncludes(node, "BreadcrumbList"));
+  if (breadcrumbs) {
+    breadcrumbs["@id"] ??= canonical + "#breadcrumb";
+    webPage.breadcrumb ??= { "@id": breadcrumbs["@id"] };
+  }
+}
+
 export function synchronizeJsonLd(html, page, { canonical, previousCanonical, discord, reputation }) {
   const replaceIdentity = createDiscordIdentityReplacer(discord);
   const description = parseAttributes(html.match(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i)?.[0]).content;
@@ -508,6 +535,7 @@ export function synchronizeJsonLd(html, page, { canonical, previousCanonical, di
     throw new Error(`${page.source}: invalid JSON-LD (${problem.error.message})`);
   }
 
+  connectPageGraph(scripts, canonical);
   const visibleFaqs = page.faqPage ? extractVisibleFaqs(html, page.source) : [];
   const replacements = [];
 

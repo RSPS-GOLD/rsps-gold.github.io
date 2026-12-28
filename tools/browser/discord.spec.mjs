@@ -162,7 +162,8 @@ test('keyboard users copy the displayed buying and selling messages in both lang
     const buyText = await buying.innerText();
     const sellText = await selling.innerText();
     expect(buyText).toMatch(path === '/' ? /\bbuy\b/i : /\bcomprar\b/i);
-    expect(sellText).toContain(path === '/' ? '[price]' : '[precio]');
+    expect(sellText).not.toMatch(/\[(price|precio)\]/);
+    expect(sellText).toContain(path === '/' ? 'receive after fees?' : 'recibiría después de las comisiones?');
     await page.locator('[data-profile-copy="message"]').press('Enter');
     const copies = () => page.evaluate(() => window.messageCopies);
     await expect.poll(copies).toEqual([buyText]);

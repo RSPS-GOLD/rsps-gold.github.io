@@ -18,7 +18,7 @@ test('a navigation disclosure cannot absorb the content before a matching FAQ', 
 // Keep unrelated generated sections outside main so the expected digest
 // can be calculated directly from the public words and destinations.
 const shopSlots = '<!-- server-quote --><!-- selling-links -->';
-const homeSlots = '<!-- server-picker --><!-- rate-list --><!-- minimum-orders -->';
+const homeSlots = '<!-- server-picker --><!-- rate-list --><!-- seller-routes --><!-- minimum-orders -->';
 const main = content => `<main>${content}</main>`;
 
 test('flat-rate revisions use the published price, not the template price', () => {

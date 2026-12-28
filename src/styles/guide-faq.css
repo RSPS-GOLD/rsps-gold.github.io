@@ -233,10 +233,6 @@
     flex-direction: column;
   }
 
-  .server-article-hero {
-    text-align: center;
-  }
-
   .server-article-hero .hero__lead {
     margin-inline: auto;
   }

@@ -50,11 +50,30 @@ function minimumOrders(language) {
       : es ? 'Oro de ' + server.canonicalName : server.currency.canonicalName;
     return `<tr><th scope="row"><a href="${pathname}#${anchor}">${escape(label)}</a></th><td>${quantity}</td><td>$${minimum}</td></tr>`;
   });
-  return `<table class="minimum-orders">
+  return `<table class="minimum-orders" id="minimum-orders" tabindex="-1">
     <caption>${es ? 'Pedidos mínimos en USD antes de comisiones' : 'Minimum orders in USD before fees'}</caption>
     <thead><tr><th scope="col">${es ? 'Servidor' : 'Server'}</th><th scope="col">${es ? 'Mínimo' : 'Minimum'}</th><th scope="col">Total</th></tr></thead>
     <tbody>${rows.join('')}</tbody>
   </table>`;
+}
+
+function sellerRoutes(language) {
+  const es = language === 'es';
+  const links = SERVER_ORDER.map(id => SERVERS[id]).filter(server => server.sellAnchor).map(server => {
+    const { pathname } = serverRoute(server.id, language);
+    const name = escape(server.canonicalName);
+    const unit = server.currency.units.short;
+    const currency = server.id === 'roatPkz' ? 'PKP' : 'GP';
+    const label = es ? `Vender en ${name}` : `Sell ${name} ${currency === 'PKP' ? currency : 'gold'}`;
+    return `<a href="${pathname}#${server.sellAnchor}">
+      <img src="/assets/inventory/${inventoryItem(server, es).image}.png" width="32" height="32" alt="" loading="lazy">
+      <strong>${label}</strong><span>${unit} ${currency}</span>
+    </a>`;
+  });
+  return `<div class="seller-routes">
+    <h3>${es ? 'Elige tu servidor' : 'Choose your server'}</h3>
+    <p>${links.join('')}</p>
+  </div>`;
 }
 
 function serverOptions(language, compact) {
@@ -73,7 +92,7 @@ function serverOptions(language, compact) {
     const entry = directory[id];
     const scene = !compact && entry.scene;
     const logoSizes = scene
-      ? ` srcset="/assets/server-picker/${asset} 120w, /assets/${scene.logo}" sizes="(min-width: 1050px) 134px, (min-width: 620px) 12vw, 19vw" loading="lazy"`
+      ? ` srcset="/assets/server-picker/${asset} 120w, /assets/${scene.logo}" sizes="(min-width: 1050px) 134px, (min-width: 620px) 12vw, 19vw" loading="lazy" fetchpriority="low"`
       : '';
     const logo = `<img class="server-picker__logo" src="/assets/server-picker/${asset}" alt="" width="120" height="74" decoding="async"${logoSizes}>`;
     const link = `href="${dest.pathname}"${english ? ' hreflang="en"' : ''}`;
@@ -86,8 +105,8 @@ function serverOptions(language, compact) {
     const order = scene && id !== 'spawnPk' && server.tiers && minimumOrder(server, es);
     const minimum = order ? (es ? `Mín. ${order.quantity} por $${order.minimum}` : `Min. ${order.quantity} for $${order.minimum}`) : '';
     const backdrop = scene
-      ? `<img class="rate-scene" src="/assets/server-directory/${id}.webp" width="640" height="300" loading="lazy" decoding="async" alt="">
-         <img class="rate-players" src="/assets/server-directory/${id}-players.webp" width="${scene.width}" height="${scene.height}" loading="lazy" decoding="async" alt="">`
+      ? `<img class="rate-scene" src="/assets/server-directory/${id}.webp" width="640" height="300" loading="lazy" decoding="async" fetchpriority="low" alt="">
+         <img class="rate-players" src="/assets/server-directory/${id}-players.webp" width="${scene.width}" height="${scene.height}" loading="lazy" decoding="async" fetchpriority="low" alt="">`
       : '';
     const coin = scene
       ? `<img src="/assets/inventory/${inventoryItem(server, es).image}.png" width="32" height="32" alt="" loading="lazy">`
@@ -326,10 +345,10 @@ function guideContact(page) {
 function renderGuideReading(html, page) {
   // Render the mobile header in its final position before the deferred script runs.
   const toc = html.match(/<aside class="guide-toc\b[^"]*"[^>]*>\s*<p class="kicker" id="([\w-]+)">/);
-  const hub = html.match(/<a class="guide-context__hub-link"[^>]*>[\s\S]*?<\/a>/);
-  if (!toc || !hub) throw new Error(`${page.output} needs a guide hub link and a contents heading with an ID`);
+  const trail = html.match(/<nav class="breadcrumbs shell guide-context__inner"[^>]*>[\s\S]*?(?=<\/nav>)/);
+  if (!toc || !trail) throw new Error('Missing guide breadcrumbs or contents heading in ' + page.output);
   const jump = `<a class="guide-jump" href="#${toc[1]}">Contents</a>`;
-  html = insert(html, hub[0], hub[0] + jump, page);
+  html = insert(html, trail[0], trail[0] + jump, page);
   html = insert(html, toc[0], toc[0].replace(/>$/, ' tabindex="-1">'), page);
   return html.replace('</body>', '<script src="guide-reading.js" defer></script>\n</body>');
 }
@@ -351,6 +370,7 @@ export function renderStorefront(html, page) {
   }
   if (page.family === 'home') {
     html = insert(html, '<!-- server-picker -->', serverOptions(page.language, true), page);
+    html = insert(html, '<!-- seller-routes -->', sellerRoutes(page.language), page);
     html = insert(html, '<!-- minimum-orders -->', minimumOrders(page.language), page);
     return insert(html, '<!-- rate-list -->', serverOptions(page.language, false), page);
   }
