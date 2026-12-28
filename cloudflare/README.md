@@ -53,7 +53,8 @@ step runs `node tools/verify-production.mjs` against the exact prepared files.
 It checks every page in the local sitemap, indexing directives, both homepages'
 and the three bilingual calculators' bundles, redirects with query strings,
 and the custom 404 response for unknown and private files. Only failed checks
-are retried. Server and request identifiers help diagnose cached DNS results.
+are retried, after waits of 10, 20, 30 and 60 seconds. Server and request
+identifiers help diagnose cached DNS results.
 A failed verification flags the release for investigation. It does not roll
 back automatically. Check for stale DNS and edge caches before restoring
 a previous version.
