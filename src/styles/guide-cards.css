@@ -201,6 +201,8 @@ main .guide-library-directory {
   object-fit: contain;
 }
 
+.guide-directory-link img[width="32"] { image-rendering: pixelated; }
+
 .guide-directory-link img[width="20"] {
   image-rendering: pixelated;
   filter: brightness(1.6) drop-shadow(0 0 4px #b3d9ff6b);
