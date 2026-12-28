@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { globalHeaders } from './lib/site-headers.mjs';
 
 const origin = 'https://rsps-gold.com';
 const keyPages = ['/', '/es/'].flatMap(prefix =>
@@ -40,6 +41,7 @@ function pagePaths(sitemap) {
 async function releaseTargets(read) {
   const sitemap = await read('dist/sitemap.xml');
   const pages = pagePaths(sitemap);
+  const security = globalHeaders((await read('dist/_headers')).toString());
   const targets = [
     { url: origin + '/sitemap.xml', expected: sitemap, kind: 'sitemap' },
     { url: origin + '/robots.txt', expected: await read('dist/robots.txt'), kind: 'robots' },
@@ -47,7 +49,7 @@ async function releaseTargets(read) {
   const bundles = new Map();
   for (const path of pages) {
     const expected = await read('dist' + path + (path.endsWith('/') ? 'index.html' : ''));
-    targets.push({ url: origin + path, expected, kind: 'html' });
+    targets.push({ url: origin + path, expected, kind: 'html', security });
     if (!keyPages.includes(path)) continue;
     const kinds = new Set();
     for (const [, asset, kind] of expected.toString().matchAll(
@@ -62,7 +64,7 @@ async function releaseTargets(read) {
   }
   const missing = await read('dist/404.html');
   for (const path of ['/__deployment-check-missing.html', '/build-manifest.json', '/CNAME']) {
-    targets.push({ url: origin + path, expected: missing, kind: '404' });
+    targets.push({ url: origin + path, expected: missing, kind: '404', security });
   }
   for (const [from, to] of redirects) {
     const query = '?check=redirect&lang=' + (to.startsWith('/es/') ? 'es' : 'en');
@@ -89,7 +91,7 @@ function checkBundle(headers, kind) {
   }
 }
 
-async function check(request, { url, destination, expected, kind }) {
+async function check(request, { url, destination, expected, kind, security }) {
   const response = await request(url, {
     redirect: 'manual', signal: AbortSignal.timeout(8_000), cache: 'no-store',
   });
@@ -113,6 +115,9 @@ async function check(request, { url, destination, expected, kind }) {
     if (kind === 'sitemap') return;
     if (kind === 'css' || kind === 'js') return checkBundle(headers, kind);
     if (!/^text\/html(?:;|$)/i.test(headers.get('content-type'))) throw new Error('expected HTML');
+    for (const [name, value] of Object.entries(security)) {
+      if (headers.get(name) !== value) throw new Error('missing or unexpected ' + name);
+    }
     if (kind === '404') return;
     if (blocked.test(headers.get('x-robots-tag'))) throw new Error('indexing blocked by X-Robots-Tag');
     const tags = bytes.toString().match(/<meta\b[^>]*\bname\s*=\s*["'](?:robots|googlebot)["'][^>]*>/gi) ?? [];
@@ -153,5 +158,5 @@ export async function verifyProduction({ request = fetch, read = readFile, wait 
 
 if (isCLI) {
   await verifyProduction();
-  console.log('Production sitemap pages, indexing, bundles, caching, redirects and 404 checks passed.');
+  console.log('Production sitemap pages, indexing, headers, bundles, caching, redirects and 404 checks passed.');
 }

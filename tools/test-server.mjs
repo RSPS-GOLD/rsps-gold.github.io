@@ -2,8 +2,10 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { globalHeaders } from './lib/site-headers.mjs';
 
 const root = path.resolve('dist');
+const siteHeaders = globalHeaders(await fs.readFile(new URL('../cloudflare/_headers', import.meta.url), 'utf8'));
 const types = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.ico':'image/x-icon', '.xml':'application/xml', '.webmanifest':'application/manifest+json', '.txt':'text/plain'};
 
 export function createHandler({preview = false, readFile = fs.readFile} = {}) {
@@ -34,11 +36,11 @@ export function createHandler({preview = false, readFile = fs.readFile} = {}) {
       } catch (error) {
         if (error.code === 'ENOENT' && request.headers.accept?.includes('text/html')) {
           const missing = await readFile(path.join(root, '404.html'));
-          return response.writeHead(404, {'Content-Type':'text/html; charset=utf-8'}).end(missing);
+          return response.writeHead(404, {...siteHeaders, 'Content-Type':'text/html; charset=utf-8'}).end(missing);
         }
         throw error;
       }
-      response.writeHead(pathname === '/404.html' ? 404 : 200, {'Content-Type': types[path.extname(file)] || 'application/octet-stream'}).end(data);
+      response.writeHead(pathname === '/404.html' ? 404 : 200, {...siteHeaders, 'Content-Type': types[path.extname(file)] || 'application/octet-stream'}).end(data);
     } catch {
       response.writeHead(404).end('Not found');
     }

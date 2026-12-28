@@ -1438,6 +1438,10 @@ function validatePageRoutes(report, page, html) {
   const ogUrls = getMetaValues(html, "og:url");
   const htmlTag = getTagEntries(html, "html")[0];
 
+  const robots = getMetaValues(html, "robots");
+  const expectedRobots = page.indexable ? "index, follow, max-image-preview:large" : "noindex, follow";
+  check(report, "routes", robots.length === 1 && robots[0] === expectedRobots,
+    "ROBOTS_DIRECTIVES", page.output, `Expected one robots tag with ${expectedRobots}.`);
   if (page.indexable) {
     check(
       report,
@@ -1558,6 +1562,8 @@ function validateJsonLdAndFaq(report, page, html) {
     const isPage = typeIncludes(node, "WebPage") || typeIncludes(node, "CollectionPage");
     if (!isPage && !typeIncludes(node, "Article")) continue;
     if (isPage) {
+      check(report, "routes", node.description === getMetaValues(html, "description")[0],
+        "SCHEMA_DESCRIPTION", page.output, "The page description and its structured data must agree.");
       check(
         report,
         "routes",

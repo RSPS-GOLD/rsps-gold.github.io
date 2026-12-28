@@ -271,6 +271,11 @@ export function renderCanonicalAndLanguages(html, page, context) {
   }
 
   if (page.indexable) {
+    rendered = rendered.replace(/<meta\b[^>]*>/gi, tag => {
+      const attrs = parseAttributes(tag);
+      if (attrs.name !== "robots" || attrs.content !== "index, follow") return tag;
+      return setTagAttribute(tag, "content", "index, follow, max-image-preview:large");
+    });
     const alternates = context.translationsFor(page);
     const alternateLinks = alternates.length > 1
       ? [
@@ -496,6 +501,7 @@ function updateHasPart(webPage, faqId) {
 
 export function synchronizeJsonLd(html, page, { canonical, previousCanonical, discord, reputation }) {
   const replaceIdentity = createDiscordIdentityReplacer(discord);
+  const description = parseAttributes(html.match(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i)?.[0]).content;
   const scripts = parseJsonLdScripts(html, page.source);
   if (scripts.some((script) => script.error)) {
     const problem = scripts.find((script) => script.error);
@@ -518,6 +524,9 @@ export function synchronizeJsonLd(html, page, { canonical, previousCanonical, di
     for (const node of nodes) if (node.dateModified === null) delete node.dateModified;
     for (const node of nodes) {
       if (!["WebPage", "CollectionPage", "Article"].some((type) => typeIncludes(node, type))) continue;
+      if (description && (typeIncludes(node, "WebPage") || typeIncludes(node, "CollectionPage"))) {
+        node.description = description;
+      }
       if (page.language) node.inLanguage = page.language;
       if (page.lastModified) node.dateModified = page.lastModified;
       else delete node.dateModified;

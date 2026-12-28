@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHandler} from '../test-server.mjs';
+import {readFile as read} from 'node:fs/promises';
+import {globalHeaders} from '../lib/site-headers.mjs';
+
+test('public pages have a restrictive same-origin policy and HTTPS protection', async () => {
+  const headers = globalHeaders(await read(new URL('../../cloudflare/_headers', import.meta.url), 'utf8'));
+  const csp = headers['content-security-policy'].split(';').map(rule => rule.trim());
+  for (const rule of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'self'", "form-action 'self'",
+    "base-uri 'none'", "object-src 'none'", "manifest-src 'self'"]) assert.ok(csp.includes(rule), rule);
+  assert.doesNotMatch(headers['content-security-policy'], /unsafe-|\*|https?:/i);
+  assert.match(headers['strict-transport-security'], /^max-age=[1-9]\d*$/);
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.equal(headers['x-frame-options'], 'SAMEORIGIN');
+  assert.equal(headers['referrer-policy'], 'strict-origin-when-cross-origin');
+  const handler = createHandler({readFile: async () => 'page'});
+  const page = await request(handler, '/');
+  for (const [name, value] of Object.entries(headers)) assert.equal(page.headers[name], value);
+});
 
 // Exercise the real request handler without binding a port.
 async function request(handler, url, method = 'GET') {

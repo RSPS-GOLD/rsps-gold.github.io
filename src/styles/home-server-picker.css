@@ -18,9 +18,15 @@
 }
 .hero--fortress .hero__grid {
   grid-template-columns: minmax(0, 1fr) minmax(474px, 1.07fr);
-  gap: clamp(28px, 4vw, 66px);
+  gap: 0 clamp(28px, 4vw, 66px);
 }
 .hero--fortress .hero__content { min-width: 0; }
+@media (min-width: 981px) {
+  /* Center the introduction and reviews together beside the full-height picker. */
+  .hero--fortress .hero__content { align-self: end; }
+  .hero--fortress .hero-reputation { align-self: start; }
+  .hero--fortress .server-picker { grid-column: 2; grid-row: 1 / 3; }
+}
 .hero--fortress .hero-label {
   display: flex;
   align-items: center;
@@ -261,7 +267,7 @@
   .hero--fortress .hero__content .hero-label { margin: 0 0 -12px; }
   .hero--fortress h1, :lang(es) .hero--fortress h1 { font-size: 48px; }
   .hero--fortress .hero__lead { margin: -10px 0 0; font-size: 17px; line-height: 1.5; max-width: 52ch; }
-  .hero--fortress .hero-reputation { order: 2; margin: 0; }
+  .hero--fortress .hero-reputation { margin: 0; }
   .server-picker.order-card { padding: 20px 20px 10px; }
   .server-picker h2 { font-size: 23px; }
 }
