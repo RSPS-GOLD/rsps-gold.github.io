@@ -306,8 +306,10 @@ test('homepage back and forward restore keyboard position without stealing focus
     await expect(page.locator('#gold-rates')).toBeFocused();
     await page.goForward();
     await expect(page.locator('#how-it-works')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.locator('.step-actions a.btn--discord')).toBeFocused();
+    for (const selector of ['.buying-steps a[href="#servers"]', '.buying-steps a[href="#minimum-orders"]', '.step-actions a.btn--discord']) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(selector)).toBeFocused();
+    }
     await page.goBack();
     await expect(page.locator('.step-actions a.btn--discord')).toBeFocused();
   }
@@ -605,3 +607,21 @@ test('storefronts keep Eldorado reviews without displaying or checking listings'
   }
   expect((await request.get('/assets/marketplace-status.json')).status()).toBe(404);
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe('Minimum order navigation with JavaScript ' + (javaScriptEnabled ? 'on' : 'off'), () => {
+    test.use({ javaScriptEnabled, reducedMotion: 'reduce' });
+
+    test('comparison links reveal all minimums and direct links to the correct price lists', async ({page}) => {
+      for (const path of ['/', '/es/']) {
+        await page.goto(path);
+        await page.locator('#how-it-works a[href="#minimum-orders"]').press('Enter');
+        const table = page.locator('#minimum-orders');
+        await expect(table).toBeInViewport({ratio: 1});
+        await expect(table.locator('tbody tr')).toHaveCount(3);
+        await expect(table.locator('a').last()).toHaveAttribute('href', path + 'spawnpk-gold.html#spk-price-list');
+        await expect(page.locator('#sell .seller-routes img')).toHaveCount(3);
+      }
+    });
+  });
+}

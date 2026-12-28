@@ -1,5 +1,44 @@
 /* Guide articles only. Keep the original navigation when scripts are unavailable. */
-.guide-jump { display: none; }
+body.guide-page {
+  --page-scene: none;
+  background: #0b1321;
+}
+body.guide-page::before, body.guide-page::after { content: none; }
+main .breadcrumbs.guide-context__inner {
+  gap: 8px;
+  padding-block: 5px;
+  font-size: 14px;
+}
+main .guide-context__inner a { min-height: 44px; }
+main .breadcrumbs .guide-jump { display: none; }
+main > article > header[class] .eyebrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffd17c;
+  font-size: 13px;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+main > article > header[class] .eyebrow::after {
+  content: "";
+  width: 52px;
+  height: 1px;
+  background: linear-gradient(90deg, #be9049, transparent);
+}
+main > article > header[class] .content-updated {
+  color: #b0c0d6;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+}
 
 /* Layout styles on these panels otherwise override the native hidden rule. */
 [data-guide-tool][hidden] { display: none !important; }
@@ -55,8 +94,10 @@ main .guide-toc nav {
     overflow-wrap: anywhere;
     border-bottom: 1px solid rgb(164 188 215 / 16%);
   }
-  .guide-jump {
+  main .breadcrumbs .guide-jump {
     display: inline-flex;
+    text-decoration: none;
+    margin-left: auto;
     align-items: center;
     min-height: 44px;
     gap: 8px;
@@ -116,8 +157,12 @@ main > article > header :is(.cox-hero__links, .tob-hero__links, .toa-hero__links
     color: #c1d4ef;
   }
 
-  .guide-context__inner { min-height: 46px; }
-  .guide-context__identity:has(~ .guide-jump) { display: none; }
+  main .breadcrumbs.guide-context__inner {
+    font-size: 13px;
+    padding-block: 2px;
+    gap: 7px;
+  }
+  .guide-context__inner :is([aria-current="page"], span:has(+ [aria-current="page"])) { display: none; }
   .guide-jump:focus-visible,
   .guide-toc a:focus-visible,
   main [data-guide-scroll]:focus-visible {
@@ -125,13 +170,12 @@ main > article > header :is(.cox-hero__links, .tob-hero__links, .toa-hero__links
     outline-offset: 2px;
   }
 
-  main .breadcrumbs { padding-block: 10px; }
   main > article > header:not(.starter-hero, .money-hero:not(.guide-article-hero), .spawnpk-rank-hero) {
     padding-block: 20px 26px;
   }
   main > article > header .eyebrow { margin-bottom: 12px; }
   main > article > header :is(.guide-article-hero__logo, .server-article-hero__logo) {
-    max-height: 58px;
+    max-height: 48px;
     object-fit: contain;
     object-position: center;
   }
@@ -187,4 +231,10 @@ main > article > header :is(.cox-hero__links, .tob-hero__links, .toa-hero__links
   main article [data-guide-pinned] thead tr > th:first-child {
     background: #1b2b42;
   }
+}
+
+@media (max-width: 390px) {
+  .guide-context__inner > :is(a:first-child, span:nth-child(2)) { display: none; }
+  main > article > header[class] .eyebrow { font-size: 12px; }
+  main > article > header[class] .eyebrow::after { width: 28px; }
 }

@@ -92,7 +92,10 @@ test('phone and tablet contents links fit without sideways scrolling and support
     for (const width of [320, 768, 920]) {
       await page.setViewportSize({ width, height: 740 });
       const label = pathname + ' at ' + width;
-      const jump = page.locator('.guide-jump');
+      const trail = page.locator('main .breadcrumbs');
+      await expect(trail.locator('.guide-context__hub-link'), label).toBeVisible();
+      expect((await trail.boundingBox()).height, label).toBeLessThan(65);
+      const jump = trail.locator('.guide-jump');
       await jump.press('Enter');
       await expect(page.locator('.guide-toc .kicker'), label).toBeFocused();
       await page.keyboard.press('Tab');

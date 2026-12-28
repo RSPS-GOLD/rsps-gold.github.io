@@ -67,7 +67,7 @@ test('homepage minimum orders link to the local price tables and use entry rates
   for (const page of pages.filter(p => p.family === 'home')) {
     const source = await readFile(new URL('../../' + page.source, import.meta.url), 'utf8');
     const output = renderStorefront(source, page);
-    const table = output.match(/<table class="minimum-orders">([^]*?)<\/table>/)[1];
+    const table = output.match(/<table class="minimum-orders" id="minimum-orders" tabindex="-1">([^]*?)<\/table>/)[1];
     const rows = [...table.matchAll(/<tr><th scope="row"><a href="([^"]+)">[^<]+<\/a><\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
     assert.deepEqual(rows.map(row => row.slice(1)), [
       [page.pathname + 'impact-gold.html#rates', '5B', '$10'],
@@ -82,7 +82,7 @@ test('all public sales routes have a single, valid path to a request', async () 
   for (const page of pages) {
     const source = await readFile(new URL('../../' + page.source,import.meta.url),'utf8');
     const output = renderStorefront(source,page);
-    assert.doesNotMatch(output,/<!-- (marketplace|minimum-order|server-picker|rate-list|server-quote) -->/);
+    assert.doesNotMatch(output,/<!-- (marketplace|minimum-orders|server-picker|rate-list|seller-routes|server-quote) -->/);
     assert.doesNotMatch(output, /data-marketplace-|eldorado-offer|eldorado\.gg\/osrs-items\/oi\/|marketplace\.js/i, page.output);
     if (page.family === 'home') {
       assert.deepEqual([...output.matchAll(/data-server-picker="([^"]+)"/g)].map(m=>m[1]),SERVER_ORDER);

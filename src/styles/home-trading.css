@@ -44,28 +44,57 @@
 }
 .trade-links a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* The gold bag is a decorative item from the SpawnPK catalogue. */
 .sell-gold {
-  background:
-    linear-gradient(90deg, #0b111dfc 10%, #0c1423ed 45%, #0f1522a8 72%, #0b1221e6),
-    url("/assets/rsps-adventure-background.webp") center 60% / cover;
-  border-bottom: 1px solid #374054;
+  background: radial-gradient(ellipse at 78% 45%, #1a2c44, transparent 55%), #0d1625;
+  border-bottom: 1px solid #2a3b51;
 }
 .sell-gold .shell {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: 1.3fr 1fr;
   align-items: center;
-  gap: 24px;
+  gap: clamp(32px, 7vw, 96px);
 }
 .seller-info h2 + p:not(.directory-kicker) { margin-top: 18px; }
-.seller-info p a { white-space: nowrap; }
 .seller-info p:not(.directory-kicker) { font-size: 17px; }
-.seller-bag {
-  justify-self: center;
-  width: min(82%, 254px);
-  height: auto;
-  background: radial-gradient(ellipse 48% 6% at 50% 91%, #050911e0, transparent),
-              radial-gradient(closest-side, #ffbb4829, transparent);
+.seller-routes {
+  overflow: hidden;
+  background: #101b2d;
+  border: 1px solid #384e6b;
+  border-radius: 14px;
+}
+.seller-routes h3 {
+  font-size: 16px;
+  padding: 16px 5%;
+  background: #192942;
+}
+.seller-routes p:not(.directory-kicker) { margin: 0; }
+.sell-gold .seller-routes a {
+  display: grid;
+  grid-template-columns: 32px 1fr auto 8px;
+  gap: clamp(8px, 1vw, 16px);
+  align-items: center;
+  min-height: 66px;
+  padding: 10px 5%;
+  color: #f5f8ff;
+  border-top: 1px solid #30425b;
+  text-decoration: none;
+}
+.seller-routes img { image-rendering: pixelated; }
+.seller-routes span { font-size: 14px; color: #c7d5e9; }
+.seller-routes a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid #ffcf76;
+  border-right: 2px solid #ffcf76;
+  transform: rotate(45deg);
+}
+.seller-routes a:is(:hover,:focus-visible) {
+  background: #1a2b43;
+  outline-offset: -4px;
+}
+@media (max-width: 880px) {
+  .sell-gold .shell { grid-template-columns: 1fr; gap: 24px; }
 }
 
 /* One sequence, with the action after all three steps on narrow screens. */
@@ -166,6 +195,7 @@
 .faq-list summary:hover, .faq-list details[open] summary { color: #ffe2a4; }
 .faq-list details p:not(.directory-kicker) { margin: 0 30px 20px 2px; }
 .minimum-orders {
+  scroll-margin-top: 140px;
   width: 100%;
   margin-bottom: 14px;
   border-collapse: collapse;
@@ -403,11 +433,6 @@
 }
 @media (max-width: 719px) {
   .trade-band { padding-block: 36px; }
-  .sell-gold .shell { display: block; position: relative; }
-  .sell-gold { background-image: linear-gradient(90deg, #0b111dfc, #0c1423bf), url("/assets/rsps-adventure-background.webp"); }
-  .seller-info h2, .seller-info .directory-kicker { padding-right: 88px; }
-  .seller-info h2 + p:not(.directory-kicker) { margin-top: 20px; }
-  .seller-bag { position: absolute; top: -10px; right: 0; width: 80px; }
   .faq-groups { margin-top: 26px; }
   .faq-list h3 { font-size: 18px; margin-bottom: 12px; }
   .faq-list summary { padding-block: 14px; min-height: 56px; }
@@ -420,8 +445,6 @@
   .trade-links .btn { width: 100%; }
 }
 @media (max-width: 380px) {
-  .seller-info h2, .seller-info .directory-kicker { padding-right: 66px; }
-  .seller-bag { width: 62px; top: 0; }
   .trade-faq h2 { font-size: 24px; }
   .faq-groups { margin-top: 18px; }
   .faq-list summary { padding-block: 10px; min-height: 50px; gap: 10px; }
