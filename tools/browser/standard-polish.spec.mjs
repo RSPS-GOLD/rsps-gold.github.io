@@ -15,7 +15,7 @@ test('standard shops show the published rate or quote status alongside an access
       await expect(crumbs.locator('a')).toHaveAttribute('href', '/');
       await expect(crumbs.locator('[aria-current="page"]')).toBeVisible();
       await expect(page.locator('.shop-rate'), shop.output).toContainText(price);
-      await expect(page.locator('.server-quote input').first()).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.server-quote input').first(), shop.output + ' at ' + width).toBeInViewport({ ratio: 1 });
       const example = page.locator('[data-quote-example]');
       if (shop.server !== 'other') {
         await expect(example).toBeInViewport({ ratio: 1 });

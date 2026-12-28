@@ -194,8 +194,12 @@ main .contact-heading { margin-bottom: 0; }
   .server-quote [data-quote-example] { padding-inline: 7px; }
 }
 @media (max-width:360px) {
-  .server-quote [data-example-panel] { flex-direction: column; align-items: stretch; }
+  .server-quote-hero.hero { padding-top: 12px; }
+  .server-quote-hero .server-quote-card { padding: 12px; }
+  .server-quote [data-example-panel] { flex-direction: column; align-items: stretch; line-height: 1.4; }
+  .server-quote .quote-example p { line-height: 1.4; }
+  .shop-rate strong { font-size: 19px; }
   .server-quote-hero .hero__lead { font-size: 15px; }
-  .server-quote h2 { font-size: 18px; }
+  .server-quote h2 { font-size: 18px; margin-bottom: 6px; }
   main .related-links a { padding-inline: 9px; font-size: 14px; }
 }

@@ -236,8 +236,8 @@ function sellerQuote(page) {
 // Examples use the same units and price source as the editable estimate.
 function quoteExample(server) {
   const examples = {
-    alora: [1.5, '1.2B for gear + 300M for supplies'],
-    orion: [2.2, '3B for an upgrade − 800M in your bank'],
+    alora: [1.5, '1.2B gear + 300M supplies'],
+    orion: [2.2, '3B upgrade − 800M saved'],
     ferox: [0.75, '750M Ferox coins'],
     runex: ['500M', '“Can I get a quote for 500M RuneX GP including fees?”'],
     nearReality: ['250M', '1B for gear − 750M in your bank = 250M NRGP'],
@@ -250,7 +250,7 @@ function quoteExample(server) {
   if (server.publishedRate) {
     label = value + server.currency.units.short.slice(1);
     const total = server.publishedRate.usd * value;
-    price = ` = ${label} · from $${formatUsdAmount(total, { fractionDigits: 2, compact: Number.isInteger(total) })} before fees, subject to the minimum order.`;
+    price = ` = ${label} · from $${formatUsdAmount(total, { fractionDigits: 2, compact: Number.isInteger(total) })} before fees. Minimum order applies.`;
   }
   return `<div class="quote-example" data-example-panel>
       <p>${escape(description + price)}</p>
