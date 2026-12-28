@@ -306,8 +306,10 @@ test('homepage back and forward restore keyboard position without stealing focus
     await expect(page.locator('#gold-rates')).toBeFocused();
     await page.goForward();
     await expect(page.locator('#how-it-works')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.locator('.step-actions a.btn--discord')).toBeFocused();
+    for (const selector of ['.buying-steps a[href="#servers"]', '.buying-steps a[href="#minimum-orders"]', '.step-actions a.btn--discord']) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(selector)).toBeFocused();
+    }
     await page.goBack();
     await expect(page.locator('.step-actions a.btn--discord')).toBeFocused();
   }
